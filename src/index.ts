@@ -1,0 +1,13 @@
+import type { Plugin } from '@opencode-ai/plugin';
+
+const BeadsPlugin: Plugin = async ({ directory }) => {
+  const beadsInstructions = await Bun.file(`${directory}/BEADS.md`).text();
+
+  return {
+    'experimental.chat.system.transform': async (input, output) => {
+      output.system.push(beadsInstructions);
+    },
+  };
+};
+
+export default BeadsPlugin;

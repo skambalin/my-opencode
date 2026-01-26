@@ -1,0 +1,13 @@
+{
+  "name": "my-beads",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "OpenCode plugin for Beads AI task management integration",
+  "main": "src/index.ts",
+  "dependencies": {
+    "@opencode-ai/plugin": "^1.1.36"
+  },
+  "devDependencies": {
+    "bun-types": "latest"
+  }
+}
