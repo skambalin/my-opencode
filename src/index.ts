@@ -1,12 +1,16 @@
 import type { Plugin } from '@opencode-ai/plugin';
 import { loadAgents } from './agents';
+import { resolve } from 'node:path';
 
-const BeadsPlugin: Plugin = async ({ directory }) => {
-  const beadsInstructions = await Bun.file(`${directory}/BEADS.md`).text();
+const pluginDir = resolve(import.meta.dir, '..');
+
+const BeadsPlugin: Plugin = async () => {
+  const beadsCli = await Bun.file(`${pluginDir}/docs/BEADS_CLI.md`).text();
 
   return {
     async config(config) {
       const agents = await loadAgents();
+
       config.agent = { ...config.agent, ...agents };
     },
 
@@ -15,7 +19,7 @@ const BeadsPlugin: Plugin = async ({ directory }) => {
     },
 
     'experimental.chat.system.transform': async (input, output) => {
-      output.system.push(beadsInstructions);
+      output.system.push(`<beads-cli>\n${beadsCli}\n</beads-cli>`);
     },
   };
 };
