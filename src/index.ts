@@ -4,6 +4,14 @@ const BeadsPlugin: Plugin = async ({ directory }) => {
   const beadsInstructions = await Bun.file(`${directory}/BEADS.md`).text();
 
   return {
+    async config(config) {
+      // No-op for configuration
+    },
+
+    async event({ event }) {
+      // No-op for event handling
+    },
+
     'experimental.chat.system.transform': async (input, output) => {
       output.system.push(beadsInstructions);
     },
