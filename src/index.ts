@@ -1,4 +1,5 @@
 import type { Plugin } from '@opencode-ai/plugin';
+import { loadAgents } from './agents';
 
 const BeadsPlugin: Plugin = async ({ directory }) => {
   const beadsInstructions = await Bun.file(`${directory}/BEADS.md`).text();

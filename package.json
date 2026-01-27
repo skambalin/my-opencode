@@ -5,7 +5,8 @@
   "description": "OpenCode plugin for Beads AI task management integration",
   "main": "src/index.ts",
   "dependencies": {
-    "@opencode-ai/plugin": "^1.1.36"
+    "@opencode-ai/plugin": "^1.1.36",
+    "gray-matter": "^4.0.3"
   },
   "devDependencies": {
     "bun-types": "latest"
