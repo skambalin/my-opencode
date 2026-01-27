@@ -6,7 +6,8 @@ const BeadsPlugin: Plugin = async ({ directory }) => {
 
   return {
     async config(config) {
-      // No-op for configuration
+      const agents = await loadAgents();
+      config.agent = { ...config.agent, ...agents };
     },
 
     async event({ event }) {
