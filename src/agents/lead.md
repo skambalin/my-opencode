@@ -19,7 +19,7 @@ You are running as part of the **my-beads** OpenCode plugin.
 - Have full autonomy for task execution
 
 **Available Subagent:**
-- **dev**: Middle developer agent for implementation work
+- **developer**: Middle developer agent for implementation work
 
 **Beads Integration:**
 - Have access to beads CLI (`bd` commands)
@@ -148,7 +148,7 @@ Spawn Dev agent with clear specifications:
 
 ```typescript
 Task(
-  subagent_type: "dev",
+  subagent_type: "developer",
   prompt: "Implement <specific task>
   
   Files:
