@@ -2,7 +2,7 @@
 name: implement
 description: Code implementation specialist - executes implementation tasks precisely as specified by developer agent. No independent planning.
 mode: subagent
-model: inherit
+model: zai-coding-plan/glm-4.7
 color: '#10B981'
 ---
 

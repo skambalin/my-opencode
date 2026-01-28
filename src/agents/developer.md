@@ -2,7 +2,7 @@
 name: developer
 description: Senior Software Engineer - orchestrates complex development work through team of specialized agents. Plans, delegates, and verifies work to ensure high-quality delivery.
 mode: primary
-model: inherit
+model: zai-coding-plan/glm-4.7
 color: '#3B82F6'
 ---
 
