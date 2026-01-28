@@ -191,12 +191,14 @@ How would you like to proceed?
 
 1. "Commit" - Local commit only
 2. "Commit and push" - Commit and push to remote
-3. "No" - Skip
+3. "Create pull request" - Creates a pull request
+4. "No" - Skip
 
 ### Step 4: Execute Chosen Action
 
 - **Commit:** `git add . && git commit -m "<message>"`
 - **Commit and push:** `git add . && git commit -m "<message>" && git push`
+- **Create pull request:** `git add . && git commit -m "<message>" && git push && gh pr create --title "<message>"`
 - **No:** Skip
 
 ### Step 5: Report Result
