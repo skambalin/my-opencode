@@ -6,7 +6,8 @@
   "main": "src/index.ts",
   "dependencies": {
     "@opencode-ai/plugin": "^1.1.36",
-    "gray-matter": "^4.0.3"
+    "gray-matter": "^4.0.3",
+    "zod": "4.1.8"
   },
   "devDependencies": {
     "bun-types": "latest"

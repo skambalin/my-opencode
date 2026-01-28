@@ -20,22 +20,22 @@ my-beads/
 │   ├── index.ts          # Plugin entry point
 │   └── agents/           # Agent definitions
 │       ├── index.ts      # Agent loader
-│       ├── lead.md       # Lead agent (Architect)
-│       ├── developer.md  # Developer agent (Engineer)
-│       └── reviewer.md   # Reviewer agent (QA)
+│       └── some-agent.md # Custom agent definition
 ├── docs/
 │   ├── BEADS_CLI.md      # bd command reference
-│   └── WORKFLOW.md       # Team workflow protocol
 └── package.json
 ```
 
-## Testing Locally
+## Installation
 
-Link the plugin to OpenCode:
+Add the plugin to your `~/.config/opencode/opencode.json` file:
 
-```bash
-cd ~/.config/opencode/plugins
-ln -s /path/to/my-beads my-beads
+```json
+{
+  "plugin": [
+    "/absolute/path/to/my-beads"
+  ]
+}
 ```
 
 Then restart OpenCode to load the plugin.
