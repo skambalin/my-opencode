@@ -63,27 +63,9 @@ export const createSessionsCreateTool = (client: PluginInput['client']): ToolDef
             parts: [{ type: 'text', text: prompt }],
           },
         })
-        .then(() =>
-          client.tui.showToast({
-            body: {
-              title: 'Session started',
-              message: title ? `"${title}" has been started.` : 'New session has been started.',
-              variant: 'success',
-              duration: 4000,
-            },
-          }),
-        )
-        .catch((error) =>
-          client.tui.showToast({
-            body: {
-              title: 'Session start failed',
-              message: `${error.message}`,
-              variant: 'error',
-              duration: 6000,
-            },
-          }),
-        )
-        .catch(() => {});
+        .catch((err) => {
+          console.error('Failed to send initial prompt to session:', err);
+        });
 
       return `Created new session: ${session.id}`;
     },
