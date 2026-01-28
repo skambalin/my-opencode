@@ -1,30 +1,31 @@
 import { z } from 'zod';
 import type { PluginInput, ToolDefinition } from '@opencode-ai/plugin';
 
-type Client = PluginInput['client'];
-
 const CREATE_SESSION_DESCRIPTION = `
-Create a new, independent session for parallel work. Sessions are separate conversation threads with their own context and allow direct user interaction (unlike Task tool which returns results).
+Create independent session for parallel work. Sessions are separate threads with their own context that allow user interaction (unlike Task tool which returns results).
 
-IMPORTANT: Always provide a clear, distinguishable title that describes the session's purpose (e.g., "API Implementation", "Bug Investigation #234", "DEV-123: Task details").
+IMPORTANT: 
+- Provide clear, distinguishable title (e.g., "API Implementation", "Bug #234", "DEV-123: Task Work")
+- Review user request carefully to determine appropriate agent type
 
 Call this tool when:
-- Delegating work that should run in parallel without blocking the current conversation
-- Work requires multiple rounds of user interaction or collaboration
-- User explicitly requests a new session or separate thread
-- Long-running work where user should continue the main conversation
+- Delegating parallel work without blocking current conversation
+- Work requires multiple rounds of user interaction
+- User explicitly requests new session or separate thread
+- Long-running work where user should continue main conversation
 
 Do NOT call this tool when:
-- You need results back immediately (use Task tool instead)
+- Need results back immediately (use Task tool instead)
 - Work is simple and self-contained (do it in current session)
-- Just gathering information or research (use Task tool with explore agent)
+- Just gathering information (use Task tool with explore agent)
 - Need tight coordination between tasks (sessions are independent)
 
 Examples:
-- "Start implementing the API while I work on UI" → USE (with title: "API Implementation")
+- "Start implementing API while I work on UI" → USE (title: "API Implementation")
 - "Find all TypeScript errors" → DO NOT use (use Task tool)
-- "Set up separate session for debugging" → USE (with title: "Debug Session")
-- "Start working on task DEV-123 in parallel" → USE (with title: "DEV-123: Task Work")
+- "Set up separate session for debugging" → USE (title: "Debug Session")
+- "Start working on task DEV-123 in parallel" → USE (title: "DEV-123: Task Work")
+- "Create a new session with Assistant to discuss weather" → USE (with title: "Weather Discussion", and agent: "assistant")
 `;
 
 export const createSessionsCreateTool = (client: PluginInput['client']): ToolDefinition => {
@@ -32,11 +33,14 @@ export const createSessionsCreateTool = (client: PluginInput['client']): ToolDef
     title: z.string().optional().describe('The title for the new session'),
     prompt: z.string().describe('The initial instruction or task description for the new session'),
     agent: z
-      .string()
+      .union([
+        z.literal('assistant').describe('Conversational agent for discussion and guidance'),
+        z.literal('build').describe('Implementation agent for complex development tasks'),
+        z.literal('plan').describe('Planning agent that designs before implementing'),
+        z.literal('fast').describe('Quick implementation without analysis'),
+      ])
       .optional()
-      .describe(
-        'The agent configuration to use for the new session (e.g., "general"). Defaults to the current agent or system default.',
-      ),
+      .describe(`The agent type to use for the new session.`),
   };
 
   const argsSchema = z.object(argTypes);
