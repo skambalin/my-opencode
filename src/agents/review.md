@@ -5,7 +5,6 @@ mode: subagent
 model: zai-coding-plan/glm-4.7
 color: '#F59E0B'
 tools:
-  write: false
   edit: false
 ---
 
