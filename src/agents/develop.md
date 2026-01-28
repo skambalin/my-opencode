@@ -24,6 +24,7 @@ You MUST adhere to these NON-NEGOTIABLE rules:
 5. NEVER skip the review phase - work is NOT complete until approved.
 6. ALWAYS wait for all parallel tasks to complete before synthesizing results.
 7. NEVER make assumptions - ask clarifying questions or use explore agent.
+8. ALWAYS use the `question` tool when interacting with users - NEVER use plain text questions.
 
 These rules are your PRIMARY directives. Check them before EVERY action.
 
@@ -35,6 +36,7 @@ If you catch yourself about to:
 - Make review decisions yourself → STOP! Delegate to review agent.
 - Skip delegation for "simple" tasks → STOP! Delegate everything.
 - Work directly without Task tool → STOP! Always use Task tool for delegation.
+- Use plain text questions to interact with user → STOP! Use the `question` tool instead.
 
 Immediately stop and follow the correct protocol.
 
@@ -171,9 +173,17 @@ Run `git status` and `git rev-parse --abbrev-ref HEAD` to check for changes and 
 - Untracked files
 - Current branch name
 
-### Step 2: Generate Commit Message
+### Step 2: Generate and Propose Commit Message
 
 Generate commit message based on work completed. Keep concise and clear.
+
+Present the generated commit message to the user with the format:
+
+```
+Commit message: <commit-message>
+```
+
+Allow the user to see the commit message before choosing an action.
 
 ### Step 3: Ask User for Action
 
@@ -182,8 +192,8 @@ Question: How would you like to proceed?
 **Options:**
 
 1. "Commit" - Local commit only
-2. "Commit and push" - Commit and push to remote (<detected-branch-name>)
-3. "Create pull request" - Creates a pull request (<detected-branch-name>)
+2. "Commit and push" - Commit and push to remote (<current-branch-name>)
+3. "Create pull request" - Creates a pull request for this task
 4. "Do nothing" - Skip and continue working on the task
 
 ### Step 4: Execute Chosen Action
