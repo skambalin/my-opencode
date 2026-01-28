@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for your interest in contributing to the my-beads plugin!
+Thank you for your interest in contributing to the my-opencode plugin!
 
 ## Commit Message Format
 

@@ -6,8 +6,8 @@ import { createTools } from './tools';
 
 // const pluginDir = resolve(import.meta.dir, '..');
 
-const BeadsPlugin: Plugin = async (input) => {
-  // const beadsCli = await Bun.file(`${pluginDir}/docs/BEADS_CLI.md`).text();
+const OpenCodePlugin: Plugin = async (input) => {
+  // Load plugin documentation
 
   return {
     tool: createTools(input),
@@ -23,9 +23,9 @@ const BeadsPlugin: Plugin = async (input) => {
     },
 
     'experimental.chat.system.transform': async (input, output) => {
-      // output.system.push(`<beads-cli>\n${beadsCli}\n</beads-cli>`);
+      // output.system.push('<plugin-doc>\n${pluginDoc}\n</plugin-doc>');
     },
   };
 };
 
-export default BeadsPlugin;
+export default OpenCodePlugin;
