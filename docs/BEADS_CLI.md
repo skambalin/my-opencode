@@ -55,7 +55,7 @@ bd create "Title" [flags]
 - `-t, --type` - Issue type (e.g., `-t feature`)
 - `-p, --priority` - Priority 0-4 (e.g., `-p 1`)
 - `-d, --description` - Description text (e.g., `-d "Details..."`)
-- `-a, --assignee` - Assign to someone (e.g., `-a developer`)
+ - `-a, --assignee` - Assign to someone (e.g., `-a develop`)
 - `-l, --labels` - Comma-separated labels (e.g., `-l "review,urgent"`)
 - `--parent` - Parent issue ID (e.g., `--parent bd-abc123`)
 - `--acceptance` - Acceptance criteria (e.g., `--acceptance "Must pass tests"`)
@@ -103,8 +103,8 @@ bd update bd-abc123 --status in_progress
 # Hand off to reviewer
 bd update bd-abc123 --status blocked --add-label review --assignee reviewer --notes "Ready for review"
 
-# Reject from review back to developer
-bd update bd-abc123 --status in_progress --remove-label review --assignee developer --notes "Fix: missing validation"
+# Reject from review back to develop
+bd update bd-abc123 --status in_progress --remove-label review --assignee develop --notes "Fix: missing validation"
 ```
 
 ---
@@ -174,7 +174,7 @@ bd list [flags]
 - `-s, --status` - Filter by status (e.g., `-s open`)
 - `-t, --type` - Filter by type (e.g., `-t bug`)
 - `-p, --priority` - Filter by priority (e.g., `-p 1`)
-- `-a, --assignee` - Filter by assignee (e.g., `-a developer`)
+ - `-a, --assignee` - Filter by assignee (e.g., `-a develop`)
 - `-l, --label` - Filter by label, AND logic (e.g., `-l review`)
 - `--label-any` - Filter by label, OR logic (e.g., `--label-any "bug,urgent"`)
 - `--parent` - Filter by parent (e.g., `--parent bd-epic123`)
@@ -225,7 +225,7 @@ bd ready [flags]
 bd ready
 
 # Ready work for a specific assignee
-bd ready -a developer
+bd ready -a develop
 
 # Ready work with review label
 bd ready -l review
@@ -334,7 +334,7 @@ bd list --json | jq '.[].id'
   "status": "open",
   "priority": 2,
   "issue_type": "task",
-  "assignee": "developer",
+  "assignee": "develop",
   "labels": ["review"],
   "parent_id": "bd-epic123",
   "description": "Details...",

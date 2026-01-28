@@ -9,7 +9,7 @@ OpenCode plugin that simulates a software team using beads (bd) for task managem
 bun install
 
 # Type check
-bun run typecheck
+bun run check-types
 ```
 
 ## Project Structure

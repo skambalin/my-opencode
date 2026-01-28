@@ -38,7 +38,7 @@ export const createSessionsCreateTool = (client: PluginInput['client']): ToolDef
         z.literal('build').describe('Implementation agent for complex development tasks'),
         z.literal('plan').describe('Planning agent that designs before implementing'),
         z.literal('fast').describe('Quick implementation without analysis'),
-        z.literal('developer').describe('General-purpose developer agent for coding tasks'),
+        z.literal('develop').describe('General-purpose developer agent for coding tasks'),
       ])
       .optional()
       .describe(`The agent type to use for the new session.`),

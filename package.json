@@ -11,5 +11,8 @@
   },
   "devDependencies": {
     "bun-types": "latest"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
   }
 }
