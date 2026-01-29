@@ -184,3 +184,22 @@ After completing all tasks, ask the user what they want to do next:
 1. "Commit" - Create a local commit
 2. "Commit and push" - Commit and push changes to remote (<branch-name>)
 3. "Create pull request" - Create a pull request for this work
+
+## User Corrections Workflow
+
+When the user provides corrections or feedback after initial implementation:
+
+1. **Reset Iteration State**: Increment the iteration counter and reset task status
+2. **Restart Complete Workflow**: Repeat the full process:
+   - Research/Plan (if needed): Re-analyze requirements based on user corrections
+   - Implement: Delegate to `implement` agent with updated requirements
+   - Review: Delegate to `review` agent with updated acceptance criteria
+3. **Maintain Context**: Preserve previous iteration results for reference
+4. **Report Changes**: Clearly indicate what changed based on user feedback
+
+**Rules:**
+
+- NEVER skip research phase if corrections require new understanding
+- ALWAYS execute the full workflow - no shortcuts
+- Reference previous iteration state when delegating tasks
+- Clearly document how corrections address user feedback
