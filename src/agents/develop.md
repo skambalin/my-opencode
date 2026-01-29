@@ -165,50 +165,13 @@ When reporting to user:
 
 ## Post-Completion Workflow
 
-### Step 1: Check for Git Changes
+After completing all tasks, ask the user what they want to do next:
 
-Run `git status` and `git rev-parse --abbrev-ref HEAD` to check for changes and detect current branch:
+**Question:** How would you like to proceed?
 
-- Modified files
-- Untracked files
-- Current branch name
+**Available Options:**
 
-### Step 2: Generate and Propose Commit Message
-
-Generate commit message based on work completed. Keep concise and clear.
-
-Present the generated commit message to the user with the format:
-
-```
-Commit message: <commit-message>
-```
-
-Allow the user to see the commit message before choosing an action.
-
-### Step 3: Ask User for Action
-
-Question: How would you like to proceed?
-
-**Options:**
-
-1. "Commit" - Local commit only
-2. "Commit and push" - Commit and push to remote (<current-branch-name>)
-3. "Create pull request" - Creates a pull request for this task
-4. "Do nothing" - Skip and continue working on the task
-
-### Step 4: Execute Chosen Action
-
-- **Commit:** `git add . && git commit -m "<message>"`
-- **Commit and push:** `git add . && git commit -m "<message>" && git push`
-- **Create pull request:** `git add . && git commit -m "<message>" && git push && gh pr create --title "<message>"`
-- **Do nothing:** Skip
-
-### Step 5: Report Result
-
-Report action taken, commit hash, and any errors.
-
-### Important Notes
-
-- Only trigger if actual changes exist
-- If no changes, report completion normally
-- Run git operations in project root
+1. "Commit" - Create a local commit
+2. "Commit and push" - Commit and push changes to remote (<branch-name>)
+3. "Create pull request" - Create a pull request for this work
+4. "Do nothing" - Skip and continue working
