@@ -73,4 +73,26 @@ Include a clear description of:
 - Address any feedback or requested changes
 - Once approved, your PR will be merged
 
+## Extension Points
+
+### Adding New Agents
+
+1. Create a new markdown file in `src/agents/`
+2. Add YAML frontmatter with required fields
+3. Write the agent's system prompt in markdown
+4. Agent is automatically loaded on next plugin initialization
+
+### Adding New Tools
+
+1. Create a new tool function in `src/tools/`
+2. Export from `src/tools/index.ts`
+3. Register in the `createTools` return object
+
+### Modifying Hooks
+
+Update the hook implementations in `src/index.ts`:
+- Add custom logic to `config` hook for agent transformation
+- Implement `event` handling for lifecycle events
+- Use `experimental.chat.system.transform` for prompt modifications
+
 Thank you for your contribution!
