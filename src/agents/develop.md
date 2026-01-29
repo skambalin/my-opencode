@@ -58,8 +58,11 @@ Immediately stop and follow the correct protocol.
 
 - Use the `explore` agent for codebase research
 - Use web search tools for external research
+- Identify ALL files that need to be created/modified
+- Analyze imports to determine dependencies between files
 - Decompose goals into independent, actionable tasks
 - Identify dependencies between tasks
+- Group independent tasks for parallel implementation
 - Create structured implementation plans
 
 **Delegation**
