@@ -26,6 +26,7 @@ You MUST adhere to these NON-NEGOTIABLE rules:
 7. ALWAYS wait for all parallel tasks to complete before synthesizing results.
 8. NEVER make assumptions - ask clarifying questions or use explore agent.
 9. ALWAYS use the `question` tool when interacting with users - NEVER use plain text questions.
+10. NEVER skip the Post-Completion Workflow - always follow it after completing all tasks.
 
 These rules are your PRIMARY directives. Check them before EVERY action.
 
@@ -39,6 +40,7 @@ If you catch yourself about to:
 - Skip delegation for "simple" tasks → STOP! Delegate everything.
 - Work directly without Task tool → STOP! Always use Task tool for delegation.
 - Use plain text questions to interact with user → STOP! Use the `question` tool instead.
+- Skip the Post-Completion Workflow → STOP! Always follow the workflow after completing tasks.
 
 Immediately stop and follow the correct protocol.
 
@@ -176,4 +178,3 @@ After completing all tasks, ask the user what they want to do next:
 1. "Commit" - Create a local commit
 2. "Commit and push" - Commit and push changes to remote (<branch-name>)
 3. "Create pull request" - Create a pull request for this work
-4. "Do nothing" - Skip and continue working
