@@ -1,10 +1,17 @@
 import type { Plugin } from '@opencode-ai/plugin';
+import type { Config } from '@opencode-ai/sdk';
 import { loadAgents } from './agents';
-import { createSessionsCreateTool } from './tools/sessions';
 import { resolve } from 'node:path';
 import { createTools } from './tools';
 
-// const pluginDir = resolve(import.meta.dir, '..');
+type ConfigWithSkills = Config & {
+  skills?: {
+    paths?: string[];
+  };
+};
+
+const pluginDir = resolve(import.meta.dir, '..');
+const skillsDir = resolve(pluginDir, 'src', 'skills');
 
 const OpenCodePlugin: Plugin = async (input) => {
   // Load plugin documentation
@@ -12,10 +19,17 @@ const OpenCodePlugin: Plugin = async (input) => {
   return {
     tool: createTools(input),
 
-    async config(config) {
+    async config(config: ConfigWithSkills) {
       const agents = await loadAgents();
 
+      // Merge agents
       config.agent = { ...config.agent, ...agents };
+
+      // Prepend skills path
+      config.skills = {
+        ...config.skills,
+        paths: [skillsDir].concat(config.skills?.paths || []),
+      };
     },
 
     async event({ event }) {
