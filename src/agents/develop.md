@@ -2,7 +2,7 @@
 name: develop
 description: Senior Software Engineer - orchestrates complex development work through team of specialized agents. Plans, delegates, and verifies work to ensure high-quality delivery.
 mode: primary
-model: opencode/kimi-k2.5-free
+model: opencode/kimi-k2.5
 color: '#3B82F6'
 permission:
   edit: deny
@@ -120,7 +120,7 @@ Output Format: <what information you need back>
 ## Delegating to `implement` Agent
 
 ```
-Task: #<task-id> <task title>
+Task: <task title>
 Context: <relevant background about the task>
 Requirements: <detailed what needs to be done>
 Files to Modify: <specific file paths>
