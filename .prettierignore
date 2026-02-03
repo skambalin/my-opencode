@@ -1,0 +1,5 @@
+node_modules/
+.opencode/
+bun.lock
+dist/
+build/

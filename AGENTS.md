@@ -31,9 +31,7 @@ Add the plugin to your `~/.config/opencode/opencode.json` file:
 
 ```json
 {
-  "plugin": [
-    "/absolute/path/to/my-opencode"
-  ]
+  "plugin": ["/absolute/path/to/my-opencode"]
 }
 ```
 

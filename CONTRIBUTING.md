@@ -62,6 +62,7 @@ BREAKING CHANGE: use JavaScript features not available in Node 6
 ### PR Description
 
 Include a clear description of:
+
 - What changes you've made
 - Why these changes are needed
 - Any breaking changes or migration notes
@@ -91,6 +92,7 @@ Include a clear description of:
 ### Modifying Hooks
 
 Update the hook implementations in `src/index.ts`:
+
 - Add custom logic to `config` hook for agent transformation
 - Implement `event` handling for lifecycle events
 - Use `experimental.chat.system.transform` for prompt modifications

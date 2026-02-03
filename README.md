@@ -28,16 +28,19 @@ The agents work together through a delegation pattern, enabling efficient parall
 ## Installation
 
 1. Clone or navigate to the plugin directory:
+
    ```bash
    cd /path/to/my-opencode
    ```
 
 2. Install dependencies:
+
    ```bash
    bun install
    ```
 
 3. Add the plugin to your OpenCode configuration file (`~/.config/opencode/opencode.json`):
+
    ```json
    {
      "plugin": ["/absolute/path/to/my-opencode"]
@@ -52,11 +55,13 @@ To remove the plugin:
 
 1. Edit your OpenCode configuration file (`~/.config/opencode/opencode.json`)
 2. Remove the plugin entry:
+
    ```json
    {
      "plugin": []
    }
    ```
+
    Or simply delete the line containing the my-opencode path if you have other plugins
 
 3. Restart OpenCode

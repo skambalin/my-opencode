@@ -10,9 +10,13 @@
     "zod": "4.1.8"
   },
   "devDependencies": {
-    "bun-types": "latest"
+    "@prettier/plugin-xml": "^3.4.2",
+    "bun-types": "latest",
+    "prettier": "^3.8.1"
   },
   "scripts": {
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   }
 }
