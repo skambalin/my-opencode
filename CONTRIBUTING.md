@@ -83,6 +83,12 @@ Include a clear description of:
 3. Write the agent's system prompt in markdown
 4. Agent is automatically loaded on next plugin initialization
 
+### Adding New Skills
+
+1. Create a new directory in `src/skills/` with the skill name
+2. Add a `SKILL.md` file with YAML frontmatter and markdown content
+3. Skills are automatically discovered and available on next plugin load
+
 ### Adding New Tools
 
 1. Create a new tool function in `src/tools/`

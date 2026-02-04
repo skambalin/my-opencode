@@ -7,6 +7,7 @@ The my-opencode plugin simulates a software development team through specialized
 The plugin provides:
 
 - Agent definition system with YAML frontmatter and markdown content
+- Skills system for reusable, specialized task instructions
 - Async agent discovery using Bun.Glob
 - Custom tool for creating parallel independent work sessions
 - Seamless integration with OpenCode through hooks
@@ -22,6 +23,9 @@ my-opencode/
 │   │   ├── develop.md           # Senior Software Engineer (orchestrator)
 │   │   ├── implement.md         # Code Implementation Specialist
 │   │   └── review.md            # Code Review Specialist
+│   ├── skills/
+│   │   └── jk/                  # Example skill
+│   │       └── SKILL.md         # Skill definition
 │   └── tools/
 │       ├── index.ts             # Tools registry
 │       └── sessions.ts          # Session creation tool
@@ -85,6 +89,23 @@ Agents are defined as markdown files with YAML frontmatter:
   - Checks code quality, style, and correctness
   - Returns structured review with approve/reject decision
 
+### Skills (`src/skills/`)
+
+Skills provide reusable, specialized task instructions that can be loaded on demand. Each skill is a self-contained directory with a `SKILL.md` definition file.
+
+**Skill Format:**
+
+Skills are defined as markdown files with YAML frontmatter containing `name` and `description` fields, followed by markdown content with instructions and context.
+
+**Frontmatter Fields:**
+
+- `name` - Unique identifier for the skill (matches directory name)
+- `description` - Human-readable description shown in skill listings
+
+**Skill Registration:**
+
+Skills are registered automatically via the `config` hook. The plugin prepends the `src/skills/` directory to OpenCode's skill paths.
+
 ### Tools (`src/tools/`)
 
 **Tools Registry (`src/tools/index.ts`)**
@@ -110,7 +131,7 @@ Provides custom tools to the OpenCode runtime. Currently exposes `session_create
 
 ### `config` Hook
 
-Executed during plugin initialization to modify the OpenCode configuration. Loads all agent definitions asynchronously and merges agent configurations into the global config, making agents available for use in sessions.
+Executed during plugin initialization to modify the OpenCode configuration. Loads all agent definitions asynchronously and merges agent configurations into the global config, making agents available for use in sessions. Also registers the plugin's skills directory with OpenCode.
 
 ### `event` Hook
 

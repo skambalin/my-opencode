@@ -25,6 +25,11 @@ The agents work together through a delegation pattern, enabling efficient parall
   - Allows independent context and user interaction
   - Ideal for long-running tasks that shouldn't block the main conversation
 
+- **Custom Skills**: Reusable, specialized task instructions
+  - Skills provide on-demand context for specific tasks
+  - Defined as markdown files with YAML frontmatter
+  - Automatically discovered from `src/skills/` directory
+
 ## Installation
 
 1. Clone or navigate to the plugin directory:
@@ -82,9 +87,11 @@ bun run check-types
 my-opencode/
 ├── src/
 │   ├── index.ts          # Plugin entry point
-│   └── agents/           # Agent definitions
-│       ├── index.ts      # Agent loader
-│       └── *.md          # Individual agent definitions
+│   ├── agents/           # Agent definitions
+│   │   ├── index.ts      # Agent loader
+│   │   └── *.md          # Individual agent definitions
+│   └── skills/           # Skill definitions
+│       └── */SKILL.md    # Individual skill definitions
 ├── ARCHITECTURE.md       # Architecture documentation
 ├── CONTRIBUTING.md       # Contribution guidelines
 ├── README.md            # This file
