@@ -2,7 +2,7 @@
 
 ## Overview
 
-The my-opencode plugin simulates a software development team through specialized AI agents. It implements an orchestration pattern where a primary "develop" agent delegates work to "implement" and "review" subagents, enabling parallel execution and structured workflows.
+The my-opencode plugin simulates a software development team through specialized AI agents. It implements an orchestration pattern where a primary "develop" agent delegates work to "implement", "groom", and "review" subagents, enabling parallel execution and structured workflows.
 
 The plugin provides:
 
@@ -22,6 +22,7 @@ my-opencode/
 │   │   ├── index.ts             # Agent loader
 │   │   ├── develop.md           # Senior Software Engineer (orchestrator)
 │   │   ├── implement.md         # Code Implementation Specialist
+│   │   ├── groom.md             # Grooming Specialist
 │   │   └── review.md            # Code Review Specialist
 │   ├── skills/
 │   │   └── jk/                  # Example skill
@@ -80,6 +81,16 @@ Agents are defined as markdown files with YAML frontmatter:
   - Mode: `subagent`
   - Executes implementation tasks precisely as specified
   - Reports issues clearly and returns structured results
+
+- **`groom.md`**
+  - Role: Grooming Specialist
+  - Mode: `subagent`
+  - Read-only access (no code editing)
+  - Analyzes high-level requirements
+  - Creates detailed implementation plans with atomic tasks
+  - Identifies dependencies and execution order
+  - Estimates complexity and identifies risks
+  - **Key Trait:** Strategic planning and task decomposition
 
 - **`review.md`**
   - Role: Code Review Specialist
@@ -174,6 +185,7 @@ The plugin implements a hierarchical agent orchestration pattern:
 1. User Request
 2. `develop` (orchestrator)
 3. Delegates via Task tool to:
+   - `groom` (creates detailed plan) → reports back to `develop`
    - `implement` (executes) → reports back to `develop`
    - `review` (validates) → approve/reject back to `develop`
 4. `develop` synthesizes and reports

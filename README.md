@@ -4,20 +4,22 @@ An OpenCode plugin that simulates a software development team through specialize
 
 ## Purpose
 
-This plugin creates a collaborative development environment by implementing three specialized AI agents:
+This plugin creates a collaborative development environment by implementing four specialized AI agents:
 
 - **develop** (Orchestrator): Manages project-level decisions and coordinates workflow
 - **implement** (Code Specialist): Executes precise implementation tasks
 - **review** (Validation Specialist): Reviews and validates code changes
+- **groom** (Grooming Specialist): Creates detailed implementation plans from high-level requirements
 
 The agents work together through a delegation pattern, enabling efficient parallel development workflows.
 
 ## Features
 
-- **Custom Agents**: Three specialized AI agents with distinct roles and responsibilities
+- **Custom Agents**: Four specialized AI agents with distinct roles and responsibilities
   - `develop` - Orchestrator agent for project management and coordination
   - `implement` - Implementation agent for executing code changes
   - `review` - Review agent for validation and quality assurance
+  - `groom` - Grooming agent for creating detailed implementation plans
 
 - **Session Creation Tool**: `session_create` tool for parallel work management
   - Enables concurrent development sessions
