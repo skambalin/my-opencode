@@ -49,6 +49,5 @@ bd sync                               # Sync with git remote
 
 ## Context Loading
 
-Run `bd prime` to get complete workflow documentation in AI-optimized format.
-
-For detailed docs: see AGENTS.md, QUICKSTART.md, or run `bd --help`
+- Run `bd prime` to get complete workflow documentation in AI-optimized format.
+- For detailed docs run `bd --help`
