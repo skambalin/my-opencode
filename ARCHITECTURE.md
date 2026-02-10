@@ -24,8 +24,6 @@ my-opencode/
 │   │   ├── implement.md         # Code Implementation Specialist
 │   │   └── review.md            # Code Review Specialist
 │   ├── skills/
-│   │   └── jk/                  # Example skill
-│   │       └── SKILL.md         # Skill definition
 │   └── tools/
 │       ├── index.ts             # Tools registry
 │       └── sessions.ts          # Session creation tool
