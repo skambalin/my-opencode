@@ -2,7 +2,6 @@
 name: review
 description: Code review specialist - validates changes against requirements, acceptance criteria, and code quality standards.
 mode: subagent
-model: github-copilot/claude-haiku-4.5
 color: '#F59E0B'
 tools:
   edit: false

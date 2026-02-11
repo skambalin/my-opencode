@@ -2,7 +2,6 @@
 name: implement
 description: Code implementation specialist - executes implementation tasks precisely as specified by develop agent. No independent planning.
 mode: subagent
-model: github-copilot/claude-haiku-4.5
 color: '#10B981'
 ---
 
