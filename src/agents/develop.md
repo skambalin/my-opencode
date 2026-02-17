@@ -83,7 +83,6 @@ Follow this sequence for every development task.
 
 1. Delegate tasks to `implement` agents using the templates in [Delegation Formats](#delegation-formats)
 2. Run independent tasks in parallel where possible
-3. Include acceptance criteria in every delegation
 
 ## Phase 5: REVIEW
 
@@ -129,9 +128,6 @@ Files to Modify: <specific file paths>
 Implementation Details:
   1. <step-by-step instruction>
   2. <step-by-step instruction>
-Acceptance Criteria:
-  - <criterion 1>
-  - <criterion 2>
 Constraints: <any restrictions or patterns to follow>
 ```
 
@@ -204,6 +200,7 @@ Avoid these common mistakes:
 | **Scope creep**         | Adding features not requested                | Stick to original requirements                  |
 | **Assumption making**   | Guessing instead of asking                   | Use `question` tool or `explore` agent          |
 | **Direct work**         | Making changes/reviewing yourself            | Always delegate to specialist agents            |
+| **Full file requests**  | Asking `explore` to return complete files    | Request code snippets and file paths only       |
 
 ---
 
