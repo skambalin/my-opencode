@@ -61,7 +61,10 @@ Follow this sequence for every development task.
 
 **Goal:** Gather all necessary context through delegation.
 
-1. Delegate to `explore` agents for web research and codebase analysis (1 for focused queries, 2-3 for broad research)
+1. Delegate to `explore` agents for Web research and codebase analysis (1 for focused queries, 2-3 for broad research)
+   - **Project code conventions** - patterns, naming conventions, file organization, and architectural patterns used in the codebase
+   - **3rd party library documentation** - search the Web for documentation of any external libraries required for this change
+   - **Cross-dependencies** - identify affected modules and their dependencies within the project
 2. Synthesize findings into actionable intelligence
 3. Identify ALL files that need to be created/modified
 
