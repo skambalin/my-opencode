@@ -22,10 +22,17 @@ const OpenCodePlugin: Plugin = async (input) => {
     async config(config: ConfigWithSkills) {
       const agents = await loadAgents();
 
-      // Merge agents
-      config.agent = { ...config.agent, ...agents };
+      /**
+       * Merge our agents with any existing agents in the config.
+       */
+      for (const [name, agent] of Object.entries(agents)) {
+        config.agent ||= {};
+        config.agent[name] = { ...config.agent[name], ...agent };
+      }
 
-      // Prepend skills path
+      /**
+       * Prepend our skills directory to the config so that our plugin's skills are loaded first.
+       */
       config.skills = {
         ...config.skills,
         paths: [skillsDir].concat(config.skills?.paths || []),
