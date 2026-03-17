@@ -3,6 +3,7 @@ import type { Config } from '@opencode-ai/sdk';
 import { loadAgents } from './agents';
 import { resolve } from 'node:path';
 import { createTools } from './tools';
+import { createSessionHooks } from './session';
 
 type ConfigWithSkills = Config & {
   skills?: {
@@ -13,11 +14,11 @@ type ConfigWithSkills = Config & {
 const pluginDir = resolve(import.meta.dir, '..');
 const skillsDir = resolve(pluginDir, 'src', 'skills');
 
-const OpenCodePlugin: Plugin = async (input) => {
-  // Load plugin documentation
+const OpenCodePlugin: Plugin = async (ctx) => {
+  const sessionHooks = createSessionHooks(ctx);
 
   return {
-    tool: createTools(input),
+    tool: createTools(ctx),
 
     async config(config: ConfigWithSkills) {
       const agents = await loadAgents();
@@ -37,14 +38,20 @@ const OpenCodePlugin: Plugin = async (input) => {
         ...config.skills,
         paths: [skillsDir].concat(config.skills?.paths || []),
       };
+
+      await sessionHooks.config(config);
     },
 
-    async event({ event }) {
-      // No-op for event handling
+    async event(input) {
+      await sessionHooks.event(input);
     },
 
     'experimental.chat.system.transform': async (input, output) => {
-      // output.system.push('<plugin-doc>\n${pluginDoc}\n</plugin-doc>');
+      await sessionHooks.systemTransform(input, output);
+    },
+
+    'experimental.session.compacting': async (input, output) => {
+      await sessionHooks.compacting(input, output);
     },
   };
 };
