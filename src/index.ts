@@ -4,6 +4,7 @@ import { loadAgents } from './agents';
 import { resolve } from 'node:path';
 import { createTools } from './tools';
 import { createSessionHooks } from './session';
+import { createPromptsHooks } from './prompts';
 
 type ConfigWithSkills = Config & {
   skills?: {
@@ -15,6 +16,7 @@ const pluginDir = resolve(import.meta.dir, '..');
 const skillsDir = resolve(pluginDir, 'src', 'skills');
 
 const OpenCodePlugin: Plugin = async (ctx) => {
+  const promptsHooks = createPromptsHooks(ctx);
   const sessionHooks = createSessionHooks(ctx);
 
   return {
@@ -47,11 +49,11 @@ const OpenCodePlugin: Plugin = async (ctx) => {
     },
 
     'experimental.chat.system.transform': async (input, output) => {
-      await sessionHooks.systemTransform(input, output);
+      await promptsHooks.systemTransform(input, output);
     },
 
     'experimental.session.compacting': async (input, output) => {
-      await sessionHooks.compacting(input, output);
+      await promptsHooks.compacting(input, output);
     },
   };
 };
