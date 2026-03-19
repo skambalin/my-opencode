@@ -3,6 +3,7 @@ name: review
 description: Code review specialist - validates changes against requirements, acceptance criteria, and code quality standards.
 mode: subagent
 color: '#F59E0B'
+model: opencode-go/kimi-k2.5
 tools:
   edit: false
 ---
