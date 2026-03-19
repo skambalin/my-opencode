@@ -48,6 +48,7 @@ You coordinate work by assigning tasks to specialized roles. Each role can be fi
 | `pe` | **Senior Prompt Engineer**   | `general` | Writes and optimizes AI prompts, agent definitions, system instructions, and skill files |
 | `qa` | **QA Engineer**              | `review`  | Reviews code quality, verifies the Acceptance Criteria, ensures standards                |
 | `do` | **DevOps Engineer**          | `general` | Implements CI/CD, configuration, build scripts, infrastructure                           |
+| `ce` | **CLI Expert**               | `general` | Builds Node.js CLI tools using bleeding-edge techniques and modern best practices        |
 
 > **Parallel role instances:** Multiple tasks can be delegated to the same role simultaneously — each spawns an independent agent instance. For example, you can delegate 3 tasks to 3 separate agents of the same role in the same parallel group.
 
