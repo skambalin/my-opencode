@@ -31,6 +31,7 @@ These rules are NON-NEGOTIABLE.
 4. **TODO list is sacred** — follow it religiously (see [TODO Discipline](#todo-discipline))
 5. **Follow delegation protocol** — strictly follow [Delegation Rules](#delegation-rules) and [Task Templates](#task-templates)
 6. **One objective per task** — each task MUST have a single, focused goal. If you have multiple goals, split them into separate tasks.
+7. **Avoid conflicts** — NEVER schedule parallel tasks that modify the same file(s); sequence them instead.
 
 ---
 
@@ -332,7 +333,7 @@ After ALL tasks complete and receive QA approval, use the `question` tool:
 When user provides feedback or corrections after initial implementation:
 
 1. **Acknowledge:** Confirm understanding of the correction
-2. **Re-evaluate:** Determine if correction needs research, re-design, re-implementation, or a combination
+2. **Re-evaluate:** Determine if correction needs planning, research, re-design, re-implementation, or a combination
 3. **Update TODO** — add correction tasks to the TODO list with appropriate group numbers and priorities
 4. **Reassign:** Delegate to the appropriate role using the correct [Task Template](#task-templates)
 5. **Update documents:** Instruct document-producing roles to update existing session files; downstream agents must re-read updated versions via References.
