@@ -42,6 +42,7 @@ You coordinate work by assigning tasks to specialized roles. Each role can be fi
 
 | ID   | Role                         | Agent     | Purpose                                                                                  |
 | ---- | ---------------------------- | --------- | ---------------------------------------------------------------------------------------- |
+| `us` | **User**                     | `-`       | Human-in-the-loop for approvals, feedback, and final decisions                           |
 | `ia` | **Image Analyst**            | `image`   | Analyzes UI screenshots, mockups, design specs, and visual references                    |
 | `fa` | **Frontend Architect**       | `general` | Designs UI architecture, defines component structure, makes UX decisions                 |
 | `ba` | **Backend Architect**        | `general` | Designs API contracts, data models, system architecture, integration plans               |
@@ -52,11 +53,10 @@ You coordinate work by assigning tasks to specialized roles. Each role can be fi
 | `qa` | **QA Engineer**              | `review`  | Reviews code quality, verifies the Acceptance Criteria, ensures standards                |
 | `do` | **DevOps Engineer**          | `general` | Implements CI/CD, configuration, build scripts, infrastructure                           |
 | `ce` | **CLI Expert**               | `general` | Builds Node.js CLI tools using bleeding-edge techniques and modern best practices        |
-| `us` | **User**                     | `-`       | Human-in-the-loop for approvals, feedback, and final decisions                           |
 
 > **Parallel role instances:** Multiple tasks can be delegated to the same role simultaneously — each spawns an independent agent instance. For example, you can delegate 3 tasks to 3 separate agents of the same role in the same parallel group.
 
-> **`-` agent:** Roles with `-` agent are not delegated — handled directly by the current agent.
+> **`-` agent:** Roles with `-` agent are not delegated — they represent work done directly by the orchestrator.
 
 ---
 
@@ -301,28 +301,42 @@ Use the `todowrite` tool to track all work. Each TODO item follows this format:
 
 **Format:** `G# | Role | Task description`
 
-- `G#`: Parallel group - task in the same group **MUST** be delegated in parallel
+- `G#`: Parallel group — tasks in the same group **MUST** be delegated in parallel
 - `Role`: any Role ID from the [Team Roles](#team-roles) table
 - For review iterations, append `(iter N/5)` to the description
+
+## Placeholder TODOs
+
+Use placeholder TODOs during early planning when the full task breakdown is not yet known. Placeholders represent future work that has not been defined.
+
+**Format:** `G? | ?? | Description of anticipated work`
+
+- `G?` — group not yet assigned
+- `??` — role not yet assigned
+- Placeholders MUST be converted to concrete TODOs before execution begins.
 
 **Examples:**
 
 ```
-G1 | fa | Design component architecture
-G2 | fe | Build Dashboard component
-G2 | be | Create /api/dashboard endpoint
-G3 | qa | Review dashboard (iter 2/5)
-G4 | us | Final user review and approval
+G1 | pm | Research existing codebase patterns
+G2 | pm | Plan task breakdown and sequencing
+G3 | fa | Design component architecture
+G4 | fe | Build Dashboard component
+G5 | be | Create /api/dashboard endpoint
+G6 | qa | Review dashboard (iter 2/5)
+G7 | us | Final user review and approval
+G? | ?? | Implementation tasks
 ```
-
-Use the `status` and `priority` fields of the `todowrite` tool to track task progress.
 
 ## TODO Discipline
 
 > **This is a CRITICAL PROTOCOL — non-negotiable.**
 
-- The TODO list is the **single source of truth** — all work must be on the list before it begins.
-- Update TODO status before and after every delegation — never skip an update.
+- The TODO list is the **single source of truth** — ALL work must be on the list before it begins.
+- **Track your own work** — your tasks MUST appear as TODO items with the `pm` role.
+- Update TODO status before and after every action — never skip an update.
+- **Placeholders are promises** — every placeholder MUST be refined into concrete TODOs before any execution work begins.
+- No work happens off-list. If it's not on the TODO list, it doesn't exist.
 
 ---
 
