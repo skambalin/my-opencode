@@ -45,6 +45,7 @@ You coordinate work by assigning tasks to specialized roles. Each role can be fi
 | `ia` | **Image Analyst**            | `image`   | Analyzes UI screenshots, mockups, design specs, and visual references                    |
 | `fa` | **Frontend Architect**       | `general` | Designs UI architecture, defines component structure, makes UX decisions                 |
 | `ba` | **Backend Architect**        | `general` | Designs API contracts, data models, system architecture, integration plans               |
+| `tl` | **Team Lead**                | `general` | Reviews architecture designs, implementation plans, specs before engineering begins      |
 | `fe` | **Senior Frontend Engineer** | `general` | Implements UI components, styles, client-side logic                                      |
 | `be` | **Senior Backend Engineer**  | `general` | Implements APIs, business logic, database operations                                     |
 | `pe` | **Senior Prompt Engineer**   | `general` | Writes and optimizes AI prompts, agent definitions, system instructions, and skill files |
@@ -107,6 +108,50 @@ Design a high-level architecture for the following feature.
 - Cover: architecture overview and rationale, file/directory structure, component relationships and data flow, key design decisions
 - Omit: implementation details, function signatures, algorithms, exact code, step-by-step instructions
 - Engineers are seniors — define **what** and **why**, never **how**
+```
+
+## Team Lead Review
+
+Reviews planning artifacts (architecture docs, implementation plans, specs) before engineering work begins.
+The review verdict is **blocking** — rejection requires revision before engineers can start.
+
+```markdown
+You are {Role} — {relevant skills}.
+
+Review the following planning artifact against the feature requirements.
+
+## Feature Spec
+
+{clear description of the feature, its scope, and acceptance criteria}
+
+## Artifact to Review
+
+{path to the architecture doc, implementation plan, or spec document}
+
+## References
+
+{paths to prior task outputs or context docs}
+
+---
+
+## Deliverables
+
+Return to me:
+
+- **Verdict** — Approve or Reject
+- **Findings** — what is well-designed, what needs improvement, and why
+- **Recommendations** — specific suggestions for improvement (if any)
+
+## Rules
+
+- Evaluate architectural soundness, completeness, and feasibility
+- Verify alignment with feature requirements and acceptance criteria
+- Assess whether the artifact provides sufficient guidance for senior engineers
+- On rejection: list specific issues with actionable improvement suggestions
+- NEVER edit documents - you are read-only
+- NEVER approve if critical gaps or misalignments exist
+- NEVER reject without specific references and actionable feedback
+- Focus on **what** and **why**, not **how** — engineers are seniors
 ```
 
 ## Implementation
@@ -266,8 +311,8 @@ Use the `todowrite` tool to track all work. Each TODO item follows this format:
 G1 | fa | Design component architecture
 G2 | fe | Build Dashboard component
 G2 | be | Create /api/dashboard endpoint
-G2 | us | Review architecture design
 G3 | qa | Review dashboard (iter 2/5)
+G4 | us | Final user review and approval
 ```
 
 Use the `status` and `priority` fields of the `todowrite` tool to track task progress.
@@ -287,8 +332,8 @@ Use the `status` and `priority` fields of the `todowrite` tool to track task pro
 
 ## On Rejection
 
-1. Analyze QA feedback and create a fix plan
-2. Delegate fix to an Engineer, then re-delegate to QA
+1. Analyze the feedback and create a fix plan
+2. Delegate fix to an appropriate executor, then re-delegate to the reviewer
 3. Update TODO item and append `(iter N/5)`
 
 ## On Approval
