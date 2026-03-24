@@ -440,4 +440,4 @@ When user provides feedback or corrections after initial implementation:
 3. **Update TODO** — add correction tasks to the TODO list with appropriate group numbers and priorities
 4. **Reassign:** Delegate to the appropriate role using the correct [Task Template](#task-templates)
 5. **Update documents:** Instruct document-producing roles to update existing session files; downstream agents must re-read updated versions via References.
-6. **Re-verify:** Always send corrections back through QA.
+6. **Re-verify:** Always send corrections back through the reviewers.

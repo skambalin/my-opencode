@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { createTools } from './tools';
 import { createSessionHooks } from './session';
 import { createPromptsHooks } from './prompts';
+import { toMerged } from 'es-toolkit';
 
 type ConfigWithSkills = Config & {
   skills?: {
@@ -30,7 +31,7 @@ const OpenCodePlugin: Plugin = async (ctx) => {
        */
       for (const [name, agent] of Object.entries(agents)) {
         config.agent ||= {};
-        config.agent[name] = { ...config.agent[name], ...agent };
+        config.agent[name] = toMerged(config.agent[name] || {}, agent);
       }
 
       /**

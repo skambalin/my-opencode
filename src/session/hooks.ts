@@ -1,22 +1,20 @@
 import { Hooks, PluginInput } from '@opencode-ai/plugin';
+import { toMerged } from 'es-toolkit';
 
 import { createSessionDir, deleteSessionDir, getSessionDir } from './storage';
+
+const SESSION_DATA_RULE = { ['*/opencode/session-data/*']: 'allow' } as const;
 
 /**
  * TODO: Figure out why absolute paths to session dir does not work in permissions
  */
-const extendPermission = ({ external_directory: extDir = {}, edit = {} }: any) => {
-  return {
-    edit: {
-      ...(typeof edit === 'object' ? edit : { '*': edit }),
-      ['*/opencode/session-data/*']: 'allow',
-    },
+const extendPermission = (permission: any) => {
+  const normalize = (value: any) => (typeof value === 'object' ? value : { '*': value });
 
-    external_directory: {
-      ...(typeof extDir === 'object' ? extDir : { '*': extDir }),
-      ['*/opencode/session-data/*']: 'allow',
-    },
-  };
+  return toMerged(permission, {
+    edit: toMerged(normalize(permission.edit ?? {}), SESSION_DATA_RULE),
+    external_directory: toMerged(normalize(permission.external_directory ?? {}), SESSION_DATA_RULE),
+  });
 };
 
 export const createSessionHooks = ({ client }: PluginInput) => {
