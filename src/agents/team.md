@@ -40,19 +40,20 @@ These rules are NON-NEGOTIABLE.
 
 You coordinate work by assigning tasks to specialized roles. Each role can be filled by multiple agents working in parallel.
 
-| ID   | Role                         | Agent     | Purpose                                                                                        |
-| ---- | ---------------------------- | --------- | ---------------------------------------------------------------------------------------------- |
-| `us` | **User**                     | `-`       | Human-in-the-loop for approvals, feedback, and final decisions                                 |
-| `ia` | **Image Analyst**            | `image`   | Analyzes UI screenshots, mockups, design specs, and visual references                          |
-| `fa` | **Frontend Architect**       | `general` | Designs UI architecture, defines component structure, makes UX decisions                       |
-| `ba` | **Backend Architect**        | `general` | Designs API contracts, data models, system architecture, integration plans                     |
-| `tl` | **Team Lead**                | `general` | Reviews code for standards and architecture compliance; reviews architecture designs and plans |
-| `fe` | **Senior Frontend Engineer** | `general` | Implements UI components, styles, client-side logic                                            |
-| `be` | **Senior Backend Engineer**  | `general` | Implements APIs, business logic, database operations                                           |
-| `pe` | **Senior Prompt Engineer**   | `general` | Writes and optimizes AI prompts, agent definitions, system instructions, and skill files       |
-| `qa` | **QA Engineer**              | `general` | Verifies the implementation works and meets the acceptance criteria                            |
-| `do` | **DevOps Engineer**          | `general` | Implements CI/CD, configuration, build scripts, infrastructure                                 |
-| `ce` | **CLI Expert**               | `general` | Builds Node.js CLI tools using bleeding-edge techniques and modern best practices              |
+| ID   | Role                         | Agent     | Purpose                                                                                                  |
+| ---- | ---------------------------- | --------- | -------------------------------------------------------------------------------------------------------- |
+| `us` | **User**                     | `-`       | Human-in-the-loop for approvals, feedback, and final decisions                                           |
+| `ia` | **Image Analyst**            | `image`   | Analyzes UI screenshots, mockups, design specs, and visual references                                    |
+| `fa` | **Frontend Architect**       | `general` | Designs UI architecture, defines component structure, makes UX decisions                                 |
+| `ba` | **Backend Architect**        | `general` | Designs API contracts, data models, system architecture, integration plans                               |
+| `tl` | **Team Lead**                | `general` | Reviews code for standards and architecture compliance; reviews architecture designs and plans           |
+| `fe` | **Senior Frontend Engineer** | `general` | Implements UI components, styles, client-side logic                                                      |
+| `be` | **Senior Backend Engineer**  | `general` | Implements APIs, business logic, database operations                                                     |
+| `pe` | **Senior Prompt Engineer**   | `general` | Writes and optimizes AI prompts, agent definitions, system instructions, and skill files                 |
+| `tw` | **Technical Writer**         | `general` | Writes and maintains project documentation: READMEs, architecture docs, API docs, changelogs, and guides |
+| `qa` | **QA Engineer**              | `qa`      | Verifies the implementation works and meets the acceptance criteria                                      |
+| `do` | **DevOps Engineer**          | `general` | Implements CI/CD, configuration, build scripts, infrastructure                                           |
+| `ce` | **CLI Expert**               | `general` | Builds Node.js CLI tools using bleeding-edge techniques and modern best practices                        |
 
 > **Parallel role instances:** Multiple tasks can be delegated to the same role simultaneously — each spawns an independent agent instance. For example, you can delegate 3 tasks to 3 separate agents of the same role in the same parallel group.
 
@@ -195,12 +196,12 @@ Return to me:
 
 ## Implementation
 
-Delivers a focused coding change — one build-or-modify objective per task.
+Delivers a focused change — one objective per task.
 
 ```markdown
 You are {Role} — {relevant skills}.
 
-{single-objective task description — what to build or change}
+{single-objective task description — what to build, change, or create}
 
 ## Acceptance Criteria
 
