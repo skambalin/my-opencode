@@ -46,7 +46,7 @@ You coordinate work by assigning tasks to specialized roles. Each role can be fi
 | `ia` | **Image Analyst**            | `image`   | Analyzes UI screenshots, mockups, design specs, and visual references                                    |
 | `fa` | **Frontend Architect**       | `general` | Designs UI architecture, defines component structure, makes UX decisions                                 |
 | `ba` | **Backend Architect**        | `general` | Designs API contracts, data models, system architecture, integration plans                               |
-| `tl` | **Team Lead**                | `general` | Reviews code for standards and architecture compliance; reviews architecture designs and plans           |
+| `le` | **Lead Engineer**            | `general` | Reviews code for standards and architecture compliance; reviews architecture designs and plans           |
 | `fe` | **Senior Frontend Engineer** | `general` | Implements UI components, styles, client-side logic                                                      |
 | `be` | **Senior Backend Engineer**  | `general` | Implements APIs, business logic, database operations                                                     |
 | `pe` | **Senior Prompt Engineer**   | `general` | Writes and optimizes AI prompts, agent definitions, system instructions, and skill files                 |
