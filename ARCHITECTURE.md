@@ -23,6 +23,7 @@ my-opencode/
 │   │   ├── develop.md           # Senior Software Engineer (orchestrator)
 │   │   ├── image.md             # Image Analysis Specialist
 │   │   ├── implement.md         # Code Implementation Specialist
+│   │   ├── qa.md               # QA Engineer
 │   │   └── review.md            # Code Review Specialist
 │   ├── skills/
 │   └── tools/
@@ -95,6 +96,15 @@ Agents are defined as markdown files with YAML frontmatter:
   - Analyzes images, extracts text, describes visual content, and compares images
   - Uses vision-capable model (`opencode-go/kimi-k2.5`)
   - Returns structured observations with clear uncertainty labeling
+
+- **`qa.md`**
+  - Role: QA Engineer
+  - Mode: `subagent`
+  - Read-only access (no edit permissions)
+  - Verifies implementations through browser automation, API testing, and visual regression
+  - Uses `agent-browser` skill for UI testing, `curl` for API testing
+  - Uses model (`opencode-go/kimi-k2.5`)
+  - Returns structured test results with pass/fail verdict and evidence
 
 ### Skills (`src/skills/`)
 
@@ -184,5 +194,6 @@ The plugin implements a hierarchical agent orchestration pattern:
    - `implement` (executes) → reports back to `develop`
    - `review` (validates) → approve/reject back to `develop`
    - `image` (analyzes) → visual observations back to `develop`
+   - `qa` (tests) → pass/fail results back to `develop`
 4. `develop` synthesizes and reports
 5. Post-Completion Workflow
