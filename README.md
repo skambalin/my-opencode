@@ -4,22 +4,26 @@ An OpenCode plugin that simulates a software development team through specialize
 
 ## Purpose
 
-This plugin creates a collaborative development environment by implementing four specialized AI agents:
+This plugin creates a collaborative development environment by implementing six specialized AI agents:
 
 - **develop** (Orchestrator): Manages project-level decisions and coordinates workflow
 - **implement** (Code Specialist): Executes precise implementation tasks
 - **review** (Validation Specialist): Reviews and validates code changes
 - **image** (Image Analyst): Analyzes images, extracts text, and describes visual content
+- **qa** (QA Engineer): Verifies implementations through browser automation, API testing, and visual regression
+- **team** (Team Orchestrator): Coordinates specialized development roles to deliver complex tasks
 
 The agents work together through a delegation pattern, enabling efficient parallel development workflows.
 
 ## Features
 
-- **Custom Agents**: Four specialized AI agents with distinct roles and responsibilities
+- **Custom Agents**: Six specialized AI agents with distinct roles and responsibilities
   - `develop` - Orchestrator agent for project management and coordination
   - `implement` - Implementation agent for executing code changes
   - `review` - Review agent for validation and quality assurance
   - `image` - Image analysis agent for visual content inspection and description
+  - `qa` - QA engineer for verification and testing
+  - `team` - Team orchestrator for project management and coordination
 
 - **Session Creation Tool**: `session_create` tool for parallel work management
   - Enables concurrent development sessions
@@ -48,9 +52,16 @@ The agents work together through a delegation pattern, enabling efficient parall
 
 3. Add the plugin to your OpenCode configuration file (`~/.config/opencode/opencode.json`):
 
+   > **Note:** This plugin requires two additional OpenCode plugins to function correctly:
+   >
+   > - `opencode-pty` — provides PTY session management tools
+   > - `@tarquinen/opencode-dcp` — optimizes conversation context by pruning obsolete tool outputs
+   >
+   > All three plugins must be listed together in the `plugin` array.
+
    ```json
    {
-     "plugin": ["/absolute/path/to/my-opencode"]
+     "plugin": ["opencode-pty", "@tarquinen/opencode-dcp", "/absolute/path/to/my-opencode"]
    }
    ```
 
@@ -89,9 +100,21 @@ bun run check-types
 my-opencode/
 ├── src/
 │   ├── index.ts          # Plugin entry point
+│   ├── constants.ts      # Shared constants (paths)
 │   ├── agents/           # Agent definitions
 │   │   ├── index.ts      # Agent loader
 │   │   └── *.md          # Individual agent definitions
+│   ├── tools/            # Custom tools
+│   │   ├── index.ts      # Tools registry
+│   │   └── sessions.ts   # Session creation tool
+│   ├── session/          # Session lifecycle management
+│   │   ├── index.ts      # Re-exports
+│   │   ├── hooks.ts      # Session hooks (config, event, shell.env)
+│   │   └── storage.ts    # Session directory management
+│   ├── prompts/          # System prompt injection
+│   │   ├── index.ts      # Prompt hooks (systemTransform, compacting)
+│   │   ├── prompts.ts    # Session and global prompt builders
+│   │   └── global.md     # Global system reminder content
 │   └── skills/           # Skill definitions
 │       └── */SKILL.md    # Individual skill definitions
 ├── ARCHITECTURE.md       # Architecture documentation
@@ -112,6 +135,7 @@ my-opencode/
 - **Main Entry Point**: `src/index.ts`
 - **Dependencies**:
   - `@opencode-ai/plugin` - OpenCode plugin framework
+  - `@opencode-ai/sdk` - OpenCode SDK client
   - `gray-matter` - Frontmatter parsing
   - `zod` - Schema validation
 
