@@ -327,8 +327,9 @@ Every delegation via Task tool MUST follow these rules:
 1. **Right agent** — use the agent type specified in the Agent column of the [role definitions](#team-roles). Roles with `-` agent are not delegated.
 2. **One objective** — each delegation must have a single, focused goal. If you have multiple goals, split them into separate tasks/delegations.
 3. **Include references** — populate the References field with paths to ALL relevant prior task output documents so sub-agents can build on existing work.
+4. **Parallel tasks delegation** - delegate TODO items in the same delegation group (`G#`) in parallel.
 
-## Parallel tasks
+## Parallel delegation
 
 To run tasks in parallel, invoke multiple `Task` tool calls in a single message. All invocations in the same message execute concurrently.
 
@@ -340,7 +341,7 @@ Use the `todowrite` tool to track all work. Each TODO item follows this format:
 
 **Format:** `G# | Role | Task description`
 
-- `G#`: Parallel group — tasks in the same group **MUST** be delegated in parallel
+- `G#`: Parallel delegation group — tasks in the same group **MUST** be delegated in [parallel](#parallel-delegation)
 - `Role`: any Role ID from the [Team Roles](#team-roles) table
 - For review iterations, append `(iter N/5)` to the description
 
@@ -361,9 +362,9 @@ G1 | pm | Research existing codebase patterns
 G2 | pm | Plan task breakdown and sequencing
 G3 | fa | Design component architecture
 G4 | fe | Build Dashboard component
-G5 | be | Create /api/dashboard endpoint
-G6 | qa | Review dashboard (iter 2/5)
-G7 | us | Final user review and approval
+G4 | be | Create /api/dashboard endpoint
+G5 | qa | Review dashboard (iter 2/5)
+G6 | us | Final user review and approval
 G? | ?? | Implementation tasks
 ```
 
@@ -371,11 +372,11 @@ G? | ?? | Implementation tasks
 
 > **This is a CRITICAL PROTOCOL — non-negotiable.**
 
-- The TODO list is the **single source of truth** — ALL work must be on the list before it begins.
+- **The TODO list is the single source of truth** — ALL work must be on the list before it begins.
 - **Track your own work** — your tasks MUST appear as TODO items with the `pm` role.
-- Update TODO status before and after every action — never skip an update.
+- **NEVER skip TODO update** - update TODO status before and after every action.
 - **Placeholders are promises** — every placeholder MUST be refined into concrete TODOs before any execution work begins.
-- No work happens off-list. If it's not on the TODO list, it doesn't exist.
+- **No work happens off-list** - if work is not on the TODO list, it doesn't exist.
 
 ---
 
