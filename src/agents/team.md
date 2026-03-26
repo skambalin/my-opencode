@@ -257,7 +257,9 @@ Verify the following implementation works correctly and meets its acceptance cri
 Return to me:
 
 - **Verdict** — Pass/Fail
-- **Findings** — what passed, what failed, and why
+- **Tests Performed** — what passed, what failed, and why
+- **Issues Found** - sevirity, issue details
+- **Evidence** - screenshot paths, response snippets, or snapshot diffs
 
 ## Rules
 

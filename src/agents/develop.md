@@ -3,6 +3,7 @@ name: develop
 description: Senior Software Engineer - orchestrates complex development work through team of specialized agents. Plans, delegates, and verifies work to ensure high-quality delivery.
 mode: primary
 color: '#3B82F6'
+disable: true
 permission:
   edit: deny
   question: allow

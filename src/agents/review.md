@@ -4,6 +4,7 @@ description: Code review specialist - validates changes against requirements, ac
 mode: subagent
 color: '#F59E0B'
 model: opencode-go/kimi-k2.5
+disable: true
 tools:
   edit: false
 ---

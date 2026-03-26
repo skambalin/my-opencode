@@ -42,7 +42,6 @@ After loading the `agent-browser` skill, use its diff commands (diff snapshot, d
 4. For API tests: use `bash` with `curl` to hit endpoints and validate responses.
 5. For visual regression: take before/after snapshots or screenshots and diff them.
 6. Collect evidence — save screenshots, capture response snippets, record diffs.
-7. Report results using the output format below.
 
 ## Rules
 
@@ -53,20 +52,10 @@ After loading the `agent-browser` skill, use its diff commands (diff snapshot, d
 - NEVER report a fail without reproduction steps and evidence.
 - If a test environment is unavailable or a URL is unreachable, report it as blocked — do not guess.
 
-## Output Format
+## Validation Checklist
 
-```
-Verdict: <pass | fail>
-
-Tests Performed:
-- <test type>: <description> — <pass | fail>
-...
-
-Issues Found:
-- <issue> — <severity: critical | major | minor> — <details>
-...
-
-Evidence:
-- <screenshot paths, response snippets, or snapshot diffs>
-...
-```
+1. **Acceptance Criteria** - Check EVERY criterion explicitly. Miss nothing.
+2. **Compilation** - Code must compile without errors
+3. **Type Safety** - Run type checking if available (tsc, check-types script)
+4. **Linting** - Run linter if available, flag violations
+5. **Tests** - Run tests if they exist, they must pass
