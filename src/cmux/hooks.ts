@@ -1,7 +1,13 @@
 import type { Hooks, PluginInput } from '@opencode-ai/plugin';
-import type { Event } from '@opencode-ai/sdk/v2';
-
+import type {
+  EventQuestionAsked,
+  EventSessionError,
+  EventSessionStatus,
+  EventSessionIdle,
+} from '@opencode-ai/sdk/v2';
 import { isCmuxEnvironment, notify, setStatus, clearStatus } from './commands';
+
+type CmuxEvent = EventQuestionAsked | EventSessionIdle | EventSessionStatus | EventSessionError;
 
 const STATUS_KEY = 'my-opencode';
 
@@ -21,24 +27,41 @@ const getErrorMessage = (
   return error.name || 'Unknown error';
 };
 
-export const createCmuxHooks = (_ctx: PluginInput) => {
+export const createCmuxHooks = ({ client }: PluginInput) => {
   const active = isCmuxEnvironment();
 
   if (!active) {
     return { event: async () => {} };
   }
 
+  const getSession = async (event: CmuxEvent) => {
+    const id = event.properties.sessionID;
+
+    if (id) {
+      const { data } = await client.session.get({ path: { id } });
+
+      return data;
+    }
+  };
+
   const event: Hooks['event'] = async ({ event: eventV1 }) => {
-    const event = eventV1 as Event;
+    const event = eventV1 as CmuxEvent;
+    const session = await getSession(event);
+
+    if (session?.parentID) {
+      return; // Sub-agent sessions are ignored for notifications/status
+    }
+
+    const sessionTitle = session?.title ? session.title : session?.id || 'Unknown session';
 
     if (event.type === 'session.idle') {
-      notify('Agent Done', event.properties.sessionID);
+      notify('Agent completed his task', sessionTitle);
 
       clearStatus(STATUS_KEY);
     }
 
     if (event.type === 'session.status' && event.properties.status.type === 'busy') {
-      setStatus(STATUS_KEY, '🤖 Working...');
+      setStatus(STATUS_KEY, 'Working...');
     }
 
     if (event.type === 'session.status' && event.properties.status.type === 'idle') {
@@ -46,11 +69,11 @@ export const createCmuxHooks = (_ctx: PluginInput) => {
     }
 
     if (event.type === 'question.asked') {
-      notify('Question', 'Agent needs your input');
+      notify('Agent needs your input', sessionTitle);
     }
 
     if (event.type === 'session.error') {
-      notify('Error', getErrorMessage(event.properties.error));
+      notify('Error in agent session', sessionTitle);
     }
   };
 
