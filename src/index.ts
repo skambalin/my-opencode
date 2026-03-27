@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { createTools } from './tools';
 import { createSessionHooks } from './session';
 import { createPromptsHooks } from './prompts';
+import { createCmuxHooks } from './cmux';
 import { toMerged } from 'es-toolkit';
 
 type ConfigWithSkills = Config & {
@@ -19,6 +20,7 @@ const skillsDir = resolve(pluginDir, 'src', 'skills');
 const OpenCodePlugin: Plugin = async (ctx) => {
   const promptsHooks = createPromptsHooks(ctx);
   const sessionHooks = createSessionHooks(ctx);
+  const cmuxHooks = createCmuxHooks(ctx);
 
   return {
     tool: createTools(ctx),
@@ -46,7 +48,7 @@ const OpenCodePlugin: Plugin = async (ctx) => {
     },
 
     async event(input) {
-      await sessionHooks.event(input);
+      await Promise.all([sessionHooks.event(input), cmuxHooks.event(input).catch(() => {})]);
     },
 
     'experimental.chat.system.transform': async (input, output) => {
