@@ -2,39 +2,28 @@ import type { Hooks, PluginInput } from '@opencode-ai/plugin';
 import type {
   EventQuestionAsked,
   EventSessionError,
-  EventSessionStatus,
   EventSessionIdle,
+  EventPermissionAsked,
+  EventSessionStatus,
 } from '@opencode-ai/sdk/v2';
-import { isCmuxEnvironment, notify, setStatus, clearStatus } from './commands';
+import { clearStatus, isCmuxEnvironment, notify, setStatus } from './commands';
 
-type CmuxEvent = EventQuestionAsked | EventSessionIdle | EventSessionStatus | EventSessionError;
-
-const STATUS_KEY = 'my-opencode';
-
-const getErrorMessage = (
-  error: { name: string; data: Record<string, unknown> } | undefined,
-): string => {
-  if (!error) {
-    return 'Unknown error';
-  }
-
-  const message = error.data?.message;
-
-  if (typeof message === 'string') {
-    return message;
-  }
-
-  return error.name || 'Unknown error';
-};
+type SessionEvent =
+  | EventQuestionAsked
+  | EventSessionIdle
+  | EventSessionError
+  | EventPermissionAsked
+  | EventSessionStatus;
 
 export const createCmuxHooks = ({ client }: PluginInput) => {
+  const statusSessions = new Set<string>();
   const active = isCmuxEnvironment();
 
   if (!active) {
     return { event: async () => {} };
   }
 
-  const getSession = async (event: CmuxEvent) => {
+  const getSession = async (event: SessionEvent) => {
     const id = event.properties.sessionID;
 
     if (id) {
@@ -44,36 +33,58 @@ export const createCmuxHooks = ({ client }: PluginInput) => {
     }
   };
 
-  const event: Hooks['event'] = async ({ event: eventV1 }) => {
-    const event = eventV1 as CmuxEvent;
-    const session = await getSession(event);
+  const event: Hooks['event'] = async ({ event }) => {
+    const sessionEvent = event as SessionEvent;
+    const session = await getSession(sessionEvent);
 
     if (session?.parentID) {
       return; // Sub-agent sessions are ignored for notifications/status
     }
 
+    const sessionId = session?.id || 'unknown';
     const sessionTitle = session?.title ? session.title : session?.id || 'Unknown session';
 
-    if (event.type === 'session.idle') {
-      notify('Agent completed his task', sessionTitle);
+    const startWorking = async () => {
+      statusSessions.add(sessionId);
+      await setStatus(sessionId, `Agent: ${sessionTitle}`);
+    };
 
-      clearStatus(STATUS_KEY);
+    const stopWorking = async () => {
+      statusSessions.delete(sessionId);
+      clearStatus(sessionId);
+    };
+
+    if (sessionEvent.type === 'session.idle') {
+      await Promise.allSettled([notify('Agent completed his task', sessionTitle), stopWorking()]);
     }
 
-    if (event.type === 'session.status' && event.properties.status.type === 'busy') {
-      setStatus(STATUS_KEY, 'Working...');
+    if (sessionEvent.type === 'question.asked') {
+      await notify('Agent needs your input', sessionTitle);
     }
 
-    if (event.type === 'session.status' && event.properties.status.type === 'idle') {
-      clearStatus(STATUS_KEY);
+    if (sessionEvent.type === 'permission.asked') {
+      await notify('Agent needs your permission', sessionTitle);
     }
 
-    if (event.type === 'question.asked') {
-      notify('Agent needs your input', sessionTitle);
+    if (sessionEvent.type === 'session.error') {
+      await Promise.allSettled([notify('Error in agent session', sessionTitle), stopWorking()]);
     }
 
-    if (event.type === 'session.error') {
-      notify('Error in agent session', sessionTitle);
+    if (sessionEvent.type === 'session.status') {
+      const { status } = sessionEvent.properties;
+
+      if (status.type === 'busy') {
+        await startWorking();
+      }
+
+      if (status.type === 'idle') {
+        await stopWorking();
+      }
+    }
+
+    if (event.type === 'server.instance.disposed') {
+      statusSessions.forEach(clearStatus);
+      statusSessions.clear();
     }
   };
 

@@ -1,3 +1,5 @@
+import { $, spawnSync } from 'bun';
+
 export const isCmuxEnvironment = (): boolean => {
   return !!(process.env.CMUX_WORKSPACE_ID && process.env.CMUX_SURFACE_ID);
 };
@@ -5,41 +7,22 @@ export const isCmuxEnvironment = (): boolean => {
 export const notify = async (title: string, body: string) => {
   const isFocused = await isSurfaceFocused();
 
-  if (isFocused) {
-    return;
+  if (!isFocused) {
+    await $`cmux notify --title ${title} --body ${body}`.quiet();
   }
-
-  Bun.spawn(['cmux', 'notify', '--title', title, '--body', body], {
-    stdio: ['ignore', 'ignore', 'ignore'],
-  });
 };
 
-export const setStatus = (key: string, text: string) => {
-  Bun.spawnSync(['cmux', 'set-status', key, text, '--icon=hammer'], {
-    stdio: ['ignore', 'ignore', 'ignore'],
-  });
+export const setStatus = async (key: string, text: string) => {
+  await $`cmux set-status ${key} ${text} --icon hammer`.quiet();
 };
 
 export const clearStatus = (key: string) => {
-  Bun.spawnSync(['cmux', 'clear-status', key], { stdio: ['ignore', 'ignore', 'ignore'] });
+  spawnSync(['cmux', 'clear-status', key]);
 };
 
 export const isSurfaceFocused = async () => {
-  const proc = Bun.spawn(['cmux', 'identify', '--json'], {
-    stdout: 'pipe',
-    stderr: 'ignore',
-    stdin: 'ignore',
-  });
-
   try {
-    const [text] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-
-    if (proc.exitCode !== 0) {
-      return false;
-    }
-
-    const { caller, focused } = JSON.parse(text);
-
+    const { caller, focused } = await $`cmux identify --json`.json();
     const callerId = caller?.surface_ref;
     const focusedId = focused?.surface_ref;
 
