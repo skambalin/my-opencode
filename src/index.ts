@@ -48,7 +48,7 @@ const OpenCodePlugin: Plugin = async (ctx) => {
     },
 
     async event(input) {
-      await Promise.all([sessionHooks.event(input), cmuxHooks.event(input).catch(() => {})]);
+      await Promise.all([sessionHooks.event(input), cmuxHooks.event(input)]);
     },
 
     'experimental.chat.system.transform': async (input, output) => {
