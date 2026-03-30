@@ -25,7 +25,8 @@ const OpenCodePlugin: Plugin = async (ctx) => {
   return {
     tool: createTools(ctx),
 
-    async config(config: ConfigWithSkills) {
+    async config(baseConfig) {
+      const config = baseConfig as ConfigWithSkills;
       const agents = await loadAgents();
 
       /**
