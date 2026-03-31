@@ -38,6 +38,11 @@ const OpenCodePlugin: Plugin = async (ctx) => {
       }
 
       /**
+       * Populate cmux colors from all agents (built-in, external, and plugin-defined).
+       */
+      cmuxHooks.config(config);
+
+      /**
        * Prepend our skills directory to the config so that our plugin's skills are loaded first.
        */
       config.skills = {

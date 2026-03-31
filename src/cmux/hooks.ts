@@ -1,4 +1,5 @@
 import type { Hooks, PluginInput } from '@opencode-ai/plugin';
+import type { Config } from '@opencode-ai/sdk';
 import type {
   EventQuestionAsked,
   EventSessionError,
@@ -28,11 +29,20 @@ const events = [
 
 export const createCmuxHooks = ({ client }: PluginInput) => {
   const statusSessions = new Set<string>();
+  const colors = new Map<string, string>();
   const active = isCmuxEnvironment();
 
   if (!active) {
-    return { event: async () => {} };
+    return { config: (_appConfig: Config) => {}, event: async () => {} };
   }
+
+  const config = (appConfig: Config) => {
+    for (const [name, agent] of Object.entries(appConfig.agent || {})) {
+      if (agent?.color) {
+        colors.set(name, agent.color);
+      }
+    }
+  };
 
   const getSession = async (event: SessionEvent) => {
     const id = event.properties.sessionID;
@@ -44,13 +54,15 @@ export const createCmuxHooks = ({ client }: PluginInput) => {
     }
   };
 
-  const getAgentName = async (id: string) => {
+  const getAgentInfo = async (id: string) => {
     const { data: messages = [] } = await client.session.messages({ path: { id } });
     const lastMessage = messages.findLast((m) => m.info.role === 'user');
     const info = lastMessage?.info as Message | undefined;
     const name = info?.agent || 'Agent';
+    const color = colors.get(name);
+    const displayName = name.charAt(0).toUpperCase() + name.slice(1);
 
-    return name.charAt(0).toUpperCase() + name.slice(1);
+    return { name: displayName, color };
   };
 
   const event: Hooks['event'] = async ({ event }) => {
@@ -67,11 +79,11 @@ export const createCmuxHooks = ({ client }: PluginInput) => {
 
     const sessionId = session?.id || 'unknown';
     const sessionTitle = session?.title ? session.title : session?.id || 'Unknown session';
-    const agent = await getAgentName(sessionId);
+    const agentInfo = await getAgentInfo(sessionId);
 
     const startWorking = async () => {
       statusSessions.add(sessionId);
-      await setStatus(sessionId, `${agent}: ${sessionTitle}`);
+      await setStatus(sessionId, `${agentInfo.name}: ${sessionTitle}`, agentInfo.color);
     };
 
     const stopWorking = async () => {
@@ -80,19 +92,19 @@ export const createCmuxHooks = ({ client }: PluginInput) => {
     };
 
     if (sessionEvent.type === 'session.idle') {
-      await Promise.allSettled([notify(`${agent} agent completed his task`, sessionTitle), stopWorking()]);
+      await Promise.allSettled([notify(`${agentInfo.name} agent completed his task`, sessionTitle), stopWorking()]);
     }
 
     if (sessionEvent.type === 'question.asked') {
-      await notify(`${agent} agent needs your input`, sessionTitle);
+      await notify(`${agentInfo.name} agent needs your input`, sessionTitle);
     }
 
     if (sessionEvent.type === 'permission.asked') {
-      await notify(`${agent} agent needs your permission`, sessionTitle);
+      await notify(`${agentInfo.name} agent needs your permission`, sessionTitle);
     }
 
     if (sessionEvent.type === 'session.error') {
-      await Promise.allSettled([notify(`Error in ${agent} agent session`, sessionTitle), stopWorking()]);
+      await Promise.allSettled([notify(`Error in ${agentInfo.name} agent session`, sessionTitle), stopWorking()]);
     }
 
     if (sessionEvent.type === 'session.status') {
@@ -108,7 +120,7 @@ export const createCmuxHooks = ({ client }: PluginInput) => {
     }
 
     if (event.type === 'session.updated' && statusSessions.has(sessionId)) {
-      await setStatus(sessionId, `${agent}: ${sessionTitle}`);
+      await setStatus(sessionId, `${agentInfo.name}: ${sessionTitle}`, agentInfo.color);
     }
 
     if (event.type === 'server.instance.disposed') {
@@ -117,5 +129,5 @@ export const createCmuxHooks = ({ client }: PluginInput) => {
     }
   };
 
-  return { event };
+  return { config, event };
 };

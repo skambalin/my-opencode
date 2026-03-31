@@ -12,8 +12,14 @@ export const notify = async (title: string, body: string) => {
   }
 };
 
-export const setStatus = async (key: string, text: string) => {
-  await $`cmux set-status ${key} ${text} --icon hammer`.quiet();
+export const setStatus = async (key: string, text: string, color?: string) => {
+  const args = ['set-status', key, text, '--icon', 'hammer'];
+
+  if (color) {
+    args.push('--color', color);
+  }
+
+  await $`cmux ${args}`.quiet();
 };
 
 export const clearStatus = (key: string) => {
