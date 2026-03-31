@@ -314,8 +314,8 @@ Analyze the following images and extract structured observations.
 
 Presents deliverables for user review.
 
-1. Present a concise summary of the deliverables being reviewed
-2. Use the `question` tool with clear, actionable options
+1. Output the **full** deliverable content as a regular text message (supports markdown and syntax highlighting)
+2. Use the `question` tool with a **concise** question and actionable options only — no content in the question fields
 3. Handle the user's response and update TODO accordingly
 
 **Final Review** - After ALL tasks complete and pass code review and quality assurance, present options:
