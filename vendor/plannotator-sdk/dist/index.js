@@ -26387,11 +26387,6 @@ async function startPlannotatorServer(options) {
     stop: () => server.stop()
   };
 }
-
-// src/server/plan.ts
-async function startPlannotatorServer2(options) {
-  return startPlannotatorServer(options);
-}
 // ../shared/review-core.ts
 import { resolve as resolvePath } from "path";
 async function getCurrentBranch2(runtime, cwd) {
@@ -26472,7 +26467,9 @@ async function getGitContext(runtime, cwd) {
   };
 }
 async function getUntrackedFileDiffs(runtime, srcPrefix = "a/", dstPrefix = "b/", cwd) {
-  const lsResult = await runtime.runGit(["ls-files", "--others", "--exclude-standard"], { cwd });
+  const toplevelResult = await runtime.runGit(["rev-parse", "--show-toplevel"], { cwd });
+  const rootCwd = toplevelResult.exitCode === 0 ? toplevelResult.stdout.trim() : cwd;
+  const lsResult = await runtime.runGit(["ls-files", "--others", "--exclude-standard"], { cwd: rootCwd });
   if (lsResult.exitCode !== 0)
     return "";
   const files = lsResult.stdout.trim().split(`
@@ -26488,7 +26485,7 @@ async function getUntrackedFileDiffs(runtime, srcPrefix = "a/", dstPrefix = "b/"
       `--dst-prefix=${dstPrefix}`,
       "/dev/null",
       file
-    ], { cwd });
+    ], { cwd: rootCwd });
     return diffResult.stdout;
   }));
   return diffs.join("");
@@ -26737,6 +26734,236 @@ function gitAddFile2(filePath, cwd) {
 }
 function gitResetFile2(filePath, cwd) {
   return gitResetFile(runtime, filePath, cwd);
+}
+
+// ../shared/agent-jobs.ts
+var AGENT_HEARTBEAT_COMMENT = `:
+
+`;
+var AGENT_HEARTBEAT_INTERVAL_MS = 30000;
+function serializeAgentSSEEvent(event) {
+  return `data: ${JSON.stringify(event)}
+
+`;
+}
+function isTerminalStatus(status) {
+  return status === "done" || status === "failed" || status === "killed";
+}
+function jobSource(id) {
+  return "agent-" + id.slice(0, 8);
+}
+
+// ../server/agent-jobs.ts
+var BASE2 = "/api/agents";
+var JOBS = `${BASE2}/jobs`;
+var JOBS_STREAM = `${JOBS}/stream`;
+var CAPABILITIES = `${BASE2}/capabilities`;
+function createAgentJobHandler(options) {
+  const { mode, getServerUrl, getCwd } = options;
+  const jobs = new Map;
+  const subscribers = new Set;
+  const encoder = new TextEncoder;
+  let version = 0;
+  const capabilities = [
+    { id: "claude", name: "Claude Code", available: !!Bun.which("claude") },
+    { id: "codex", name: "Codex CLI", available: !!Bun.which("codex") },
+    { id: "shell", name: "Shell Command", available: true }
+  ];
+  const capabilitiesResponse = {
+    mode,
+    providers: capabilities,
+    available: capabilities.some((c) => c.available)
+  };
+  function broadcast(event) {
+    version++;
+    const data = encoder.encode(serializeAgentSSEEvent(event));
+    for (const controller of subscribers) {
+      try {
+        controller.enqueue(data);
+      } catch {
+        subscribers.delete(controller);
+      }
+    }
+  }
+  function spawnJob(provider, command, label) {
+    const id = crypto.randomUUID();
+    const source = jobSource(id);
+    const info = {
+      id,
+      source,
+      provider,
+      label,
+      status: "starting",
+      startedAt: Date.now(),
+      command
+    };
+    let proc = null;
+    try {
+      proc = Bun.spawn(command, {
+        cwd: getCwd(),
+        stdout: "ignore",
+        stderr: "pipe",
+        env: {
+          ...process.env,
+          PLANNOTATOR_AGENT_SOURCE: source,
+          PLANNOTATOR_API_URL: getServerUrl()
+        }
+      });
+      info.status = "running";
+      jobs.set(id, { info, proc });
+      broadcast({ type: "job:started", job: { ...info } });
+      let stderrBuf = "";
+      if (proc.stderr && typeof proc.stderr !== "number") {
+        (async () => {
+          try {
+            const reader = proc.stderr;
+            for await (const chunk of reader) {
+              const text = typeof chunk === "string" ? chunk : new TextDecoder().decode(chunk);
+              stderrBuf = (stderrBuf + text).slice(-500);
+            }
+          } catch {}
+        })();
+      }
+      proc.exited.then((exitCode) => {
+        const entry = jobs.get(id);
+        if (!entry || isTerminalStatus(entry.info.status))
+          return;
+        entry.info.endedAt = Date.now();
+        entry.info.exitCode = exitCode;
+        entry.info.status = exitCode === 0 ? "done" : "failed";
+        if (exitCode !== 0 && stderrBuf) {
+          entry.info.error = stderrBuf;
+        }
+        broadcast({ type: "job:completed", job: { ...entry.info } });
+      });
+    } catch (err) {
+      jobs.set(id, { info, proc: null });
+      broadcast({ type: "job:started", job: { ...info } });
+      info.status = "failed";
+      info.endedAt = Date.now();
+      info.error = err instanceof Error ? err.message : String(err);
+      broadcast({ type: "job:completed", job: { ...info } });
+    }
+    return { ...info };
+  }
+  function killJob(id) {
+    const entry = jobs.get(id);
+    if (!entry || isTerminalStatus(entry.info.status))
+      return false;
+    if (entry.proc) {
+      try {
+        entry.proc.kill();
+      } catch {}
+    }
+    entry.info.status = "killed";
+    entry.info.endedAt = Date.now();
+    broadcast({ type: "job:completed", job: { ...entry.info } });
+    return true;
+  }
+  function killAll() {
+    let count = 0;
+    for (const [id, entry] of jobs) {
+      if (!isTerminalStatus(entry.info.status)) {
+        killJob(id);
+        count++;
+      }
+    }
+    return count;
+  }
+  function getAllJobs() {
+    return Array.from(jobs.values()).map((e) => ({ ...e.info }));
+  }
+  return {
+    killAll,
+    async handle(req, url, handlerOptions) {
+      if (url.pathname === CAPABILITIES && req.method === "GET") {
+        return Response.json(capabilitiesResponse);
+      }
+      if (url.pathname === JOBS_STREAM && req.method === "GET") {
+        handlerOptions?.disableIdleTimeout?.();
+        let heartbeatTimer = null;
+        let ctrl;
+        const stream = new ReadableStream({
+          start(controller) {
+            ctrl = controller;
+            const snapshot = {
+              type: "snapshot",
+              jobs: getAllJobs()
+            };
+            controller.enqueue(encoder.encode(serializeAgentSSEEvent(snapshot)));
+            subscribers.add(controller);
+            heartbeatTimer = setInterval(() => {
+              try {
+                controller.enqueue(encoder.encode(AGENT_HEARTBEAT_COMMENT));
+              } catch {
+                if (heartbeatTimer)
+                  clearInterval(heartbeatTimer);
+                subscribers.delete(controller);
+              }
+            }, AGENT_HEARTBEAT_INTERVAL_MS);
+          },
+          cancel() {
+            if (heartbeatTimer)
+              clearInterval(heartbeatTimer);
+            subscribers.delete(ctrl);
+          }
+        });
+        return new Response(stream, {
+          headers: {
+            "Content-Type": "text/event-stream",
+            "Cache-Control": "no-cache",
+            Connection: "keep-alive"
+          }
+        });
+      }
+      if (url.pathname === JOBS && req.method === "GET") {
+        const since = url.searchParams.get("since");
+        if (since !== null) {
+          const sinceVersion = parseInt(since, 10);
+          if (!isNaN(sinceVersion) && sinceVersion === version) {
+            return new Response(null, { status: 304 });
+          }
+        }
+        return Response.json({ jobs: getAllJobs(), version });
+      }
+      if (url.pathname === JOBS && req.method === "POST") {
+        try {
+          const body = await req.json();
+          const provider = typeof body.provider === "string" ? body.provider : "shell";
+          const rawCommand = Array.isArray(body.command) ? body.command : [];
+          const command = rawCommand.filter((c) => typeof c === "string");
+          const label = typeof body.label === "string" ? body.label : `${provider} agent`;
+          const cap = capabilities.find((c) => c.id === provider);
+          if (!cap || !cap.available) {
+            return Response.json({ error: `Unknown or unavailable provider: ${provider}` }, { status: 400 });
+          }
+          if (command.length === 0) {
+            return Response.json({ error: 'Missing "command" array' }, { status: 400 });
+          }
+          const job = spawnJob(provider, command, label);
+          return Response.json({ job }, { status: 201 });
+        } catch {
+          return Response.json({ error: "Invalid JSON" }, { status: 400 });
+        }
+      }
+      if (url.pathname.startsWith(JOBS + "/") && url.pathname !== JOBS_STREAM && req.method === "DELETE") {
+        const id = url.pathname.slice(JOBS.length + 1);
+        if (!id) {
+          return Response.json({ error: "Missing job ID" }, { status: 400 });
+        }
+        const found = killJob(id);
+        if (!found) {
+          return Response.json({ error: "Job not found or already terminal" }, { status: 404 });
+        }
+        return Response.json({ ok: true });
+      }
+      if (url.pathname === JOBS && req.method === "DELETE") {
+        const count = killAll();
+        return Response.json({ ok: true, killed: count });
+      }
+      return null;
+    }
+  };
 }
 
 // ../shared/pr-github.ts
@@ -27747,6 +27974,19 @@ async function startReviewServer(options) {
   let currentGitRef = options.gitRef;
   let currentDiffType = options.diffType || "uncommitted";
   let currentError = options.error;
+  let serverUrl = "";
+  const agentJobs = createAgentJobHandler({
+    mode: "review",
+    getServerUrl: () => serverUrl,
+    getCwd: () => {
+      if (currentDiffType.startsWith("worktree:")) {
+        const parsed = parseWorktreeDiffType(currentDiffType);
+        if (parsed)
+          return parsed.path;
+      }
+      return gitContext?.cwd ?? process.cwd();
+    }
+  });
   const aiRegistry = new ProviderRegistry;
   const aiSessionManager = new SessionManager;
   let aiEndpoints = null;
@@ -27994,6 +28234,11 @@ async function startReviewServer(options) {
           });
           if (externalResponse)
             return externalResponse;
+          const agentResponse = await agentJobs.handle(req, url, {
+            disableIdleTimeout: () => server3.timeout(req, 0)
+          });
+          if (agentResponse)
+            return agentResponse;
           if (url.pathname === "/api/feedback" && req.method === "POST") {
             try {
               const body = await req.json();
@@ -28075,7 +28320,9 @@ async function startReviewServer(options) {
     throw new Error("Failed to start server");
   }
   const port = server2.port;
-  const serverUrl = `http://localhost:${port}`;
+  serverUrl = `http://localhost:${port}`;
+  const exitHandler = () => agentJobs.killAll();
+  process.once("exit", exitHandler);
   if (onReady) {
     onReady(serverUrl, isRemote, port);
   }
@@ -28085,16 +28332,13 @@ async function startReviewServer(options) {
     isRemote,
     waitForDecision: () => decisionPromise,
     stop: () => {
+      process.removeListener("exit", exitHandler);
+      agentJobs.killAll();
       aiSessionManager.disposeAll();
       aiRegistry.disposeAll();
       server2.stop();
     }
   };
-}
-
-// src/server/review.ts
-async function startReviewServer2(options) {
-  return startReviewServer(options);
 }
 // ../server/annotate.ts
 import { dirname } from "path";
@@ -28276,8 +28520,8 @@ function getReviewHtml() {
 export {
   validateFilePath,
   submitPRReview2 as submitPRReview,
-  startReviewServer2 as startReviewServer,
-  startPlannotatorServer2 as startPlannotatorServer,
+  startReviewServer,
+  startPlannotatorServer,
   startAnnotateServer,
   runGitDiffWithContext2 as runGitDiffWithContext,
   runGitDiff2 as runGitDiff,

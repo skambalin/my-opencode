@@ -323,8 +323,9 @@ Presents deliverables for user review.
 1. "Commit" - Create a local commit with descriptive message
 2. "Commit and push" - Commit and push to remote branch
 3. "Create pull request" - Create PR for this work
-
-All three options MUST always be presented in the `question` tool — never omit any option.
+4. "Start code review" - Use `review_code` tool to lauch browser based code review:
+   - On Approve: present 1-3 options again
+   - On Reject: Iterater on fixes
 
 ---
 

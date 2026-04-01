@@ -24,6 +24,19 @@ declare const AGENT_CONFIG: {
 };
 /** All recognized origin values. */
 export type Origin = keyof typeof AGENT_CONFIG;
+/** OpenCode agent client interface (subset of OpenCode SDK) */
+export interface OpencodeClient {
+	app: {
+		agents: (options?: object) => Promise<{
+			data?: Array<{
+				name: string;
+				description?: string;
+				mode: string;
+				hidden?: boolean;
+			}>;
+		}>;
+	};
+}
 /** Open browser for local sessions or when a custom handler (e.g. VS Code extension) is configured. */
 export declare function handleServerReady(url: string, isRemote: boolean, _port: number): Promise<void>;
 /**
@@ -60,6 +73,30 @@ export declare function isWSL(): Promise<boolean>;
  * Fails silently if browser can't be opened
  */
 export declare function openBrowser(url: string): Promise<boolean>;
+export interface ServerOptions {
+	/** The plan markdown content */
+	plan: string;
+	/** Origin identifier (e.g., "claude-code", "opencode") */
+	origin: Origin;
+	/** HTML content to serve for the UI */
+	htmlContent: string;
+	/** Current permission mode to preserve (Claude Code only) */
+	permissionMode?: string;
+	/** Whether URL sharing is enabled (default: true) */
+	sharingEnabled?: boolean;
+	/** Custom base URL for share links (default: https://share.plannotator.ai) */
+	shareBaseUrl?: string;
+	/** Base URL of the paste service API for short URL sharing */
+	pasteApiUrl?: string;
+	/** Called when server starts with the URL, remote status, and port */
+	onReady?: (url: string, isRemote: boolean, port: number) => void;
+	/** OpenCode client for querying available agents (OpenCode only) */
+	opencodeClient?: OpencodeClient;
+	/** When set to "archive", server runs in read-only archive browser mode */
+	mode?: "archive";
+	/** Custom plan save path — used by archive mode to find saved plans */
+	customPlanPath?: string | null;
+}
 export interface ServerResult {
 	/** The port the server is running on */
 	port: number;
@@ -81,34 +118,14 @@ export interface ServerResult {
 	stop: () => void;
 }
 /**
- * SDK plan server options.
+ * Start the Plannotator server
  *
- * Mirrors the internal `ServerOptions` without the `opencodeClient` field,
- * which is an internal concern not exposed through the SDK public API.
+ * Handles:
+ * - Remote detection and port configuration
+ * - All API routes (/api/plan, /api/approve, /api/deny, etc.)
+ * - Obsidian/Bear integrations
+ * - Port conflict retries
  */
-export interface ServerOptions {
-	/** The plan markdown content */
-	plan: string;
-	/** Origin identifier (e.g., "claude-code", "opencode") */
-	origin: Origin;
-	/** HTML content to serve for the UI */
-	htmlContent: string;
-	/** Current permission mode to preserve (Claude Code only) */
-	permissionMode?: string;
-	/** Whether URL sharing is enabled (default: true) */
-	sharingEnabled?: boolean;
-	/** Custom base URL for share links (default: https://share.plannotator.ai) */
-	shareBaseUrl?: string;
-	/** Base URL of the paste service API for short URL sharing */
-	pasteApiUrl?: string;
-	/** Called when server starts with the URL, remote status, and port */
-	onReady?: (url: string, isRemote: boolean, port: number) => void;
-	/** When set to "archive", server runs in read-only archive browser mode */
-	mode?: "archive";
-	/** Custom plan save path — used by archive mode to find saved plans */
-	customPlanPath?: string | null;
-}
-/** Start the plan review server with SDK-scoped options. */
 export declare function startPlannotatorServer(options: ServerOptions): Promise<ServerResult>;
 /**
  * Runtime-agnostic code-review core shared by Bun runtimes and Pi.
@@ -281,29 +298,6 @@ export declare function fetchPRFileContent(ref: PRRef, sha: string, filePath: st
 export declare function submitPRReview(ref: PRRef, headSha: string, action: "approve" | "comment", body: string, fileComments: PRReviewFileComment[]): Promise<void>;
 export declare function fetchPRViewedFiles(ref: PRRef): Promise<Record<string, boolean>>;
 export declare function markPRFilesViewed(ref: PRRef, prNodeId: string, filePaths: string[], viewed: boolean): Promise<void>;
-export interface ReviewServerResult {
-	/** The port the server is running on */
-	port: number;
-	/** The full URL to access the server */
-	url: string;
-	/** Whether running in remote mode */
-	isRemote: boolean;
-	/** Wait for user review decision */
-	waitForDecision: () => Promise<{
-		approved: boolean;
-		feedback: string;
-		annotations: unknown[];
-		agentSwitch?: string;
-	}>;
-	/** Stop the server */
-	stop: () => void;
-}
-/**
- * SDK review server options.
- *
- * Mirrors the internal `ReviewServerOptions` without the `opencodeClient` field,
- * which is an internal concern not exposed through the SDK public API.
- */
 export interface ReviewServerOptions {
 	/** Raw git diff patch string */
 	rawPatch: string;
@@ -325,10 +319,36 @@ export interface ReviewServerOptions {
 	shareBaseUrl?: string;
 	/** Called when server starts with the URL, remote status, and port */
 	onReady?: (url: string, isRemote: boolean, port: number) => void;
+	/** OpenCode client for querying available agents (OpenCode only) */
+	opencodeClient?: OpencodeClient;
 	/** PR metadata when reviewing a pull request (PR mode) */
 	prMetadata?: PRMetadata;
 }
-/** Start the code review server with SDK-scoped options. */
+export interface ReviewServerResult {
+	/** The port the server is running on */
+	port: number;
+	/** The full URL to access the server */
+	url: string;
+	/** Whether running in remote mode */
+	isRemote: boolean;
+	/** Wait for user review decision */
+	waitForDecision: () => Promise<{
+		approved: boolean;
+		feedback: string;
+		annotations: unknown[];
+		agentSwitch?: string;
+	}>;
+	/** Stop the server */
+	stop: () => void;
+}
+/**
+ * Start the Code Review server
+ *
+ * Handles:
+ * - Remote detection and port configuration
+ * - API routes (/api/diff, /api/feedback)
+ * - Port conflict retries
+ */
 export declare function startReviewServer(options: ReviewServerOptions): Promise<ReviewServerResult>;
 export interface AnnotateServerOptions {
 	/** Markdown content of the file to annotate */
@@ -434,13 +454,6 @@ export declare function getPlanHtml(): string;
  * Caches the result after first read.
  */
 export declare function getReviewHtml(): string;
-/**
- * SDKClient is the consumer interface for external plugins to communicate
- * with the host agent (e.g. sending messages back to the coding session).
- */
-export interface SDKClient {
-	send?(message: string): Promise<void>;
-}
 
 export {
 	handleServerReady as handleAnnotateServerReady,
