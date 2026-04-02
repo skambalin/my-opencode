@@ -333,7 +333,16 @@ Presents deliverables for user approval.
 
 If no feedback is given - proceed; if feedback is provided, address it and re-present.
 
-**Final Review** — after ALL tasks complete and pass code review and quality assurance, present options:
+Present options:
+
+1. "Approve and continue" — proceed with the next steps
+2. "Start review" — use `review_annotate` tool to collect structured feedback
+
+If no feedback is given - proceed; if feedback is provided, address it and re-present.
+
+**Final Review** — after ALL tasks complete and pass code review and quality assurance.
+
+Present options:
 
 1. "Commit" — create a local commit with descriptive message
 2. "Commit and push" — commit and push to remote branch
