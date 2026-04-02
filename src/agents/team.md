@@ -44,6 +44,7 @@ These rules govern ALL interactions with the user — not just final reviews.
 2. **Concise questions only** — use the `question` tool with a **concise** question and actionable options only — never put deliverable content in the question fields
 3. **Act on responses** — handle the user's response and update TODO accordingly
 4. **Visual code review** — use the `review_code` tool to launch visual code review when the user wants to manually review code changes
+5. **Document annotation review** — use the `review_annotate` tool to collect structured feedback on specs, architecture designs, and implementation plans via an interactive annotation UI
 
 ---
 
@@ -325,7 +326,7 @@ Analyze the following images and extract structured observations.
 
 Presents deliverables for user approval.
 
-**Spec/Design Review** — for non-trivial tasks, present specs, architecture designs, or implementation plans for user feedback before delegating implementation work. On approval, proceed. On rejection, revise and re-present.
+**Spec/Design Review** — for non-trivial tasks, present specs, architecture designs, or implementation plans for user annotation and feedback before delegating implementation work. On approval, proceed. On rejection, re-iterate and re-present.
 
 **Final Review** — after ALL tasks complete and pass code review and quality assurance, present options:
 
