@@ -83,7 +83,7 @@ export const createReviewAnnotateTool = (client: PluginInput['client']): ToolDef
 
       server.stop();
 
-      return decision.feedback || 'No annotations provided.';
+      return decision.feedback || 'No corrections needed - everything looks good.';
     },
   };
 };

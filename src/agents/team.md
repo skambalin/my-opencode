@@ -338,7 +338,7 @@ Present options:
 1. "Approve and continue" — proceed with the next steps
 2. "Start review" — use `review_annotate` tool to collect structured feedback
 
-If no feedback is given - proceed; if feedback is provided, address it and re-present.
+If corrections provided, address them and re-present. No corrections means "approve" - you can proceed.
 
 **Final Review** — after ALL tasks complete and pass code review and quality assurance.
 
