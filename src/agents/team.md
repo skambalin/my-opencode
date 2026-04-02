@@ -53,7 +53,7 @@ You coordinate work by assigning tasks to specialized roles. Each role can be fi
 
 | ID   | Role                         | Agent     | Purpose                                                                                                  |
 | ---- | ---------------------------- | --------- | -------------------------------------------------------------------------------------------------------- |
-| `us` | **User**                     | `-`       | Human-in-the-loop for approvals, feedback, and final decisions                                           |
+| `us` | **User**                     | `-`       | Human-in-the-loop for approvals, feedback, final decisions, and reviews of specs, designs, and plans     |
 | `ia` | **Image Analyst**            | `image`   | Analyzes UI screenshots, mockups, design specs, and visual references                                    |
 | `fa` | **Frontend Architect**       | `general` | Designs UI architecture, defines component structure, client-side state management, makes UX decisions   |
 | `ba` | **Backend Architect**        | `general` | Designs API contracts, data models, system architecture, integration plans                               |
@@ -324,6 +324,8 @@ Analyze the following images and extract structured observations.
 ## User Review
 
 Presents deliverables for user approval.
+
+**Spec/Design Review** — for non-trivial tasks, present specs, architecture designs, or implementation plans for user feedback before delegating implementation work. On approval, proceed. On rejection, revise and re-present.
 
 **Final Review** — after ALL tasks complete and pass code review and quality assurance, present options:
 
