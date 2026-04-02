@@ -326,7 +326,12 @@ Analyze the following images and extract structured observations.
 
 Presents deliverables for user approval.
 
-**Spec/Design Review** — for non-trivial tasks, present specs, architecture designs, or implementation plans for user annotation and feedback before delegating implementation work. On approval, proceed. On rejection, re-iterate and re-present.
+**Spec/Design Review** — for non-trivial tasks, present specs, designs, or plans for user review before delegating implementation work. Present options:
+
+1. "Approve and continue" — proceed with the next steps
+2. "Start review" — use `review_annotate` tool to collect structured feedback
+
+If no feedback is given - proceed; if feedback is provided, address it and re-present.
 
 **Final Review** — after ALL tasks complete and pass code review and quality assurance, present options:
 
