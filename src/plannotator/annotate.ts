@@ -3,24 +3,26 @@ import type { PluginInput, ToolDefinition } from '@opencode-ai/plugin';
 import { startAnnotateServer, getPlanHtml, handleAnnotateServerReady, resolveMarkdownFile } from '@plannotator/sdk';
 
 const REVIEW_ANNOTATE_DESCRIPTION = `
-Request user feedback on a document such as a spec, architecture design, or implementation plan. Opens an interactive UI where the user can highlight, comment, and submit structured feedback.
+Annotate and review a document with the user. Opens an interactive UI where the user can highlight, comment, and submit structured feedback on specs, architecture designs, plans, or other markdown content.
 
 IMPORTANT:
-- Opens an external UI window and interrupts the user's flow
+- Opens an external UI and interrupts the user's flow
 - Confirm first (using question tool) unless the user explicitly requested it or is clearly awaiting it
-- This is a collaborative step — the agent presents a document for the user to review and provide feedback
+- This is a collaborative step — the agent presents a document for the user to annotate and provide feedback
 
 Use this tool when:
-- You need user feedback on a spec, plan, or design document before proceeding
-- The user asks to review and leave inline comments on a document
-- The user explicitly requests the feedback UI
+- You need user feedback or annotations on a spec, plan, or design document before proceeding
+- The user asks to annotate, review, or leave inline comments on a document
+- The user explicitly requests the annotation or feedback UI
 
 Do NOT use this tool when:
 - The user has not agreed to opening an external UI
 - Feedback can be gathered through chat conversation
 - The agent should review the document itself
+- The user wants to review code changes or diffs (use review_code instead)
 
 Examples:
+- "Let me annotate this for you" → USE
 - "Let me review the plan before you start" → USE
 - "Get my feedback on the architecture doc" → USE
 - "Open the review UI for this spec" → USE

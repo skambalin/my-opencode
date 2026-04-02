@@ -3,28 +3,29 @@ import type { PluginInput, ToolDefinition } from '@opencode-ai/plugin';
 import { startReviewServer, getReviewHtml, handleReviewServerReady, runGitDiff } from '@plannotator/sdk';
 
 const REVIEW_CODE_DESCRIPTION = `
-Open a browser UI for reviewing uncommitted changes. Starts a local diff server so the user can review, approve or reject, and leave feedback.
+Review uncommitted code changes with the user. Opens an interactive UI where the user can inspect diffs, approve or reject, and leave feedback on the changes.
 
 IMPORTANT:
-- Opens a browser window and interrupts the user's flow
+- Opens an external UI and interrupts the user's flow
 - Confirm first (using question tool) unless the user explicitly requested it or is clearly awaiting it
 - This is a human review step, not an agent review
 
 Use this tool when:
-- The user asks to review uncommitted changes in a browser UI
-- The user asks to open or start the review UI
-- The user is clearly awaiting manual review
+- The user asks to review uncommitted code changes (git diff)
+- The user asks to open or start the code review UI
+- Code changes are ready for manual review (user-requested or after completing implementation)
 
 Do NOT use this tool when:
-- The user has not agreed to opening a browser window
+- The user has not agreed to opening an external UI
 - The review should happen in chat
 - A chat summary or diff review is enough
 - There are no uncommitted changes
+- The user wants to review a document, spec, or plan (use review_annotate instead)
 
 Examples:
 - "Open the review UI" → USE
 - "Start the manual code review" → USE
-- "Let me review the code" → USE
+- "Let me review the code changes" → USE
 - "Review these changes yourself" → DO NOT use
 - "Summarize the diff in chat" → DO NOT use
 `;
