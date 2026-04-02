@@ -2,7 +2,7 @@ import type { Plugin } from '@opencode-ai/plugin';
 import type { Config } from '@opencode-ai/sdk';
 import { loadAgents } from './agents';
 import { resolve } from 'node:path';
-import { createTools } from './tools';
+import { createTools, primaryTools } from './tools';
 import { createSessionHooks } from './session';
 import { createPromptsHooks } from './prompts';
 import { createCmuxHooks } from './cmux';
@@ -36,6 +36,14 @@ const OpenCodePlugin: Plugin = async (ctx) => {
         config.agent ||= {};
         config.agent[name] = toMerged(config.agent[name] || {}, agent);
       }
+
+      config.experimental = config.experimental || {};
+
+      /**
+       * Primary tools are available to the primary agents only.
+       */
+      config.experimental.primary_tools ||= [];
+      config.experimental.primary_tools.push(...primaryTools);
 
       /**
        * Prepend our skills directory to the config so that our plugin's skills are loaded first.
