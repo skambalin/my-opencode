@@ -175,6 +175,7 @@ export declare function gitResetFile(filePath: string, cwd?: string): Promise<vo
 /** GitHub PR reference */
 export interface GithubPRRef {
 	platform: "github";
+	host: string;
 	owner: string;
 	repo: string;
 	number: number;
@@ -191,6 +192,7 @@ export type PRRef = GithubPRRef | GitlabMRRef;
 /** GitHub PR metadata */
 export interface GithubPRMetadata {
 	platform: "github";
+	host: string;
 	owner: string;
 	repo: string;
 	number: number;

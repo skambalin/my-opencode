@@ -26967,17 +26967,30 @@ function createAgentJobHandler(options) {
 }
 
 // ../shared/pr-github.ts
-async function checkGhAuth(runtime2) {
-  const result = await runtime2.runCommand("gh", ["auth", "status"]);
+function repoFlag(ref) {
+  if (ref.host !== "github.com") {
+    return `${ref.host}/${ref.owner}/${ref.repo}`;
+  }
+  return `${ref.owner}/${ref.repo}`;
+}
+function hostnameArgs(host, args) {
+  if (host !== "github.com") {
+    return [...args, "--hostname", host];
+  }
+  return args;
+}
+async function checkGhAuth(runtime2, host) {
+  const result = await runtime2.runCommand("gh", hostnameArgs(host, ["auth", "status"]));
   if (result.exitCode !== 0) {
     const stderr = result.stderr.trim();
-    throw new Error(`GitHub CLI not authenticated. Run \`gh auth login\` first.
+    const hostHint = host !== "github.com" ? ` --hostname ${host}` : "";
+    throw new Error(`GitHub CLI not authenticated. Run \`gh auth login${hostHint}\` first.
 ${stderr}`);
   }
 }
-async function getGhUser(runtime2) {
+async function getGhUser(runtime2, host) {
   try {
-    const result = await runtime2.runCommand("gh", ["api", "user", "--jq", ".login"]);
+    const result = await runtime2.runCommand("gh", hostnameArgs(host, ["api", "user", "--jq", ".login"]));
     if (result.exitCode === 0 && result.stdout.trim()) {
       return result.stdout.trim();
     }
@@ -26987,7 +27000,7 @@ async function getGhUser(runtime2) {
   }
 }
 async function fetchGhPR(runtime2, ref) {
-  const repo = `${ref.owner}/${ref.repo}`;
+  const repo = repoFlag(ref);
   const [diffResult, viewResult] = await Promise.all([
     runtime2.runCommand("gh", [
       "pr",
@@ -27015,6 +27028,7 @@ async function fetchGhPR(runtime2, ref) {
   const raw = JSON.parse(viewResult.stdout);
   const metadata = {
     platform: "github",
+    host: ref.host,
     owner: ref.owner,
     repo: ref.repo,
     number: ref.number,
@@ -27086,7 +27100,7 @@ function parseGhPRContext(raw) {
   };
 }
 async function fetchGhPRContext(runtime2, ref) {
-  const repo = `${ref.owner}/${ref.repo}`;
+  const repo = repoFlag(ref);
   const result = await runtime2.runCommand("gh", [
     "pr",
     "view",
@@ -27103,12 +27117,12 @@ async function fetchGhPRContext(runtime2, ref) {
   return parseGhPRContext(raw);
 }
 async function fetchGhPRFileContent(runtime2, ref, sha, filePath) {
-  const result = await runtime2.runCommand("gh", [
+  const result = await runtime2.runCommand("gh", hostnameArgs(ref.host, [
     "api",
     `repos/${ref.owner}/${ref.repo}/contents/${encodeApiFilePath(filePath)}?ref=${sha}`,
     "--jq",
     ".content"
-  ]);
+  ]));
   if (result.exitCode !== 0)
     return null;
   const base64Content = result.stdout.trim();
@@ -27143,7 +27157,7 @@ async function fetchGhPRViewedFiles(runtime2, ref) {
   const result = {};
   let cursor = null;
   do {
-    const args = [
+    const args = hostnameArgs(ref.host, [
       "api",
       "graphql",
       "-f",
@@ -27154,7 +27168,7 @@ async function fetchGhPRViewedFiles(runtime2, ref) {
       `repo=${ref.repo}`,
       "-F",
       `number=${ref.number}`
-    ];
+    ]);
     if (cursor) {
       args.push("-F", `cursor=${cursor}`);
     }
@@ -27176,7 +27190,7 @@ async function fetchGhPRViewedFiles(runtime2, ref) {
   } while (cursor !== null);
   return result;
 }
-async function markGhFilesViewed(runtime2, _ref, prNodeId, filePaths, viewed) {
+async function markGhFilesViewed(runtime2, ref, prNodeId, filePaths, viewed) {
   if (filePaths.length === 0)
     return;
   const mutationName = viewed ? "markFileAsViewed" : "unmarkFileAsViewed";
@@ -27187,7 +27201,7 @@ async function markGhFilesViewed(runtime2, _ref, prNodeId, filePaths, viewed) {
       }
     }
   `;
-  const results = await Promise.allSettled(filePaths.map((path2) => runtime2.runCommandWithInput ? runtime2.runCommand("gh", [
+  const results = await Promise.allSettled(filePaths.map((path2) => runtime2.runCommandWithInput ? runtime2.runCommand("gh", hostnameArgs(ref.host, [
     "api",
     "graphql",
     "-f",
@@ -27196,7 +27210,7 @@ async function markGhFilesViewed(runtime2, _ref, prNodeId, filePaths, viewed) {
     `id=${prNodeId}`,
     "-F",
     `path=${path2}`
-  ]) : Promise.reject(new Error("Runtime does not support commands"))));
+  ])) : Promise.reject(new Error("Runtime does not support commands"))));
   const failures = results.filter((r) => r.status === "rejected");
   if (failures.length === filePaths.length) {
     throw new Error(`Failed to ${mutationName} all files: ${failures[0].reason}`);
@@ -27212,7 +27226,7 @@ async function submitGhPRReview(runtime2, ref, headSha, action, body, fileCommen
   const endpoint = `repos/${ref.owner}/${ref.repo}/pulls/${ref.number}/reviews`;
   let result;
   if (runtime2.runCommandWithInput) {
-    result = await runtime2.runCommandWithInput("gh", ["api", endpoint, "--method", "POST", "--input", "-"], payload);
+    result = await runtime2.runCommandWithInput("gh", hostnameArgs(ref.host, ["api", endpoint, "--method", "POST", "--input", "-"]), payload);
   } else {
     throw new Error("Runtime does not support stdin input; cannot submit PR review");
   }
@@ -27233,37 +27247,36 @@ function apiArgs(host, endpoint, extra = []) {
   }
   return args;
 }
-function mrArgs(host, subcmd, iid, projectPath, extra = []) {
-  const args = ["mr", subcmd, String(iid), "-R", projectPath, ...extra];
-  if (host !== "gitlab.com") {
-    args.push("--hostname", host);
-  }
-  return args;
+function parsePaginatedArray(stdout) {
+  return JSON.parse(stdout);
 }
-function normalizeGlabDiff(raw) {
-  const lines = raw.split(`
-`);
-  const out = [];
-  for (let i = 0;i < lines.length; i++) {
-    const line = lines[i];
-    const nextLine = lines[i + 1];
-    if (line.startsWith("--- ") && !line.startsWith("--- a/") && nextLine?.startsWith("+++ ") && !nextLine.startsWith("+++ b/")) {
-      const oldPath = line.slice(4).trim();
-      const newPath = nextLine.slice(4).trim();
-      const aPath = oldPath === "/dev/null" ? "/dev/null" : `a/${oldPath}`;
-      const bPath = newPath === "/dev/null" ? "/dev/null" : `b/${newPath}`;
-      const displayOld = oldPath === "/dev/null" ? newPath : oldPath;
-      const displayNew = newPath === "/dev/null" ? oldPath : newPath;
-      out.push(`diff --git a/${displayOld} b/${displayNew}`);
-      out.push(`--- ${aPath}`);
-      out.push(`+++ ${bPath}`);
-      i++;
-    } else {
-      out.push(line);
+function reconstructPatch(diffs) {
+  const parts = [];
+  for (const d of diffs) {
+    const aPath = d.new_file ? "/dev/null" : `a/${d.old_path}`;
+    const bPath = d.deleted_file ? "/dev/null" : `b/${d.new_path}`;
+    const displayOld = d.new_file ? d.new_path : d.old_path;
+    const displayNew = d.deleted_file ? d.old_path : d.new_path;
+    let header = `diff --git a/${displayOld} b/${displayNew}`;
+    if (d.renamed_file) {
+      header += `
+rename from ${d.old_path}
+rename to ${d.new_path}`;
     }
+    if (d.new_file) {
+      header += `
+new file mode 100644`;
+    }
+    if (d.deleted_file) {
+      header += `
+deleted file mode 100644`;
+    }
+    parts.push(`${header}
+--- ${aPath}
++++ ${bPath}
+${d.diff}`);
   }
-  return out.join(`
-`);
+  return parts.join("");
 }
 async function checkGlAuth(runtime2, host) {
   const args = ["auth", "status"];
@@ -27293,7 +27306,7 @@ async function getGlUser(runtime2, host) {
 async function fetchGlMR(runtime2, ref) {
   const encoded = encodeProject(ref.projectPath);
   const [diffResult, viewResult] = await Promise.all([
-    runtime2.runCommand("glab", mrArgs(ref.host, "diff", ref.iid, ref.projectPath)),
+    runtime2.runCommand("glab", apiArgs(ref.host, `projects/${encoded}/merge_requests/${ref.iid}/diffs?per_page=100`, ["--paginate"])),
     runtime2.runCommand("glab", apiArgs(ref.host, `projects/${encoded}/merge_requests/${ref.iid}`))
   ]);
   if (diffResult.exitCode !== 0) {
@@ -27302,7 +27315,8 @@ async function fetchGlMR(runtime2, ref) {
   if (viewResult.exitCode !== 0) {
     throw new Error(`Failed to fetch MR metadata: ${viewResult.stderr.trim() || `exit code ${viewResult.exitCode}`}`);
   }
-  const rawPatch = normalizeGlabDiff(diffResult.stdout);
+  const diffs = parsePaginatedArray(diffResult.stdout);
+  const rawPatch = reconstructPatch(diffs);
   const raw = JSON.parse(viewResult.stdout);
   if (!raw.diff_refs) {
     throw new Error("MR has no diff refs \u2014 it may have been merged or the source branch deleted.");
@@ -27582,7 +27596,7 @@ function getDisplayRepo(m) {
 }
 function prRefFromMetadata(m) {
   if (m.platform === "github") {
-    return { platform: "github", owner: m.owner, repo: m.repo, number: m.number };
+    return { platform: "github", host: m.host, owner: m.owner, repo: m.repo, number: m.number };
   }
   return { platform: "gitlab", host: m.host, projectPath: m.projectPath, iid: m.iid };
 }
@@ -27598,15 +27612,6 @@ function encodeApiFilePath(filePath) {
 function parsePRUrl(url) {
   if (!url)
     return null;
-  const ghMatch = url.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)/);
-  if (ghMatch) {
-    return {
-      platform: "github",
-      owner: ghMatch[1],
-      repo: ghMatch[2],
-      number: parseInt(ghMatch[3], 10)
-    };
-  }
   const glMatch = url.match(/^https?:\/\/([^/]+)\/(.+?)\/-\/merge_requests\/(\d+)/);
   if (glMatch) {
     return {
@@ -27616,16 +27621,26 @@ function parsePRUrl(url) {
       iid: parseInt(glMatch[3], 10)
     };
   }
+  const ghMatch = url.match(/^https?:\/\/([^/]+)\/([^/]+)\/([^/]+)\/pull\/(\d+)/);
+  if (ghMatch) {
+    return {
+      platform: "github",
+      host: ghMatch[1],
+      owner: ghMatch[2],
+      repo: ghMatch[3],
+      number: parseInt(ghMatch[4], 10)
+    };
+  }
   return null;
 }
 async function checkAuth(runtime2, ref) {
   if (ref.platform === "github")
-    return checkGhAuth(runtime2);
+    return checkGhAuth(runtime2, ref.host);
   return checkGlAuth(runtime2, ref.host);
 }
 async function getUser(runtime2, ref) {
   if (ref.platform === "github")
-    return getGhUser(runtime2);
+    return getGhUser(runtime2, ref.host);
   return getGlUser(runtime2, ref.host);
 }
 async function fetchPR(runtime2, ref) {
