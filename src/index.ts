@@ -64,6 +64,10 @@ const OpenCodePlugin: Plugin = async (ctx) => {
       await promptsHooks.systemTransform(input, output);
     },
 
+    'experimental.chat.messages.transform': async (input, output) => {
+      await promptsHooks.messagesTransform(input, output);
+    },
+
     'experimental.session.compacting': async (input, output) => {
       await promptsHooks.compacting(input, output);
     },

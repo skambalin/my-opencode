@@ -36,6 +36,10 @@ The agents work together through a delegation pattern, enabling efficient parall
   - Defined as markdown files with YAML frontmatter
   - Automatically discovered from `src/skills/` directory
 
+- **Prompt Injection**: System and per-message prompt injection via OpenCode hooks
+  - Session context and global rules appended to system messages
+  - Per-message model-aware prompts injected into user messages
+
 ## Installation
 
 1. Clone or navigate to the plugin directory:
@@ -112,9 +116,10 @@ my-opencode/
 │   │   ├── hooks.ts      # Session hooks (config, event, shell.env)
 │   │   └── storage.ts    # Session directory management
 │   ├── prompts/          # System prompt injection
-│   │   ├── index.ts      # Prompt hooks (systemTransform, compacting)
-│   │   ├── prompts.ts    # Session and global prompt builders
-│   │   └── global.md     # Global system reminder content
+│   │   ├── index.ts      # Prompt hooks (systemTransform, compacting, messagesTransform)
+│   │   ├── prompts.ts    # Session, global, and message prompt builders
+│   │   ├── global.md     # Global system reminder content
+│   │   └── message.md    # Per-message prompt template
 │   └── skills/           # Skill definitions
 │       └── */SKILL.md    # Individual skill definitions
 ├── ARCHITECTURE.md       # Architecture documentation

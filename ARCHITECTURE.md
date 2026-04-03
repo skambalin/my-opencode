@@ -30,9 +30,10 @@ my-opencode/
 │   │   ├── review.md            # Code Review Specialist
 │   │   └── team.md              # Team Orchestrator (Technical PM)
 │   ├── prompts/
-│   │   ├── index.ts             # Prompt hooks (systemTransform, compacting)
-│   │   ├── prompts.ts           # Session and global prompt builders
-│   │   └── global.md            # Global system reminder content
+│   │   ├── index.ts             # Prompt hooks (systemTransform, compacting, messagesTransform)
+│   │   ├── prompts.ts           # Session, global, and message prompt builders
+│   │   ├── global.md            # Global system reminder content
+│   │   └── message.md           # Per-message prompt template
 │   ├── session/
 │   │   ├── index.ts             # Re-exports
 │   │   ├── hooks.ts             # Session hooks (config, event, shell.env)
@@ -160,23 +161,24 @@ Handles system prompt injection to provide session context and global rules to a
 
 **Prompts Hooks (`prompts/index.ts`)**
 
-Creates two prompt hooks:
+Creates three prompt hooks:
 
 - `systemTransform` - Appends the system reminder block to the system message during chat.
 - `compacting` - Appends the system reminder block to the context during conversation compaction, ensuring session info and global rules survive compaction.
+- `messagesTransform` - Injects per-message prompts into the last user message's parts array. Finds the last user message, extracts agent and model info, renders the message template with model identifiers, and pushes a synthetic text part.
 
-Both hooks build the same `<system-reminder>` block containing session info (ID and directory path) and global prompt content, separated by a divider.
+The `systemTransform` and `compacting` hooks build the same `<system-reminder>` block containing session info (ID and directory path) and global prompt content, separated by a divider.
 
 **Prompt Builders (`prompts/prompts.ts`)**
 
 - `getSessionPrompt(session)` - Returns session ID and session directory path. Uses the parent session ID when available (for subagent sessions).
 - `getGlobalPrompt()` - Reads and returns the content of `global.md`.
+- `getMessagePrompt(agent, model)` - Reads the `message.md` template, replaces `{modelID}` and `{providerID}` placeholders with model info, returns the rendered string.
 
 **Global Prompt (`prompts/global.md`)**
 
 Contains global rules and guidelines injected into every conversation:
 
-- Image agent restriction (only the `image` agent may read images)
 - Session storage guidelines for using the session directory
 
 ### Skills (`src/skills/`)
@@ -237,6 +239,10 @@ Delegates to `promptsHooks.systemTransform`. Appends a `<system-reminder>` block
 ### `experimental.session.compacting` Hook
 
 Delegates to `promptsHooks.compacting`. Appends the same `<system-reminder>` block to the compaction context, ensuring session info and global rules persist through conversation compaction.
+
+### `experimental.chat.messages.transform` Hook
+
+Delegates to `promptsHooks.messagesTransform`. Injects per-message context (model/agent identifier) into the last user message as a synthetic text part, enabling model-aware prompt injection.
 
 ## Design Principles
 
