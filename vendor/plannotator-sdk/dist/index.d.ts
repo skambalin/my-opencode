@@ -21,6 +21,10 @@ declare const AGENT_CONFIG: {
 		readonly name: "Codex";
 		readonly badge: "bg-purple-500/15 text-purple-400";
 	};
+	readonly "gemini-cli": {
+		readonly name: "Gemini CLI";
+		readonly badge: "bg-sky-500/15 text-sky-400";
+	};
 };
 /** All recognized origin values. */
 export type Origin = keyof typeof AGENT_CONFIG;
@@ -133,7 +137,7 @@ export declare function startPlannotatorServer(options: ServerOptions): Promise<
  * Pi consumes a build-time copy of this file so its published package stays
  * self-contained while review diff logic remains sourced from one module.
  */
-export type DiffType = "uncommitted" | "staged" | "unstaged" | "last-commit" | "branch" | `worktree:${string}`;
+export type DiffType = "uncommitted" | "staged" | "unstaged" | "last-commit" | "branch" | `worktree:${string}` | "p4-default" | `p4-changelist:${string}`;
 export interface DiffOption {
 	id: string;
 	label: string;
@@ -149,6 +153,7 @@ export interface GitContext {
 	diffOptions: DiffOption[];
 	worktrees: WorktreeInfo[];
 	cwd?: string;
+	vcsType?: "git" | "p4";
 }
 export interface DiffResult {
 	patch: string;
