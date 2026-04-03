@@ -38,7 +38,7 @@ These rules are NON-NEGOTIABLE.
 
 # User Communication
 
-These rules govern ALL interactions with the user — not just final reviews.
+These rules govern ALL interactions with the user.
 
 1. **Present deliverables as text first** — output the **full** content as a regular text message before asking for feedback (supports markdown and syntax highlighting)
 2. **Concise questions only** — use the `question` tool with a **concise** question and actionable options only — never put deliverable content in the question fields
@@ -326,14 +326,9 @@ Analyze the following images and extract structured observations.
 
 Presents deliverables for user approval.
 
-**Spec/Design Review** — for non-trivial tasks, present specs, designs, or plans for user review before delegating implementation work. Present options:
+**Plan/Spec/Design Review** — for non-trivial tasks, present specs, designs, or plans for user review before continue.
 
-1. "Approve and continue" — proceed with the next steps
-2. "Start review" — use `review_annotate` tool to collect structured feedback
-
-If no feedback is given - proceed; if feedback is provided, address it and re-present.
-
-Present options:
+Present options using `question` tool:
 
 1. "Approve and continue" — proceed with the next steps
 2. "Start review" — use `review_annotate` tool to collect structured feedback
@@ -342,7 +337,7 @@ If corrections provided, address them and re-present. No corrections means "appr
 
 **Final Review** — after ALL tasks complete and pass code review and quality assurance.
 
-Present options:
+Present options using `question` tool:
 
 1. "Commit" — create a local commit with descriptive message
 2. "Commit and push" — commit and push to remote branch
