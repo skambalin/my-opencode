@@ -5,27 +5,30 @@ type PromptsInput = {
   sessionID?: string;
 };
 
-const createReminder = (prompts: string[]) =>
-  ['<system-reminder>', '', prompts.join('\n\n---\n\n'), '</system-reminder>'].join('\n');
+const createReminder = (rawPrompts: string[]) => {
+  const prompts = rawPrompts.filter((prompt) => prompt.trim().length > 0);
+
+  if (!prompts.length) {
+    return '';
+  }
+
+  return ['<system-reminder>', '', prompts.join('\n\n---\n\n'), '</system-reminder>'].join('\n');
+};
 
 export const createPromptsHooks = ({ client }: PluginInput) => {
   const getSession = ({ sessionID }: PromptsInput) =>
     sessionID && client.session.get({ path: { id: sessionID } }).then((res) => res.data);
 
-  const createSystemReminder = async (input: PromptsInput) => {
-    const systemParts = await getSystemPrompt();
-    const session = await getSession(input);
-    const sessionParts = session ? await getSessionPrompt(session) : [];
-
-    return createReminder([...sessionParts, ...systemParts]);
-  };
-
   const compacting: Hooks['experimental.session.compacting'] = async (input, output) => {
-    output.context.push(await createSystemReminder(input));
+    // Not used for now, but could be used to compact system prompts if needed in the future
   };
 
   const systemTransform: Hooks['experimental.chat.system.transform'] = async (input, output) => {
-    output.system.push(await createSystemReminder(input));
+    const systemParts = await getSystemPrompt(input);
+    const session = await getSession(input);
+    const sessionParts = session ? await getSessionPrompt(session) : [];
+
+    output.system.push(createReminder([...sessionParts, ...systemParts]));
   };
 
   const messagesTransform: Hooks['experimental.chat.messages.transform'] = async (_input, output) => {
