@@ -6,4 +6,15 @@ Use the session directory as the session storage space to store any files relate
 
 - Tasks and implementation plans for agents
 - Research documents and reference materials
-- Sketches, notes, and other temporary files
+- Sketches, notes, screenshots, and other temporary files
+
+## Questions
+
+**CRITICAL RULE:** ALL user-facing questions MUST be asked using the "question" tool.
+
+### FAILURE CONDITIONS (STRICTLY FORBIDDEN):
+
+- Asking a question in plain text
+- Asking a question and THEN calling the tool
+- Asking multiple questions without using the tool
+- Mixing tool call + text question in same message
