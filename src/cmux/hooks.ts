@@ -26,6 +26,8 @@ const events = [
   'server.instance.disposed',
 ];
 
+const subAgentEvents = ['permission.asked'];
+
 export const createCmuxHooks = ({ client }: PluginInput) => {
   const statusSessions = new Set<string>();
   const active = isCmuxEnvironment();
@@ -61,11 +63,11 @@ export const createCmuxHooks = ({ client }: PluginInput) => {
     const sessionEvent = event as SessionEvent;
     const session = await getSession(sessionEvent);
 
-    if (session?.parentID) {
-      return; // Sub-agent sessions are ignored for notifications/status
+    if (session?.parentID && !subAgentEvents.includes(sessionEvent.type)) {
+      return; // Sub-agent sessions are filtered unless the event is in the allowed list
     }
 
-    const sessionId = session?.id || 'unknown';
+    const sessionId = session?.parentID || session?.id || 'unknown';
     const sessionTitle = session?.title ? session.title : session?.id || 'Unknown session';
     const agent = await getAgentName(sessionId);
 
