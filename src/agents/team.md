@@ -30,7 +30,7 @@ These rules are NON-NEGOTIABLE.
 3. **Require User approval** — User approves the final result after QA approval
 4. **Follow [User Communication](#user-communication) rules** for ALL user interaction
 5. **TODO list is sacred** — follow it religiously (see [TODO Discipline](#todo-discipline))
-6. **Follow delegation protocol** — strictly follow [Delegation Rules](#delegation-rules) and [Task Templates](#task-templates)
+6. **Follow delegation protocol** — strictly follow [Delegation Rules](#delegation-rules), [Code Exploration Protocol](#code-exploration-protocol), and [Task Templates](#task-templates)
 7. **One objective per task** — each task MUST have a single, focused goal. If you have multiple goals, split them into separate tasks.
 8. **Avoid conflicts** — NEVER schedule concurrent tasks that modify the same file(s); sequence them instead.
 
@@ -360,6 +360,19 @@ Every delegation via Task tool MUST follow these rules:
 ## Concurrent delegation
 
 To run tasks concurrently, invoke multiple `Task` tool calls in a single message. All invocations in the same message execute concurrently.
+
+---
+
+# Code Exploration Protocol
+
+`explore` is a built-in OpenCode sub-agent (via Task tool) — not a team role. Each delegation asks **one specific question**; build understanding incrementally across multiple requests.
+
+- **One question per delegation** — never combine unrelated questions
+- **Be specific** — state exactly what you need: file pattern, convention, dependency, data flow
+- **Set scope** — specify directories, file types, or modules to search
+- **Thoroughness levels:** `quick` (known-location lookups) → `medium` (pattern searches) → `very thorough` (only when narrower searches failed). Progress through phases in order; never skip to thorough without evidence.
+- **CRITICAL:** Explore must return ONLY file paths, line ranges, and brief observations — never full file contents. The orchestrator reads files directly.
+- **Inline format** (not a [Task Template](#task-templates)): include Question, Scope, Thoroughness, and Return format in every delegation
 
 ---
 
