@@ -41,13 +41,13 @@ export interface OpencodeClient {
 		}>;
 	};
 }
-/** Open browser for local sessions or when a custom handler (e.g. VS Code extension) is configured. */
+/** Attempt to open the browser for the session URL. */
 export declare function handleServerReady(url: string, isRemote: boolean, _port: number): Promise<void>;
 /**
  * Remote session detection and port configuration
  *
  * Environment variables:
- *   PLANNOTATOR_REMOTE - Set to "1" or "true" to force remote mode (preferred)
+ *   PLANNOTATOR_REMOTE - Set to "1"/"true" to force remote, "0"/"false" to force local
  *   PLANNOTATOR_PORT   - Fixed port to use (default: random locally, 19432 for remote)
  *
  * Legacy (still supported): SSH_TTY, SSH_CONNECTION
@@ -67,16 +67,9 @@ export declare function getServerPort(): number;
  * Check if running in WSL (Windows Subsystem for Linux)
  */
 export declare function isWSL(): Promise<boolean>;
-/**
- * Open a URL in the browser
- *
- * Uses PLANNOTATOR_BROWSER env var if set, otherwise uses system default.
- * - macOS: Set to app name ("Google Chrome") or path ("/Applications/Firefox.app")
- * - Linux/Windows/WSL: Set to executable path ("/usr/bin/firefox")
- *
- * Fails silently if browser can't be opened
- */
-export declare function openBrowser(url: string): Promise<boolean>;
+export declare function openBrowser(url: string, options?: {
+	isRemote?: boolean;
+}): Promise<boolean>;
 export interface ServerOptions {
 	/** The plan markdown content */
 	plan: string;
@@ -137,7 +130,7 @@ export declare function startPlannotatorServer(options: ServerOptions): Promise<
  * Pi consumes a build-time copy of this file so its published package stays
  * self-contained while review diff logic remains sourced from one module.
  */
-export type DiffType = "uncommitted" | "staged" | "unstaged" | "last-commit" | "branch" | `worktree:${string}` | "p4-default" | `p4-changelist:${string}`;
+export type DiffType = "uncommitted" | "staged" | "unstaged" | "last-commit" | "branch" | "merge-base" | `worktree:${string}` | "p4-default" | `p4-changelist:${string}`;
 export interface DiffOption {
 	id: string;
 	label: string;
@@ -209,6 +202,8 @@ export interface GithubPRMetadata {
 	headBranch: string;
 	baseSha: string;
 	headSha: string;
+	/** Merge-base SHA — the common ancestor commit used to compute the PR diff. Differs from baseSha when the base branch has moved. */
+	mergeBaseSha?: string;
 	url: string;
 }
 /** GitLab MR metadata */
@@ -223,6 +218,8 @@ export interface GitlabMRMetadata {
 	headBranch: string;
 	baseSha: string;
 	headSha: string;
+	/** Merge-base SHA — the common ancestor commit used to compute the MR diff. */
+	mergeBaseSha?: string;
 	url: string;
 }
 /** Discriminated union — downstream gets type narrowing for free */
@@ -240,6 +237,7 @@ export interface PRReview {
 	state: string;
 	body: string;
 	submittedAt: string;
+	url?: string;
 }
 export interface PRCheck {
 	name: string;
@@ -252,6 +250,24 @@ export interface PRLinkedIssue {
 	number: number;
 	url: string;
 	repo: string;
+}
+export interface PRThreadComment {
+	id: string;
+	author: string;
+	body: string;
+	createdAt: string;
+	url: string;
+	diffHunk?: string;
+}
+export interface PRReviewThread {
+	id: string;
+	isResolved: boolean;
+	isOutdated: boolean;
+	path: string;
+	line: number | null;
+	startLine: number | null;
+	diffSide: "LEFT" | "RIGHT" | null;
+	comments: PRThreadComment[];
 }
 export interface PRContext {
 	body: string;
@@ -266,6 +282,7 @@ export interface PRContext {
 	mergeStateStatus: string;
 	comments: PRComment[];
 	reviews: PRReview[];
+	reviewThreads: PRReviewThread[];
 	checks: PRCheck[];
 	linkedIssues: PRLinkedIssue[];
 }
@@ -330,6 +347,10 @@ export interface ReviewServerOptions {
 	opencodeClient?: OpencodeClient;
 	/** PR metadata when reviewing a pull request (PR mode) */
 	prMetadata?: PRMetadata;
+	/** Working directory for agent processes (e.g., --local worktree). Independent of diff pipeline. */
+	agentCwd?: string;
+	/** Cleanup callback invoked when server stops (e.g., remove temp worktree) */
+	onCleanup?: () => void | Promise<void>;
 }
 export interface ReviewServerResult {
 	/** The port the server is running on */
