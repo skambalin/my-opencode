@@ -9,6 +9,7 @@ IMPORTANT:
 - Opens an external UI and interrupts the user's flow
 - Confirm first (using question tool) unless the user explicitly requested it or is clearly awaiting it
 - This is a human review step, not an agent review
+- ALWAYS offer this tool as an option when asking user to approve code changes
 
 Use this tool when:
 - The user asks to review uncommitted code changes (git diff)

@@ -9,6 +9,7 @@ IMPORTANT:
 - Opens an external UI and interrupts the user's flow
 - Confirm first (using question tool) unless the user explicitly requested it or is clearly awaiting it
 - This is a collaborative step — the agent presents a document for the user to annotate and provide feedback
+- ALWAYS offer this tool as an option when asking user to approve or review documents
 
 Use this tool when:
 - You need user feedback or annotations on a spec, plan, or design document before proceeding
