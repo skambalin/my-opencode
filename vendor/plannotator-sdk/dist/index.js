@@ -25232,7 +25232,13 @@ function detectGitUser() {
 }
 function getServerConfig(gitUser) {
   const cfg = loadConfig();
-  return { displayName: cfg.displayName, diffOptions: cfg.diffOptions, gitUser: gitUser ?? undefined };
+  return {
+    displayName: cfg.displayName,
+    diffOptions: cfg.diffOptions,
+    gitUser: gitUser ?? undefined,
+    ...cfg.conventionalComments !== undefined && { conventionalComments: cfg.conventionalComments },
+    ...cfg.conventionalLabels !== undefined && { conventionalLabels: cfg.conventionalLabels }
+  };
 }
 // ../server/shared-handlers.ts
 import { mkdirSync as mkdirSync5 } from "fs";
@@ -26026,6 +26032,11 @@ function transformPlanInput(body) {
     if (type === "DELETION" && (typeof obj.originalText !== "string" || obj.originalText.length === 0)) {
       return { error: `annotations[${i}] DELETION type requires non-empty "originalText" field` };
     }
+    if (type === "COMMENT" && (typeof obj.originalText !== "string" || obj.originalText.length === 0)) {
+      return {
+        error: `annotations[${i}] COMMENT requires non-empty "originalText" field. Use GLOBAL_COMMENT for sidebar-only feedback.`
+      };
+    }
     annotations.push({
       id: crypto.randomUUID(),
       blockId: "external",
@@ -26436,6 +26447,10 @@ async function startPlannotatorServer(options) {
                 toSave.displayName = body.displayName;
               if (body.diffOptions !== undefined)
                 toSave.diffOptions = body.diffOptions;
+              if (body.conventionalComments !== undefined)
+                toSave.conventionalComments = body.conventionalComments;
+              if (body.conventionalLabels !== undefined)
+                toSave.conventionalLabels = body.conventionalLabels;
               if (Object.keys(toSave).length > 0)
                 saveConfig(toSave);
               return Response.json({ ok: true });
@@ -27043,7 +27058,8 @@ async function runP4(args, options) {
     new Response(proc.stderr).text(),
     proc.exited
   ]);
-  return { stdout, stderr, exitCode };
+  return { stdout: stdout.replace(/\r\n/g, `
+`), stderr, exitCode };
 }
 function normalizePath(p) {
   return p.replace(/\\/g, "/");
@@ -27188,7 +27204,8 @@ function convertP4DiffToGitFormat(rawOutput, normalizedRoot) {
 async function getNewFileDiff(localPath, relativePath) {
   try {
     const content = await Bun.file(localPath).text();
-    const lines = content.split(`
+    const lines = content.replace(/\r\n/g, `
+`).split(`
 `);
     const header = [
       `diff --git a/${relativePath} b/${relativePath}`,
@@ -27209,23 +27226,34 @@ async function batchResolveDepotPaths(depotPaths, normalizedRoot, cwd) {
   const result = new Map;
   if (depotPaths.length === 0)
     return result;
-  const whereResult = await runP4(["where", ...depotPaths], { cwd });
+  const whereResult = await runP4(["-ztag", "where", ...depotPaths], { cwd });
   if (whereResult.exitCode !== 0)
     return result;
-  const outputLines = whereResult.stdout.trim().split(`
-`);
-  for (let i = 0;i < outputLines.length && i < depotPaths.length; i++) {
-    const whereOutput = outputLines[i];
-    const rootIdx = whereOutput.indexOf(normalizePath(normalizedRoot).length > 0 ? normalizedRoot : "NOMATCH");
-    const clientRootBackslash = normalizedRoot.replace(/\//g, "\\");
-    const bsIdx = whereOutput.indexOf(clientRootBackslash);
-    const fwIdx = whereOutput.indexOf(normalizedRoot);
-    const idx = bsIdx !== -1 ? bsIdx : fwIdx;
-    if (idx === -1)
+  let currentDepot = "";
+  let currentPath = "";
+  for (const line of whereResult.stdout.split(`
+`)) {
+    const tagMatch = line.match(/^\.\.\. (\w+) (.+)/);
+    if (!tagMatch) {
+      if (currentDepot && currentPath) {
+        const localPath = normalizePath(currentPath);
+        const relativePath = toRelativePath(localPath, normalizedRoot);
+        result.set(currentDepot, { localPath, relativePath });
+      }
+      currentDepot = "";
+      currentPath = "";
       continue;
-    const localPath = normalizePath(whereOutput.slice(idx));
+    }
+    const [, field, value] = tagMatch;
+    if (field === "depotFile")
+      currentDepot = value;
+    if (field === "path")
+      currentPath = value;
+  }
+  if (currentDepot && currentPath) {
+    const localPath = normalizePath(currentPath);
     const relativePath = toRelativePath(localPath, normalizedRoot);
-    result.set(depotPaths[i], { localPath, relativePath });
+    result.set(currentDepot, { localPath, relativePath });
   }
   return result;
 }
@@ -29662,6 +29690,10 @@ async function startReviewServer(options) {
                 toSave.displayName = body.displayName;
               if (body.diffOptions !== undefined)
                 toSave.diffOptions = body.diffOptions;
+              if (body.conventionalComments !== undefined)
+                toSave.conventionalComments = body.conventionalComments;
+              if (body.conventionalLabels !== undefined)
+                toSave.conventionalLabels = body.conventionalLabels;
               if (Object.keys(toSave).length > 0)
                 saveConfig(toSave);
               return Response.json({ ok: true });
@@ -29867,6 +29899,10 @@ async function startAnnotateServer(options) {
                 toSave.displayName = body.displayName;
               if (body.diffOptions !== undefined)
                 toSave.diffOptions = body.diffOptions;
+              if (body.conventionalComments !== undefined)
+                toSave.conventionalComments = body.conventionalComments;
+              if (body.conventionalLabels !== undefined)
+                toSave.conventionalLabels = body.conventionalLabels;
               if (Object.keys(toSave).length > 0)
                 saveConfig(toSave);
               return Response.json({ ok: true });
@@ -29884,6 +29920,15 @@ async function startAnnotateServer(options) {
               return handleDoc(new Request(docUrl.toString()));
             }
             return handleDoc(req);
+          }
+          if (url.pathname === "/api/obsidian/vaults") {
+            return handleObsidianVaults();
+          }
+          if (url.pathname === "/api/reference/obsidian/files" && req.method === "GET") {
+            return handleObsidianFiles(req);
+          }
+          if (url.pathname === "/api/reference/obsidian/doc" && req.method === "GET") {
+            return handleObsidianDoc(req);
           }
           if (url.pathname === "/api/reference/files" && req.method === "GET") {
             return handleFileBrowserFiles(req);
