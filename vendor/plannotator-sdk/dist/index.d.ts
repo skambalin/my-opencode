@@ -365,6 +365,7 @@ export interface ReviewServerResult {
 		feedback: string;
 		annotations: unknown[];
 		agentSwitch?: string;
+		exit?: boolean;
 	}>;
 	/** Stop the server */
 	stop: () => void;
@@ -411,6 +412,7 @@ export interface AnnotateServerResult {
 	waitForDecision: () => Promise<{
 		feedback: string;
 		annotations: unknown[];
+		exit?: boolean;
 	}>;
 	/** Stop the server */
 	stop: () => void;

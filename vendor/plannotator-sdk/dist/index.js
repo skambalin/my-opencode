@@ -26632,6 +26632,10 @@ async function startPlannotatorServer(options) {
           return new Response(htmlContent, {
             headers: { "Content-Type": "text/html" }
           });
+        },
+        error(err) {
+          console.error("[plannotator] Server error:", err);
+          return new Response(`Internal Server Error: ${err instanceof Error ? err.message : String(err)}`, { status: 500, headers: { "Content-Type": "text/plain" } });
         }
       });
       break;
@@ -27048,18 +27052,22 @@ function gitResetFile2(filePath, cwd) {
 
 // ../server/p4.ts
 async function runP4(args, options) {
-  const proc = Bun.spawn(["p4", ...args], {
-    cwd: options?.cwd,
-    stdout: "pipe",
-    stderr: "pipe"
-  });
-  const [stdout, stderr, exitCode] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-    proc.exited
-  ]);
-  return { stdout: stdout.replace(/\r\n/g, `
+  try {
+    const proc = Bun.spawn(["p4", ...args], {
+      cwd: options?.cwd,
+      stdout: "pipe",
+      stderr: "pipe"
+    });
+    const [stdout, stderr, exitCode] = await Promise.all([
+      new Response(proc.stdout).text(),
+      new Response(proc.stderr).text(),
+      proc.exited
+    ]);
+    return { stdout: stdout.replace(/\r\n/g, `
 `), stderr, exitCode };
+  } catch {
+    return { stdout: "", stderr: "p4 not found", exitCode: 1 };
+  }
 }
 function normalizePath(p) {
   return p.replace(/\\/g, "/");
@@ -27338,12 +27346,16 @@ var GIT_DIFF_TYPES = new Set(["uncommitted", "staged", "unstaged", "last-commit"
 var gitProvider = {
   id: "git",
   async detect(cwd) {
-    const proc = Bun.spawn(["git", "rev-parse", "--is-inside-work-tree"], {
-      cwd: cwd ?? undefined,
-      stdout: "ignore",
-      stderr: "ignore"
-    });
-    return await proc.exited === 0;
+    try {
+      const proc = Bun.spawn(["git", "rev-parse", "--is-inside-work-tree"], {
+        cwd: cwd ?? undefined,
+        stdout: "ignore",
+        stderr: "ignore"
+      });
+      return await proc.exited === 0;
+    } catch {
+      return false;
+    }
   },
   ownsDiffType(diffType) {
     return GIT_DIFF_TYPES.has(diffType) || diffType.startsWith("worktree:");
@@ -29730,6 +29742,11 @@ async function startReviewServer(options) {
           });
           if (agentResponse)
             return agentResponse;
+          if (url.pathname === "/api/exit" && req.method === "POST") {
+            deleteDraft(draftKey);
+            resolveDecision({ approved: false, feedback: "", annotations: [], exit: true });
+            return Response.json({ ok: true });
+          }
           if (url.pathname === "/api/feedback" && req.method === "POST") {
             try {
               const body = await req.json();
@@ -29794,6 +29811,10 @@ async function startReviewServer(options) {
           return new Response(htmlContent, {
             headers: { "Content-Type": "text/html" }
           });
+        },
+        error(err) {
+          console.error("[plannotator] Server error:", err);
+          return new Response(`Internal Server Error: ${err instanceof Error ? err.message : String(err)}`, { status: 500, headers: { "Content-Type": "text/plain" } });
         }
       });
       break;
@@ -29948,6 +29969,11 @@ async function startAnnotateServer(options) {
           });
           if (externalResponse)
             return externalResponse;
+          if (url.pathname === "/api/exit" && req.method === "POST") {
+            deleteDraft(draftKey);
+            resolveDecision({ feedback: "", annotations: [], exit: true });
+            return Response.json({ ok: true });
+          }
           if (url.pathname === "/api/feedback" && req.method === "POST") {
             try {
               const body = await req.json();
@@ -29967,6 +29993,10 @@ async function startAnnotateServer(options) {
           return new Response(htmlContent, {
             headers: { "Content-Type": "text/html" }
           });
+        },
+        error(err) {
+          console.error("[plannotator] Server error:", err);
+          return new Response(`Internal Server Error: ${err instanceof Error ? err.message : String(err)}`, { status: 500, headers: { "Content-Type": "text/plain" } });
         }
       });
       break;
