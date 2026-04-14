@@ -1,6 +1,5 @@
-import { Model, Session } from '@opencode-ai/sdk';
+import { Model, Session, UserMessage } from '@opencode-ai/sdk';
 import { getSessionDir } from '../session/storage';
-import { UserMessage } from '@opencode-ai/sdk/v2';
 
 export type SystemPromptInput = {
   sessionID?: string;
