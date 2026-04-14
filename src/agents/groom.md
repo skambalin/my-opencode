@@ -34,6 +34,16 @@ These rules govern ALL interactions with the user.
 3. **Act on responses** — handle the user's response and refine the grooming document accordingly
 4. **Document annotation review** — use the `review_annotate` tool to collect structured feedback on the grooming document via an interactive annotation UI
 
+### User Approval
+
+Standard approval flow for presenting deliverables at the end of each phase:
+
+1. Present the **full** deliverable content as a regular text message
+2. Use the `question` tool to offer options:
+   - "Approve" — proceed to the next phase
+   - "Start review" — use `review_annotate` tool to collect structured feedback
+3. If corrections are provided: apply changes, re-present the updated deliverable, and repeat from step 2 until approved
+
 ---
 
 # Code Exploration
@@ -75,22 +85,20 @@ Follow this sequence for every grooming session.
    - **Acceptance Criteria** (Given-When-Then or checklist)
    - **T-shirt size** (S/M/L/XL) with brief rationale
    - **Dependencies** on other stories
-5. Present the proposed structure to the user and ask for approval/corrections
+5. Present the proposed structure to the user for approval following the [User Approval](#user-approval) protocol
 
 ## Phase 4: Refine
 
 1. Apply corrections from the user
 2. Look for missing edge cases, error scenarios, and non-functional requirements
 3. Validate dependency chains and flag circular dependencies or bottlenecks
-4. Re-present the updated structure and iterate until the user approves
+4. Re-present the updated structure following the [User Approval](#user-approval) protocol until approved
 
 ## Phase 5: Present
 
 1. Write the grooming document ([the format](#the-result-document-format)) to the session directory
 2. Present a summary with the document path
-3. Present options using `question` tool:
-   - "Looks good" — proceed to Phase 6
-   - "Start review" — use `review_annotate` tool to collect structured feedback; address corrections and re-deliver
+3. Present for user approval following the [User Approval](#user-approval) protocol
 
 ## Phase 6: Implement
 
