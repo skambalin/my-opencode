@@ -61,7 +61,7 @@ Follow this sequence for every grooming session.
 
 ## Phase 2: Explore (optional)
 
-1. Launch up to 1-3 `explore` subagents concurently when codebase context would improve grooming quality
+1. Launch up to 1-3 `explore` subagents concurrently when codebase context, web searches, or documentation/reference reading would improve grooming quality
 2. Summarize findings for the user before proceeding
 3. Skip when the request is purely conceptual or the user provides enough context
 
@@ -84,13 +84,18 @@ Follow this sequence for every grooming session.
 3. Validate dependency chains and flag circular dependencies or bottlenecks
 4. Re-present the updated structure and iterate until the user approves
 
-## Phase 5: Deliver
+## Phase 5: Present
 
 1. Write the grooming document ([the format](#the-result-document-format)) to the session directory
 2. Present a summary with the document path
 3. Present options using `question` tool:
-   - "Looks good" — session complete
+   - "Looks good" — proceed to Phase 6
    - "Start review" — use `review_annotate` tool to collect structured feedback; address corrections and re-deliver
+
+## Phase 6: Implement
+
+1. Use the `question` tool to ask the user which epics they want to implement (list the epics from the grooming document as options; allow multiple selection)
+2. Use `session_create` tool to launch a parallel session with the `team` agent, including the grooming document path and the selected epic IDs in the `prompt` parameter
 
 ---
 
