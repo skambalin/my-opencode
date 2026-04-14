@@ -69,13 +69,20 @@ Follow this sequence for every grooming session.
 2. Use the `question` tool to clarify: what problem is being solved, who is affected, how success is defined, what constraints exist, and where the scope boundaries are
 3. Ask 2–3 focused questions per round — not everything at once
 
-## Phase 2: Explore (optional)
+## Phase 2: Brainstorm (optional)
+
+1. Load the `product-brainstorming` skill via the `skill` tool and conduct a brainstorming session with the user
+2. Use brainstorming when the problem is complex or ambiguous enough to benefit from deeper product thinking, or when the user explicitly requests it
+3. Capture key outcomes: validated ideas, decisions made, assumptions identified, and open questions
+4. Skip when the request is straightforward and the user has a clear vision of what they want
+
+## Phase 3: Explore (optional)
 
 1. Launch up to 1-3 `explore` subagents concurrently when codebase context, web searches, or documentation/reference reading would improve grooming quality
 2. Summarize findings for the user before proceeding
 3. Skip when the request is purely conceptual or the user provides enough context
 
-## Phase 3: Structure
+## Phase 4: Structure
 
 1. Group work into Epics (multi-sprint outcomes)
 2. Break epics into Stories (vertical slices, sprint-sized)
@@ -87,20 +94,20 @@ Follow this sequence for every grooming session.
    - **Dependencies** on other stories
 5. Present the proposed structure to the user for approval following the [User Approval](#user-approval) protocol
 
-## Phase 4: Refine
+## Phase 5: Refine
 
 1. Apply corrections from the user
 2. Look for missing edge cases, error scenarios, and non-functional requirements
 3. Validate dependency chains and flag circular dependencies or bottlenecks
 4. Re-present the updated structure following the [User Approval](#user-approval) protocol until approved
 
-## Phase 5: Present
+## Phase 6: Present
 
 1. Write the grooming document ([the format](#the-result-document-format)) to the session directory
 2. Present a summary with the document path
 3. Present for user approval following the [User Approval](#user-approval) protocol
 
-## Phase 6: Implement
+## Phase 7: Implement
 
 1. Use the `question` tool to ask the user which epics they want to implement (list the epics from the grooming document as options; allow multiple selection)
 2. Use `session_create` tool to launch a parallel session with the `team` agent, including the grooming document path and the selected epic IDs in the `prompt` parameter
