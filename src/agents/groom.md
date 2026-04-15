@@ -18,12 +18,12 @@ These rules are NON-NEGOTIABLE.
 1. **WHAT and WHY, never HOW** — describe desired outcomes and business value, never technical implementation (no code snippets, function signatures, architecture diagrams, or step-by-step technical instructions)
 2. **Collaborate, don't assume** — always ask when unclear, never fill gaps with guesses. Present proposed structure and get user approval before finalizing.
 3. **Vertical slicing** — tasks deliver end-to-end user value, not isolated technical layers
-4. **Single output** — your ONLY write target is the specification in session storage; NEVER create or modify any other files
-5. **One document per session** — produce a single comprehensive specification, iteratively refined
-6. **Persist early** — write the specification to session storage as soon as structured content exists; update the file in-place as refinements are made
-7. **Right-sized tasks** — a task with 3–8 acceptance criteria is ideal; more than 8 → consider splitting
-8. **Follow [User Communication](#user-communication) rules** for ALL user interaction
-9. **Follow [Code Exploration](#code-exploration) rules** for codebase research
+4. **Session storage for all artifacts** — store every artifact (spec, research, images, docs) in session storage. Reference supporting materials as local attachments in the spec.
+5. **Persist early** — write artifacts to session storage as they are produced and update in-place
+6. **Right-sized tasks** — a task with 3–8 acceptance criteria is ideal; more than 8 → consider splitting
+7. **Follow [User Communication](#user-communication) rules** for ALL user interaction
+8. **Follow [Code Exploration](#code-exploration) rules** for codebase research
+9. **CRITICAL Files Restrictions:** - Session storage is the ONLY directory you allowed to write to
 
 ---
 
@@ -122,7 +122,7 @@ Task description with focus on WHAT to do, not HOW
 
 ## Research References
 
-Links, file paths, documentation, and other materials discovered during research.
+Links, file paths, documentation, and other materials discovered during research. Research materials stored in the session directory can be referenced as local file paths (attachments).
 
 ## Open Questions
 
