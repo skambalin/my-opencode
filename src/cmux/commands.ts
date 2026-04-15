@@ -1,5 +1,7 @@
 import { $, spawnSync } from 'bun';
 
+const statusCache = new Map<string, string>();
+
 export const isCmuxEnvironment = (): boolean => {
   return !!(process.env.CMUX_WORKSPACE_ID && process.env.CMUX_SURFACE_ID);
 };
@@ -13,11 +15,21 @@ export const notify = async (title: string, body: string) => {
 };
 
 export const setStatus = async (key: string, text: string) => {
-  await $`cmux set-status ${key} ${text} --icon hammer`.quiet();
+  if (statusCache.get(key) === text) {
+    return;
+  }
+
+  spawnSync(['cmux', 'set-status', key, text, '--icon', 'hammer']);
+  statusCache.set(key, text);
 };
 
-export const clearStatus = (key: string) => {
+export const clearStatus = async (key: string) => {
+  if (!statusCache.has(key)) {
+    return;
+  }
+
   spawnSync(['cmux', 'clear-status', key]);
+  statusCache.delete(key);
 };
 
 export const isSurfaceFocused = async () => {

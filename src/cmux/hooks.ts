@@ -71,46 +71,48 @@ export const createCmuxHooks = ({ client }: PluginInput) => {
     const sessionTitle = session?.title ? session.title : session?.id || 'Unknown session';
     const agent = await getAgentName(sessionId);
 
-    const startWorking = async () => {
+    const startWorking = () => {
       statusSessions.add(sessionId);
-      await setStatus(sessionId, `${agent}: ${sessionTitle}`);
+      setStatus(sessionId, `${agent}: ${sessionTitle}`);
     };
 
-    const stopWorking = async () => {
+    const stopWorking = () => {
       statusSessions.delete(sessionId);
       clearStatus(sessionId);
     };
 
     if (sessionEvent.type === 'session.idle') {
-      await Promise.allSettled([notify(`${agent} agent completed his task`, sessionTitle), stopWorking()]);
+      stopWorking();
+      notify(`${agent} agent completed his task`, sessionTitle);
     }
 
     if (sessionEvent.type === 'question.asked') {
-      await notify(`${agent} agent needs your input`, sessionTitle);
+      notify(`${agent} agent needs your input`, sessionTitle);
     }
 
     if (sessionEvent.type === 'permission.asked') {
-      await notify(`${agent} agent needs your permission`, sessionTitle);
+      notify(`${agent} agent needs your permission`, sessionTitle);
     }
 
     if (sessionEvent.type === 'session.error') {
-      await Promise.allSettled([notify(`Error in ${agent} agent session`, sessionTitle), stopWorking()]);
+      stopWorking();
+      notify(`Error in ${agent} agent session`, sessionTitle);
     }
 
     if (sessionEvent.type === 'session.status') {
       const { status } = sessionEvent.properties;
 
       if (status.type === 'busy') {
-        await startWorking();
+        startWorking();
       }
 
       if (status.type === 'idle') {
-        await stopWorking();
+        stopWorking();
       }
     }
 
     if (event.type === 'session.updated' && statusSessions.has(sessionId)) {
-      await setStatus(sessionId, `${agent}: ${sessionTitle}`);
+      setStatus(sessionId, `${agent}: ${sessionTitle}`);
     }
 
     if (event.type === 'server.instance.disposed') {
