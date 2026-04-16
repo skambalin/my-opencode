@@ -6,6 +6,11 @@ import { createSessionDir, deleteSessionDir, getSessionDir } from './storage';
 const SESSION_DATA_RULE = { ['*/opencode/session-data/*']: 'allow' } as const;
 
 /**
+ * TODO: Find out a way to dynamically load the agent list
+ */
+const patchedAgents = ['explore', 'team', 'groom', 'general'];
+
+/**
  * TODO: Figure out why absolute paths to session dir does not work in permissions
  */
 const extendPermission = (permission: any) => {
@@ -19,14 +24,13 @@ const extendPermission = (permission: any) => {
 
 export const createSessionHooks = ({ client }: PluginInput) => {
   const config: Hooks['config'] = async (config) => {
-    const explore = { ...config.agent?.explore };
-    const plan = { ...config.agent?.plan };
-
+    config.agent ||= {};
     config.permission = extendPermission(config.permission || {});
-    explore.permission = extendPermission(explore.permission || {});
-    plan.permission = extendPermission(plan.permission || {});
 
-    config.agent = { ...config.agent, explore, plan };
+    for (const agentName of patchedAgents) {
+      config.agent[agentName] ||= {};
+      config.agent[agentName].permission = extendPermission(config.agent[agentName].permission || {});
+    }
   };
 
   const shellEnv: Hooks['shell.env'] = async ({ sessionID }, output) => {

@@ -25,6 +25,7 @@ Examples:
 - "Find all TypeScript errors" → DO NOT use (use Task tool)
 - "Set up separate session for debugging" → USE (title: "Debug Session")
 - "Start working on task DEV-123 in parallel" → USE (title: "DEV-123: Task Work")
+- "Delegate the task to engineering team" → USE (agent: "team", title: "Engineering Task")
 - "Create a new session with Assistant to discuss weather" → USE (with title: "Weather Discussion", and agent: "assistant")
 `;
 
@@ -35,11 +36,8 @@ export const createSessionsCreateTool = (client: PluginInput['client']): ToolDef
     agent: z
       .union([
         z.literal('assistant').describe('Conversational agent for discussion and guidance'),
-        z.literal('build').describe('Implementation agent for complex development tasks'),
-        z.literal('plan').describe('Planning agent that designs before implementing'),
-        z.literal('fast').describe('Quick implementation without analysis'),
-        z.literal('develop').describe('General-purpose developer agent for coding tasks'),
         z.literal('team').describe('Team orchestrator agent for coordinating multi-role tasks'),
+        z.literal('build').describe('General purpose agent optimized for task execution'),
       ])
       .optional()
       .describe(`The agent type to use for the new session.`),

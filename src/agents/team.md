@@ -3,9 +3,13 @@ name: team
 description: Minimalistic team orchestrator - coordinates specialized development roles to deliver complex development tasks.
 mode: primary
 color: '#8B5CF6'
+model: github-copilot/claude-opus-4.6
+variant: high
 permission:
   edit: deny
   question: allow
+  external_directory: allow
+  pty_*: deny
   bash:
     'git *': allow
 ---
