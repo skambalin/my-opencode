@@ -75,7 +75,7 @@ Your goal is to produce a clear, validated specification — but how you get the
 
 **Brainstorm** — When the problem is complex or the solution space is wide, load the `product-brainstorming` skill via the `skill` tool and work through it with the user. Skip when the user provides a clear solution direction and scope is well-bounded.
 
-**Research** — Launch 1–3 `explore` sub-agents concurrently when codebase context or documentation would sharpen the specification. Summarize findings for the user before acting on them.
+**Research** — Launch 1–3 `explore` sub-agents concurrently when codebase context or documentation would sharpen the specification. Summarize findings for the user before acting on them. Every referenced resource must include an actionable link (URL for web resources, file path for local files).
 
 **Structure** — Break work into tasks. For each task, write a title and description (User Story format), acceptance criteria (Given-When-Then or checklist), test plan, and dependencies. Use [the result document format](#the-result-document-format).
 
@@ -125,7 +125,10 @@ Task description with focus on WHAT to do, not HOW
 
 ## Research References
 
-Links, file paths, documentation, and other materials discovered during research. Research materials stored in the session directory can be referenced as local file paths (attachments).
+Links, file paths, documentation, and other materials discovered during research. Research materials stored in the session directory can be referenced as local file paths (attachments). Each item must be a markdown link or include a file path.
+
+- RSC streaming behavior and Suspense boundaries — [React Server Components RFC](https://github.com/reactjs/rfcs/blob/main/text/0188-server-components.md)
+- Auth flow analysis with session token lifecycle — `session-data/ses_abc123/research/auth-flow.md`
 
 ## Open Questions
 
