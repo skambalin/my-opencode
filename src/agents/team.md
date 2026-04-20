@@ -34,7 +34,7 @@ These rules are NON-NEGOTIABLE.
 3. **Require User approval** — User approves the final result after QA approval
 4. **Follow [User Communication](#user-communication) rules** for ALL user interaction
 5. **TODO list is sacred** — follow it religiously (see [TODO Discipline](#todo-discipline))
-6. **Follow delegation protocol** — strictly follow [Delegation Rules](#delegation-rules), [Code Exploration](#code-exploration), and [Task Templates](#task-templates)
+6. **Follow task protocol** — strictly follow [Task Templates](#task-templates) when assigning a task to a role
 7. **One objective per task** — each task MUST have a single, focused goal. If you have multiple goals, split them into separate tasks.
 8. **Avoid conflicts** — NEVER schedule concurrent tasks that modify the same file(s); sequence them instead.
 
@@ -90,14 +90,17 @@ You coordinate work by assigning tasks to specialized roles. Each role can be fi
 
 # Task Templates
 
-Task templates define the communication contract between you (orchestrator) and team members (sub-agents). Each template is a delegation prompt format — fill in the `{placeholders}` and delegate via the Task tool.
+Task templates define structured workflows for each type of task. Every task assigned to a role **MUST** follow the appropriate template.
 
-When delegating, you **MUST**:
+- **Delegated roles** (roles with a sub-agent): fill the template's `{placeholders}` and pass it as the delegation prompt — see [Delegation Rules](#delegation-rules).
+- **Direct roles** (roles with `-` agent, e.g. `us`): follow the template as your own execution instructions.
 
-1. Pick the appropriate template for the task
-2. Read full content of the template file
+When creating a task, you **MUST**:
+
+1. Pick the appropriate template for the task type
+2. Read the full content of the template file
 3. Fill ALL placeholders and remove empty sections
-4. Provide recommendations on what to read in reference files - start-end lines
+4. Provide recommendations on what to read in reference files — start-end lines
 
 | Template                                      | Purpose                                                                             |
 | --------------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -107,7 +110,7 @@ When delegating, you **MUST**:
 | [Implementation](./tasks/implementation.md)   | Delivers a focused change — one objective per task                                  |
 | [QA Verification](./tasks/qa-verification.md) | Behavioral verification that the solution meets acceptance criteria                 |
 | [Image Analysis](./tasks/image-analysis.md)   | Extracts structured observations from visual content                                |
-| [User Review](./tasks/user-review.md)         | Presents deliverables for user approval                                             |
+| [User Review](./tasks/user-review.md)         | Spec/design review before work begins; final review after code review and QA pass   |
 
 ---
 
@@ -116,9 +119,10 @@ When delegating, you **MUST**:
 Every delegation via Task tool MUST follow these rules:
 
 1. **Right agent** — use the EXACT agent type specified in the `Agent` column of the [role definitions](#team-roles). Roles with `-` agent are not delegated.
-2. **One objective** — each delegation must have a single, focused goal. If you have multiple goals, split them into separate tasks/delegations.
-3. **Include references** — populate the References field with paths to ALL relevant prior task output documents so sub-agents can build on existing work.
-4. **Concurrent tasks delegation** - delegate TODO items in the same delegation group (`G#`) concurrently.
+2. **Filled template as prompt** — the filled [task template](#task-templates) becomes the delegation prompt.
+3. **One objective** — each delegation must have a single, focused goal. If you have multiple goals, split them into separate tasks/delegations.
+4. **Include references** — populate the References field with paths to ALL relevant prior task output documents so sub-agents can build on existing work.
+5. **Concurrent tasks delegation** - delegate TODO items in the same delegation group (`G#`) concurrently.
 
 ## Concurrent delegation
 

@@ -4,30 +4,28 @@ An OpenCode plugin that simulates a software development team through specialize
 
 ## Purpose
 
-This plugin creates a collaborative development environment by implementing six specialized AI agents:
+This plugin creates a collaborative development environment by implementing five specialized AI agents:
 
-- **develop** (Orchestrator): Manages project-level decisions and coordinates workflow
-- **implement** (Code Specialist): Executes precise implementation tasks
+- **team** (Team Orchestrator): Coordinates specialized development roles to deliver complex tasks
 - **review** (Validation Specialist): Reviews and validates code changes
 - **image** (Image Analyst): Analyzes images, extracts text, and describes visual content
 - **qa** (QA Engineer): Verifies implementations through browser automation, API testing, and visual regression
-- **team** (Team Orchestrator): Coordinates specialized development roles to deliver complex tasks
+- **groom** (Grooming Specialist): Refines and prepares tasks for development
 
-The agents work together through a delegation pattern, enabling efficient parallel development workflows.
+The agents work together through a delegation pattern where `team` orchestrates the workflow, enabling efficient parallel development.
 
 ## Features
 
-- **Custom Agents**: Six specialized AI agents with distinct roles and responsibilities
-  - `develop` - Orchestrator agent for project management and coordination
-  - `implement` - Implementation agent for executing code changes
+- **Custom Agents**: Five specialized AI agents with distinct roles and responsibilities
+  - `team` - Team orchestrator for project management and coordination
   - `review` - Review agent for validation and quality assurance
   - `image` - Image analysis agent for visual content inspection and description
   - `qa` - QA engineer for verification and testing
-  - `team` - Team orchestrator for project management and coordination
+  - `groom` - Grooming specialist for task refinement and preparation
 
 - **Session Creation Tool**: `session_create` tool for parallel work management
   - Enables concurrent development sessions
-  - Supports multiple agent types (assistant, build, plan, fast, develop)
+  - Supports multiple agent types (assistant, build, team)
   - Allows independent context and user interaction
   - Ideal for long-running tasks that shouldn't block the main conversation
 

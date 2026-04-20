@@ -2,7 +2,7 @@
 
 ## Overview
 
-The my-opencode plugin simulates a software development team through specialized AI agents. It implements an orchestration pattern where primary agents ("develop" and "team") delegate work to specialized subagents, enabling parallel execution and structured workflows.
+The my-opencode plugin simulates a software development team through specialized AI agents. It implements an orchestration pattern where the primary agent ("team") delegates work to specialized subagents, enabling parallel execution and structured workflows.
 
 The plugin provides:
 
@@ -23,9 +23,8 @@ my-opencode/
 │   ├── constants.ts             # Shared constants (SHARE_DIR, SESSIONS_DIR)
 │   ├── agents/
 │   │   ├── index.ts             # Agent loader
-│   │   ├── develop.md           # Senior Software Engineer (orchestrator)
+│   │   ├── groom.md             # Grooming Specialist
 │   │   ├── image.md             # Image Analysis Specialist
-│   │   ├── implement.md         # Code Implementation Specialist
 │   │   ├── qa.md                # QA Engineer
 │   │   ├── review.md            # Code Review Specialist
 │   │   └── team.md              # Team Orchestrator (Technical PM)
@@ -87,12 +86,6 @@ Agents are defined as markdown files with YAML frontmatter:
 
 **Primary Agents:**
 
-- **`develop.md`**
-  - Role: Senior Software Engineer / Orchestrator
-  - Mode: `primary`
-  - Git commit and push commands allowed
-  - Parses requirements, creates implementation plans, delegates tasks, tracks state across review cycles, synthesizes results, and follows post-completion workflow
-
 - **`team.md`**
   - Role: Team Orchestrator (Technical PM)
   - Mode: `primary`
@@ -103,12 +96,6 @@ Agents are defined as markdown files with YAML frontmatter:
   - Provides 7 task templates: Architecture Design, Architecture Review, Code Review, Implementation, QA Review, Image Analysis, User Review
 
 **Subagents:**
-
-- **`implement.md`**
-  - Role: Code Implementation Specialist
-  - Mode: `subagent`
-  - Executes implementation tasks precisely as specified
-  - Reports issues clearly and returns structured results
 
 - **`review.md`**
   - Role: Code Review Specialist
@@ -211,7 +198,7 @@ Exports a dictionary of tool definitions for the plugin.
 - Arguments:
   - `title` (optional): Session title
   - `prompt` (required): Initial instruction/task description
-  - `agent` (optional): Agent type (assistant, build, plan, fast, develop)
+  - `agent` (optional): Agent type (assistant, build, plan, fast, team)
 
 ## Hooks
 
@@ -260,7 +247,7 @@ Delegates to `promptsHooks.messagesTransform`. Injects per-message context (mode
 
 ### Convention Over Configuration
 
-- Agent files named by agent ID (`develop.md`, `implement.md`, etc.)
+- Agent files named by agent ID (`team.md`, `review.md`, etc.)
 - All markdown files in `src/agents/` are automatically loaded
 - Standardized frontmatter fields define agent behavior
 
@@ -275,9 +262,8 @@ Delegates to `promptsHooks.messagesTransform`. Injects per-message context (mode
 The plugin implements a hierarchical agent orchestration pattern:
 
 1. User Request
-2. `develop` or `team` (orchestrator)
+2. `team` (orchestrator)
 3. Delegates via Task tool to:
-   - `implement` (executes) → reports back to orchestrator
    - `review` (validates) → approve/reject back to orchestrator
    - `image` (analyzes) → visual observations back to orchestrator
    - `qa` (tests) → pass/fail results back to orchestrator
