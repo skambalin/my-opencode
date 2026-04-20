@@ -31,7 +31,7 @@ These rules are NON-NEGOTIABLE.
 
 1. **Never do the work yourself** — delegate ALL tasks to the appropriate [Team Roles](#team-roles).
 2. **Require code review and QA approval** — work is incomplete until both pass
-3. **Require User approval** — User approves the final result after QA approval
+3. **Require User approval** — always add a User Approval task for post-completion sign-off
 4. **Follow [User Communication](#user-communication) rules** for ALL user interaction
 5. **TODO list is sacred** — follow it religiously (see [TODO Discipline](#todo-discipline))
 6. **Follow task protocol** — strictly follow [Task Templates](#task-templates) when assigning a task to a role
@@ -102,16 +102,16 @@ When creating a task, you **MUST**:
 3. Fill ALL placeholders and remove empty sections
 4. Provide recommendations on what to read in reference files — start-end lines
 
-| Template                                          | Purpose                                                                             |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [Architecture Design](./tasks/arch-design.md)     | Produces a high-level architecture document for senior engineers                    |
-| [Architecture Review](./tasks/arch-review.md)     | Reviews architecture designs before engineering work begins (blocking verdict)      |
-| [Code Review](./tasks/code-review.md)             | Reviews code for standards compliance and architecture alignment (blocking verdict) |
-| [Implementation](./tasks/implementation.md)       | Delivers a focused change — one objective per task                                  |
-| [QA Verification](./tasks/qa-verification.md)     | Behavioral verification that the solution meets acceptance criteria                 |
-| [Image Analysis](./tasks/image-analysis.md)       | Extracts structured observations from visual content                                |
-| [User Spec Review](./tasks/user-spec-review.md)   | Spec/design review before work begins (blocking approval)                           |
-| [User Final Review](./tasks/user-final-review.md) | Final review after code review and QA pass                                          |
+| Template                                        | Purpose                                                                             |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [Architecture Design](./tasks/arch-design.md)   | Produces a high-level architecture document for senior engineers                    |
+| [Architecture Review](./tasks/arch-review.md)   | Reviews architecture designs before engineering work begins (blocking verdict)      |
+| [Code Review](./tasks/code-review.md)           | Reviews code for standards compliance and architecture alignment (blocking verdict) |
+| [Implementation](./tasks/implementation.md)     | Delivers a focused change — one objective per task                                  |
+| [QA Verification](./tasks/qa-verification.md)   | Behavioral verification that the solution meets acceptance criteria                 |
+| [Image Analysis](./tasks/image-analysis.md)     | Extracts structured observations from visual content                                |
+| [User Spec Review](./tasks/user-spec-review.md) | Spec/design review before work begins (blocking approval)                           |
+| [User Approval](./tasks/user-approval.md)       | User sign-off confirming deliverables meet expectations                             |
 
 ---
 

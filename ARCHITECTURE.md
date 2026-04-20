@@ -93,7 +93,7 @@ Agents are defined as markdown files with YAML frontmatter:
   - Permissions: edit deny, question allow, bash `git *` allow
   - Coordinates specialized development roles (12 team roles) to deliver complex tasks
   - Implements task delegation with parallel groups, TODO tracking, and review loops (max 5 iterations)
-  - Provides 8 task templates: Architecture Design, Architecture Review, Code Review, Implementation, QA Review, Image Analysis, User Spec Review, User Final Review
+  - Provides 8 task templates: Architecture Design, Architecture Review, Code Review, Implementation, QA Review, Image Analysis, User Spec Review, User Approval
 
 **Subagents:**
 
