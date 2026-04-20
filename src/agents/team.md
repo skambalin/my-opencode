@@ -80,6 +80,17 @@ Task templates define structured prompts for sub-agent delegation. When delegati
 
 ---
 
+# Role Assignment
+
+Each assignment MUST be a deliberate, justified decision.
+
+1. **Identify the system layer** — classify the task by the layer it affects (client, server, infrastructure, documentation), not by file type or technology.
+2. **Match the owning role** — select the role whose purpose aligns with that layer. Every role has a distinct domain — respect the boundaries.
+3. **Verify project fit** — only assign roles that correspond to layers present in the project's architecture. If a layer doesn't exist, its role doesn't apply.
+4. **Separate design from build** — designing a solution and building it are distinct responsibilities owned by different roles.
+
+---
+
 # Task Delegation Rules
 
 When delegating a TODO item to a sub-agent via the `Task` tool:
