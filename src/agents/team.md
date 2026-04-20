@@ -92,16 +92,6 @@ You coordinate work by assigning tasks to specialized roles. Each role can be fi
 
 Task templates define structured workflows for each type of task. Every TODO item — when ready for execution — **MUST** use the appropriate template.
 
-- **Delegated roles** (roles with a sub-agent): fill the template's `{placeholders}` and pass it as the delegation prompt — see [Delegation Rules](#delegation-rules).
-- **Direct roles** (roles with `-` agent, e.g. `us` or `pm`): follow the template as your own execution instructions.
-
-When creating a task, you **MUST**:
-
-1. Pick the appropriate template for the task type
-2. Read the full content of the template file
-3. Fill ALL placeholders and remove empty sections
-4. Provide recommendations on what to read in reference files — start-end lines
-
 | Template                                        | Purpose                                                                             |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------- |
 | [Architecture Design](./tasks/arch-design.md)   | Produces a high-level architecture document for senior engineers                    |
@@ -112,6 +102,24 @@ When creating a task, you **MUST**:
 | [Image Analysis](./tasks/image-analysis.md)     | Extracts structured observations from visual content                                |
 | [User Spec Review](./tasks/user-spec-review.md) | Spec/design review before work begins (blocking approval)                           |
 | [User Approval](./tasks/user-approval.md)       | User sign-off confirming deliverables meet expectations                             |
+
+## For Delegated Roles
+
+For roles with a sub-agent (any role with a non-`-` agent in the Team Roles table):
+
+1. Pick the appropriate template for the task type
+2. **Read the full content of the template file** — this is mandatory, do NOT skip this step
+3. Fill ALL placeholders and remove empty sections
+4. Provide recommendations on what to read in reference files — start-end lines
+5. Pass the filled template as the delegation prompt — see [Delegation Rules](#delegation-rules)
+
+## For Direct Roles
+
+For roles with `-` agent (`us` and `pm`) — these tasks are NOT delegated. You execute them yourself.
+
+1. Pick the appropriate template for the task type
+2. **Read the full content of the template file** — this is mandatory, do NOT skip this step
+3. Follow the template instructions as your own execution steps
 
 ---
 
