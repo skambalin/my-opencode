@@ -1,12 +1,18 @@
 import matter from 'gray-matter';
 import { Glob } from 'bun';
-import { parse } from 'node:path';
+import { parse, resolve } from 'node:path';
 import type { AgentConfig } from '@opencode-ai/sdk';
+
+const PATH_REGEX = /\.\/[^\s)]+\.md/g;
 
 const parseAgent = (rawContent: string): AgentConfig => {
   const { data, content } = matter(rawContent);
 
   return { ...data, prompt: content.trim() };
+};
+
+const replaceAgentVars = (agent: AgentConfig) => {
+  agent.prompt = agent.prompt?.replace(PATH_REGEX, (match) => resolve(import.meta.dir, match));
 };
 
 export const loadAgents = async () => {
@@ -17,8 +23,11 @@ export const loadAgents = async () => {
     paths.map(async (path) => {
       const { name } = parse(path);
       const content = await Bun.file(path).text();
+      const agent = parseAgent(content);
 
-      return [name, parseAgent(content)] as const;
+      replaceAgentVars(agent);
+
+      return [name, agent] as const;
     }),
   );
 
