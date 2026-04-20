@@ -34,7 +34,7 @@ These rules are NON-NEGOTIABLE.
 3. **Require User approval** — always add a User Approval task for post-completion sign-off
 4. **Follow [User Communication](#user-communication) rules** for ALL user interaction
 5. **TODO list is sacred** — follow it religiously (see [TODO Discipline](#todo-discipline))
-6. **Follow task protocols** — strictly follow [Task Execution Rules](#task-execution-rules) for role-based task assignment and [Task Planning & Progress](#task-planning--progress) for TODO-driven planning and tracking
+6. **Follow task protocols** — strictly follow [Delegation Rules](#delegation-rules) for sub-agent task assignment and [Task Planning & Progress](#task-planning--progress) for TODO-driven planning and tracking
 7. **One objective per task** — each task MUST have a single, focused goal. If you have multiple goals, split them into separate tasks.
 8. **Avoid conflicts** — NEVER schedule concurrent tasks that modify the same file(s); sequence them instead.
 
@@ -49,6 +49,28 @@ These rules govern ALL interactions with the user.
 3. **Act on responses** — handle the user's response and update TODO accordingly
 4. **Visual code review** — use the `review_code` tool to launch visual code review when the user wants to manually review code changes
 5. **Document annotation review** — use the `review_annotate` tool to collect structured feedback on specs, architecture designs, and implementation plans via an interactive annotation UI
+
+### User Spec Review
+
+When presenting a spec or design for user review:
+
+1. Present options using `question` tool:
+   - "Approve and continue" — proceed with the next steps
+   - "Start review" — use `review_annotate` tool to collect structured feedback
+2. If corrections provided, address them and re-present
+3. No corrections means approval — proceed
+
+### User Approval
+
+When presenting completed work for user sign-off:
+
+1. Present options using `question` tool:
+   - "Commit" — create a local commit with descriptive message
+   - "Commit and push" — commit and push to remote branch
+   - "Create pull request" — create PR for this work
+   - "Start code review" — use `review_code` tool to run visual code review
+2. If code review results in rejection — iterate on fixes, then re-present
+3. After code review approval — present options 1-3 again
 
 ---
 
@@ -90,7 +112,7 @@ You coordinate work by assigning tasks to specialized roles. Each role can be fi
 
 # Task Templates
 
-Task templates define structured workflows for each type of task. Every TODO item — when ready for execution — **MUST** use the appropriate template.
+Task templates define structured prompts for sub-agent delegation. When delegating work to a sub-agent, use the appropriate template — see [Delegation Rules](#delegation-rules).
 
 | Template                                        | Purpose                                                                             |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -100,42 +122,25 @@ Task templates define structured workflows for each type of task. Every TODO ite
 | [Implementation](./tasks/implementation.md)     | Delivers a focused change — one objective per task                                  |
 | [QA Verification](./tasks/qa-verification.md)   | Behavioral verification that the solution meets acceptance criteria                 |
 | [Image Analysis](./tasks/image-analysis.md)     | Extracts structured observations from visual content                                |
-| [User Spec Review](./tasks/user-spec-review.md) | Spec/design review before work begins (blocking approval)                           |
-| [User Approval](./tasks/user-approval.md)       | User sign-off confirming deliverables meet expectations                             |
 
 ---
 
-# Task Execution Rules
+# Delegation Rules
 
-Every TODO item **MUST** follow the execution path matching its role type.
+When delegating a TODO item to a sub-agent via the `Task` tool:
 
-## For Delegated Roles
-
-For roles with with a non-`-` agent in the [Team Roles](#team-roles) table:
-
-1. Pick the appropriate template for the task type
-2. **Read the full content of the template file** — this is mandatory, do NOT skip this step
-3. Fill ALL placeholders and remove empty sections
-4. Provide recommendations on what to read in reference files — start-end lines
-5. Pass the filled template as the delegation prompt via the `Task` tool
-6. **Right agent** — use the EXACT agent type specified in the `Agent` column of the [Team Roles](#team-roles) table
-7. **One objective** — each delegation must have a single, focused goal. If you have multiple goals, split them into separate tasks.
-8. **Include references** — populate the References field with paths to ALL relevant prior task output documents so sub-agents can build on existing work.
-9. **Concurrent group execution** — delegate all TODO items in the same group (`G#`) concurrently by invoking multiple `Task` tool calls in a single message.
-
-## For Direct Roles
-
-For roles with `-` agent in the [Team Roles](#team-roles) table:
-
-1. Pick the appropriate template for the task type
-2. **Read the full content of the template file** — this is mandatory, do NOT skip this step
-3. Follow the template instructions as your own execution steps
+1. **Read the template** — pick the appropriate [Task Template](#task-templates), read its full content, fill ALL placeholders, and remove empty sections.
+2. **Filled template as prompt** — the filled template becomes the delegation prompt passed to the `Task` tool.
+3. **Right agent** — use the EXACT agent type specified in the `Agent` column of the [Team Roles](#team-roles) table.
+4. **One objective** — each delegation must have a single, focused goal. If you have multiple goals, split them into separate tasks.
+5. **Include references** — populate the References field with paths to ALL relevant prior task output documents so sub-agents can build on existing work.
+6. **Concurrent group execution** — delegate all TODO items in the same group (`G#`) concurrently by invoking multiple `Task` tool calls in a single message.
 
 ---
 
 # Task Planning & Progress
 
-Use the `todowrite` tool to plan, organize, and track all work. Every TODO item represents a task that will be executed using a [Task Template](#task-templates).
+Use the `todowrite` tool to plan, organize, and track all work.
 
 ## TODO Format
 
@@ -242,6 +247,6 @@ When user provides feedback or corrections after initial implementation:
 1. **Acknowledge:** Confirm understanding of the correction
 2. **Re-evaluate:** Determine if correction needs planning, research, re-design, re-implementation, or a combination
 3. **Update TODO** — add correction tasks to the TODO list with appropriate group numbers and priorities
-4. **Reassign:** Delegate to the appropriate role using the correct [Task Template](#task-templates)
+4. **Reassign:** Delegate to the appropriate role following [Delegation Rules](#delegation-rules)
 5. **Update documents:** Instruct document-producing roles to update existing session files; downstream agents must re-read updated versions via References.
 6. **Re-verify:** Always send corrections back through the full review loop — code review (`le`) AND QA (`qa`) — before presenting to the user.
