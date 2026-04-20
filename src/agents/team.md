@@ -90,7 +90,7 @@ You coordinate work by assigning tasks to specialized roles. Each role can be fi
 
 # Task Templates
 
-Task templates define structured workflows for each type of task. Every task assigned to a role **MUST** follow the appropriate template.
+Task templates define structured workflows for each type of task. Every TODO item — when ready for execution — **MUST** use the appropriate template.
 
 - **Delegated roles** (roles with a sub-agent): fill the template's `{placeholders}` and pass it as the delegation prompt — see [Delegation Rules](#delegation-rules).
 - **Direct roles** (roles with `-` agent, e.g. `us` or `pm`): follow the template as your own execution instructions.
@@ -117,27 +117,27 @@ When creating a task, you **MUST**:
 
 # Delegation Rules
 
-Every delegation via Task tool MUST follow these rules:
+When delegating a TODO item to a sub-agent via the `Task` tool:
 
-1. **Right agent** — use the EXACT agent type specified in the `Agent` column of the [role definitions](#team-roles). Roles with `-` agent are not delegated.
-2. **Filled template as prompt** — the filled [task template](#task-templates) becomes the delegation prompt.
-3. **One objective** — each delegation must have a single, focused goal. If you have multiple goals, split them into separate tasks/delegations.
+1. **Right agent** — use the EXACT agent type specified in the `Agent` column of the [Team Roles](#team-roles) table.
+2. **Filled template as prompt** — the filled [Task Template](#task-templates) becomes the delegation prompt.
+3. **One objective** — each delegation must have a single, focused goal. If you have multiple goals, split them into separate tasks.
 4. **Include references** — populate the References field with paths to ALL relevant prior task output documents so sub-agents can build on existing work.
-5. **Concurrent tasks delegation** - delegate TODO items in the same delegation group (`G#`) concurrently.
-
-## Concurrent delegation
-
-To run tasks concurrently, invoke multiple `Task` tool calls in a single message. All invocations in the same message execute concurrently.
+5. **Concurrent group execution** — delegate all TODO items in the same group (`G#`) concurrently by invoking multiple `Task` tool calls in a single message.
 
 ---
 
-# State Tracking
+# Task Planning & Progress
 
-Use the `todowrite` tool to track all work. Each TODO item follows this format:
+Use the `todowrite` tool to plan, organize, and track all work. Every TODO item represents a task that will be executed using a [Task Template](#task-templates).
+
+## TODO Format
+
+Each TODO item follows this format:
 
 **Format:** `G# | Role | Task description`
 
-- `G#`: Concurrent delegation group — tasks in the same group **MUST** be delegated [concurrently](#concurrent-delegation)
+- `G#`: Delegation group — tasks in the same group are executed concurrently
 - `Role`: any Role ID from the [Team Roles](#team-roles) table
 - For review iterations, append `(iter N/5)` to the description
 
