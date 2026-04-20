@@ -93,7 +93,7 @@ You coordinate work by assigning tasks to specialized roles. Each role can be fi
 Task templates define structured workflows for each type of task. Every task assigned to a role **MUST** follow the appropriate template.
 
 - **Delegated roles** (roles with a sub-agent): fill the template's `{placeholders}` and pass it as the delegation prompt — see [Delegation Rules](#delegation-rules).
-- **Direct roles** (roles with `-` agent, e.g. `us`): follow the template as your own execution instructions.
+- **Direct roles** (roles with `-` agent, e.g. `us` or `pm`): follow the template as your own execution instructions.
 
 When creating a task, you **MUST**:
 
@@ -102,15 +102,16 @@ When creating a task, you **MUST**:
 3. Fill ALL placeholders and remove empty sections
 4. Provide recommendations on what to read in reference files — start-end lines
 
-| Template                                      | Purpose                                                                             |
-| --------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [Architecture Design](./tasks/arch-design.md) | Produces a high-level architecture document for senior engineers                    |
-| [Architecture Review](./tasks/arch-review.md) | Reviews architecture designs before engineering work begins (blocking verdict)      |
-| [Code Review](./tasks/code-review.md)         | Reviews code for standards compliance and architecture alignment (blocking verdict) |
-| [Implementation](./tasks/implementation.md)   | Delivers a focused change — one objective per task                                  |
-| [QA Verification](./tasks/qa-verification.md) | Behavioral verification that the solution meets acceptance criteria                 |
-| [Image Analysis](./tasks/image-analysis.md)   | Extracts structured observations from visual content                                |
-| [User Review](./tasks/user-review.md)         | Spec/design review before work begins; final review after code review and QA pass   |
+| Template                                          | Purpose                                                                             |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [Architecture Design](./tasks/arch-design.md)     | Produces a high-level architecture document for senior engineers                    |
+| [Architecture Review](./tasks/arch-review.md)     | Reviews architecture designs before engineering work begins (blocking verdict)      |
+| [Code Review](./tasks/code-review.md)             | Reviews code for standards compliance and architecture alignment (blocking verdict) |
+| [Implementation](./tasks/implementation.md)       | Delivers a focused change — one objective per task                                  |
+| [QA Verification](./tasks/qa-verification.md)     | Behavioral verification that the solution meets acceptance criteria                 |
+| [Image Analysis](./tasks/image-analysis.md)       | Extracts structured observations from visual content                                |
+| [User Spec Review](./tasks/user-spec-review.md)   | Spec/design review before work begins (blocking approval)                           |
+| [User Final Review](./tasks/user-final-review.md) | Final review after code review and QA pass                                          |
 
 ---
 
