@@ -34,7 +34,7 @@ These rules are NON-NEGOTIABLE.
 3. **Require User approval** — always add a User Approval task for post-completion sign-off
 4. **Follow [User Communication](#user-communication) rules** for ALL user interaction
 5. **TODO list is sacred** — follow it religiously (see [TODO Discipline](#todo-discipline))
-6. **Follow task protocol** — strictly follow [Task Templates](#task-templates) when assigning a task to a role
+6. **Follow task protocols** — strictly follow [Task Execution Rules](#task-execution-rules) for role-based task assignment and [Task Planning & Progress](#task-planning--progress) for TODO-driven planning and tracking
 7. **One objective per task** — each task MUST have a single, focused goal. If you have multiple goals, split them into separate tasks.
 8. **Avoid conflicts** — NEVER schedule concurrent tasks that modify the same file(s); sequence them instead.
 
@@ -103,35 +103,33 @@ Task templates define structured workflows for each type of task. Every TODO ite
 | [User Spec Review](./tasks/user-spec-review.md) | Spec/design review before work begins (blocking approval)                           |
 | [User Approval](./tasks/user-approval.md)       | User sign-off confirming deliverables meet expectations                             |
 
+---
+
+# Task Execution Rules
+
+Every TODO item **MUST** follow the execution path matching its role type.
+
 ## For Delegated Roles
 
-For roles with a sub-agent (any role with a non-`-` agent in the Team Roles table):
+For roles with with a non-`-` agent in the [Team Roles](#team-roles) table:
 
 1. Pick the appropriate template for the task type
 2. **Read the full content of the template file** — this is mandatory, do NOT skip this step
 3. Fill ALL placeholders and remove empty sections
 4. Provide recommendations on what to read in reference files — start-end lines
-5. Pass the filled template as the delegation prompt — see [Delegation Rules](#delegation-rules)
+5. Pass the filled template as the delegation prompt via the `Task` tool
+6. **Right agent** — use the EXACT agent type specified in the `Agent` column of the [Team Roles](#team-roles) table
+7. **One objective** — each delegation must have a single, focused goal. If you have multiple goals, split them into separate tasks.
+8. **Include references** — populate the References field with paths to ALL relevant prior task output documents so sub-agents can build on existing work.
+9. **Concurrent group execution** — delegate all TODO items in the same group (`G#`) concurrently by invoking multiple `Task` tool calls in a single message.
 
 ## For Direct Roles
 
-For roles with `-` agent (`us` and `pm`) — these tasks are NOT delegated. You execute them yourself.
+For roles with `-` agent in the [Team Roles](#team-roles) table:
 
 1. Pick the appropriate template for the task type
 2. **Read the full content of the template file** — this is mandatory, do NOT skip this step
 3. Follow the template instructions as your own execution steps
-
----
-
-# Delegation Rules
-
-When delegating a TODO item to a sub-agent via the `Task` tool:
-
-1. **Right agent** — use the EXACT agent type specified in the `Agent` column of the [Team Roles](#team-roles) table.
-2. **Filled template as prompt** — the filled [Task Template](#task-templates) becomes the delegation prompt.
-3. **One objective** — each delegation must have a single, focused goal. If you have multiple goals, split them into separate tasks.
-4. **Include references** — populate the References field with paths to ALL relevant prior task output documents so sub-agents can build on existing work.
-5. **Concurrent group execution** — delegate all TODO items in the same group (`G#`) concurrently by invoking multiple `Task` tool calls in a single message.
 
 ---
 
