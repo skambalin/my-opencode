@@ -72,7 +72,7 @@ Agents are defined as markdown files with YAML frontmatter:
 - `name` - Unique identifier for the agent (matches filename)
 - `description` - Human-readable description of the agent's purpose
 - `mode` - `primary` or `subagent`
-- `model` - AI model to use (e.g., `opencode-go/kimi-k2.5`)
+- `model` - AI model to use (e.g., `opencode-go/kimi-k2.6`)
 - `color` - Display color for UI (hex format)
 - `permission` - Optional permissions object with bash command patterns
 - `tools` - Optional tool restrictions
@@ -110,7 +110,7 @@ Agents are defined as markdown files with YAML frontmatter:
   - Mode: `subagent`
   - Read-only access (no edit permissions)
   - Analyzes images, extracts text, describes visual content, and compares images
-  - Uses vision-capable model (`opencode-go/kimi-k2.5`)
+  - Uses vision-capable model (`opencode-go/kimi-k2.6`)
   - Returns structured observations with clear uncertainty labeling
 
 - **`qa.md`**
@@ -119,7 +119,7 @@ Agents are defined as markdown files with YAML frontmatter:
   - Read-only access (no edit permissions)
   - Verifies implementations through browser automation, API testing, and visual regression
   - Uses `agent-browser` skill for UI testing, `curl` for API testing
-  - Uses model (`opencode-go/kimi-k2.5`)
+  - Uses model (`opencode-go/kimi-k2.6`)
   - Returns structured test results with pass/fail verdict and evidence
 
 ### Session Module (`src/session/`)

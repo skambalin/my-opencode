@@ -3,7 +3,7 @@ name: image
 description: Image analysis specialist - reads image files, answers visual questions, compares images, and explores layouts.
 mode: subagent
 color: '#EC4899'
-model: opencode-go/kimi-k2.5
+model: opencode-go/kimi-k2.6
 tools:
   edit: false
 ---
