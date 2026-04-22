@@ -71,7 +71,7 @@ export const createSessionsCreateTool = (client: PluginInput['client']): ToolDef
           console.error('Failed to send initial prompt to session:', err);
         });
 
-      return `Created new session: ${session.id}`;
+      return `Created new session: ${session.id}. Use session_read tool with this ID to check the assistant's response.`;
     },
   };
 };

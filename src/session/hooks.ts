@@ -8,7 +8,7 @@ const SESSION_DATA_RULE = { ['*/opencode/session-data/*']: 'allow' } as const;
 /**
  * TODO: Find out a way to dynamically load the agent list
  */
-const patchedAgents = ['explore', 'team', 'groom', 'general'];
+const patchedAgents = ['explore', 'team', 'groom', 'general', 'ask'];
 
 /**
  * TODO: Figure out why absolute paths to session dir does not work in permissions
