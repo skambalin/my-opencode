@@ -1,12 +1,11 @@
 import type { Plugin } from '@opencode-ai/plugin';
 import type { Config } from '@opencode-ai/sdk';
-import { loadAgents } from './agents';
+import { createAgentsHooks } from './agents';
 import { resolve } from 'node:path';
 import { createTools, primaryTools } from './tools';
 import { createSessionHooks } from './session';
 import { createPromptsHooks } from './prompts';
 import { createCmuxHooks } from './cmux';
-import { toMerged } from 'es-toolkit';
 
 type ConfigWithSkills = Config & {
   skills?: {
@@ -19,6 +18,7 @@ const skillsDir = resolve(pluginDir, 'src', 'skills');
 
 const OpenCodePlugin: Plugin = async (ctx) => {
   const promptsHooks = createPromptsHooks(ctx);
+  const agentsHooks = createAgentsHooks(ctx);
   const sessionHooks = createSessionHooks(ctx);
   const cmuxHooks = createCmuxHooks(ctx);
 
@@ -27,15 +27,6 @@ const OpenCodePlugin: Plugin = async (ctx) => {
 
     async config(baseConfig) {
       const config = baseConfig as ConfigWithSkills;
-      const agents = await loadAgents();
-
-      /**
-       * Merge our agents with any existing agents in the config.
-       */
-      for (const [name, agent] of Object.entries(agents)) {
-        config.agent ||= {};
-        config.agent[name] = toMerged(config.agent[name] || {}, agent);
-      }
 
       config.experimental = config.experimental || {};
 
@@ -53,6 +44,7 @@ const OpenCodePlugin: Plugin = async (ctx) => {
         paths: [skillsDir].concat(config.skills?.paths || []),
       };
 
+      await agentsHooks.config(config);
       await sessionHooks.config(config);
     },
 
