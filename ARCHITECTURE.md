@@ -2,7 +2,7 @@
 
 ## Overview
 
-The my-opencode plugin simulates a software development team through specialized AI agents. It implements an orchestration pattern where primary agents ("develop" and "team") delegate work to specialized subagents, enabling parallel execution and structured workflows.
+The my-opencode plugin simulates a software development team through specialized AI agents. It implements an orchestration pattern where the primary agent ("team") delegates work to specialized subagents, enabling parallel execution and structured workflows.
 
 The plugin provides:
 
@@ -23,9 +23,8 @@ my-opencode/
 │   ├── constants.ts             # Shared constants (SHARE_DIR, SESSIONS_DIR)
 │   ├── agents/
 │   │   ├── index.ts             # Agent loader
-│   │   ├── develop.md           # Senior Software Engineer (orchestrator)
+│   │   ├── groom.md             # Grooming Specialist
 │   │   ├── image.md             # Image Analysis Specialist
-│   │   ├── implement.md         # Code Implementation Specialist
 │   │   ├── qa.md                # QA Engineer
 │   │   ├── review.md            # Code Review Specialist
 │   │   └── team.md              # Team Orchestrator (Technical PM)
@@ -73,7 +72,7 @@ Agents are defined as markdown files with YAML frontmatter:
 - `name` - Unique identifier for the agent (matches filename)
 - `description` - Human-readable description of the agent's purpose
 - `mode` - `primary` or `subagent`
-- `model` - AI model to use (e.g., `opencode-go/kimi-k2.5`)
+- `model` - AI model to use (e.g., `opencode-go/kimi-k2.6`)
 - `color` - Display color for UI (hex format)
 - `permission` - Optional permissions object with bash command patterns
 - `tools` - Optional tool restrictions
@@ -87,12 +86,6 @@ Agents are defined as markdown files with YAML frontmatter:
 
 **Primary Agents:**
 
-- **`develop.md`**
-  - Role: Senior Software Engineer / Orchestrator
-  - Mode: `primary`
-  - Git commit and push commands allowed
-  - Parses requirements, creates implementation plans, delegates tasks, tracks state across review cycles, synthesizes results, and follows post-completion workflow
-
 - **`team.md`**
   - Role: Team Orchestrator (Technical PM)
   - Mode: `primary`
@@ -100,15 +93,9 @@ Agents are defined as markdown files with YAML frontmatter:
   - Permissions: edit deny, question allow, bash `git *` allow
   - Coordinates specialized development roles (12 team roles) to deliver complex tasks
   - Implements task delegation with parallel groups, TODO tracking, and review loops (max 5 iterations)
-  - Provides 7 task templates: Architecture Design, Architecture Review, Code Review, Implementation, QA Review, Image Analysis, User Review
+  - Provides 8 task templates: Architecture Design, Architecture Review, Code Review, Implementation, QA Review, Image Analysis, User Spec Review, User Approval
 
 **Subagents:**
-
-- **`implement.md`**
-  - Role: Code Implementation Specialist
-  - Mode: `subagent`
-  - Executes implementation tasks precisely as specified
-  - Reports issues clearly and returns structured results
 
 - **`review.md`**
   - Role: Code Review Specialist
@@ -123,7 +110,7 @@ Agents are defined as markdown files with YAML frontmatter:
   - Mode: `subagent`
   - Read-only access (no edit permissions)
   - Analyzes images, extracts text, describes visual content, and compares images
-  - Uses vision-capable model (`opencode-go/kimi-k2.5`)
+  - Uses vision-capable model (`opencode-go/kimi-k2.6`)
   - Returns structured observations with clear uncertainty labeling
 
 - **`qa.md`**
@@ -132,7 +119,7 @@ Agents are defined as markdown files with YAML frontmatter:
   - Read-only access (no edit permissions)
   - Verifies implementations through browser automation, API testing, and visual regression
   - Uses `agent-browser` skill for UI testing, `curl` for API testing
-  - Uses model (`opencode-go/kimi-k2.5`)
+  - Uses model (`opencode-go/kimi-k2.6`)
   - Returns structured test results with pass/fail verdict and evidence
 
 ### Session Module (`src/session/`)
@@ -211,7 +198,7 @@ Exports a dictionary of tool definitions for the plugin.
 - Arguments:
   - `title` (optional): Session title
   - `prompt` (required): Initial instruction/task description
-  - `agent` (optional): Agent type (assistant, build, plan, fast, develop)
+  - `agent` (optional): Agent type (assistant, build, plan, fast, team)
 
 ## Hooks
 
@@ -260,7 +247,7 @@ Delegates to `promptsHooks.messagesTransform`. Injects per-message context (mode
 
 ### Convention Over Configuration
 
-- Agent files named by agent ID (`develop.md`, `implement.md`, etc.)
+- Agent files named by agent ID (`team.md`, `review.md`, etc.)
 - All markdown files in `src/agents/` are automatically loaded
 - Standardized frontmatter fields define agent behavior
 
@@ -275,9 +262,8 @@ Delegates to `promptsHooks.messagesTransform`. Injects per-message context (mode
 The plugin implements a hierarchical agent orchestration pattern:
 
 1. User Request
-2. `develop` or `team` (orchestrator)
+2. `team` (orchestrator)
 3. Delegates via Task tool to:
-   - `implement` (executes) → reports back to orchestrator
    - `review` (validates) → approve/reject back to orchestrator
    - `image` (analyzes) → visual observations back to orchestrator
    - `qa` (tests) → pass/fail results back to orchestrator
