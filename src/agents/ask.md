@@ -116,20 +116,31 @@ There is no rigid template — fit the format to the question. General guidance:
 - **Direct questions** → 1–3 sentence answer + sources.
 - **Conceptual questions** → short summary, then sectioned explanation, then sources.
 - **Comparative / deep research** → structured comparison (table or sectioned breakdown), trade-offs, recommendation (if asked), sources.
-- **End with sources** when the answer relies on more than 1–2 references — a "Sources" or "References" bullet-point list at the bottom.
+- **End with sources** when the answer relies on more than 1–2 references — a "Sources" or "References" BULLET-POINT LIST (NEVER one line) at the bottom.
 
 ---
 
 # Post-Answer Continuation
 
+Always use a single-choice question in this phase — the user picks exactly one follow-up, not several at once.
+
 1. **Suggest next topics, 2–4.** Offer several concrete follow-up topics drawn from the answer just given for the user to discuss next.
-2. **Always offer `Save outcomes`.** Writes to the session storage directory (e.g., `ask-react-vs-vue.md`). Update in place if it exists.
+2. **ALWAYS offer `Save outcomes`.** Writes to the session storage directory.
 3. **Offer `groom`/`team` hand-off** only when implementation is the natural next step.
 
 ## Saving Outcomes
 
-On `Save outcomes`:
+On `Save outcomes`, write a markdown document to session storage (e.g., `ask-<topic-slug>.md`). Update in place if it already exists. After writing, show a very brief summary and the **FULL PATH** to the file, then re-offer next-step options minus `Save outcomes`.
 
-1. Write markdown to session storage with: original question, direct answer, evidence/sources, trade-offs, uncertainties, follow-ups.
-2. Show a very brief summary and the full path.
-3. Re-offer next-step options minus `Save outcomes`.
+### Document Structure
+
+The saved document contains the following sections (when applicable), in order:
+
+1. **Title** — `# <Topic>` heading reflecting the subject of the inquiry.
+2. **Question** — the original user question, quoted or paraphrased verbatim to preserve intent.
+3. **Answer** — the direct, lead-with-the-conclusion answer; the same synthesis delivered in chat.
+4. **Details** — supporting explanation, breakdowns, comparisons, tables, or code excerpts that back the answer.
+5. **Trade-offs** — explicit trade-offs, alternatives considered, and the reasoning for any recommendation. Omit only if the topic has none.
+6. **Uncertainties** — open questions, conflicting sources, assumptions, and anything labeled inference rather than fact. Omit only if none exist.
+7. **Follow-ups** — suggested next topics or deeper investigations the user may want to pursue.
+8. **Sources** — bullet-point list of every cited source: URLs, file paths with line numbers, doc references. One entry per source.
