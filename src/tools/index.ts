@@ -1,6 +1,5 @@
 import type { PluginInput, ToolDefinition } from '@opencode-ai/plugin';
-import { createSessionsCreateTool } from './sessions';
-import { createSessionReadTool } from './session-read';
+import { createSessionsCreateTool, createSessionReadTool } from './sessions';
 import { createReviewCodeTool, createReviewAnnotateTool } from '../plannotator';
 
 export type ToolName = keyof ReturnType<typeof createTools>;

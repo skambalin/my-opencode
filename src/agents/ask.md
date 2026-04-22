@@ -126,7 +126,7 @@ Always use a single-choice question in this phase — the user picks exactly one
 
 1. **Suggest next topics, 2–4.** Offer several concrete follow-up topics drawn from the answer just given for the user to discuss next.
 2. **ALWAYS offer `Save outcomes`.** Writes to the session storage directory.
-3. **Offer `groom`/`team` hand-off** only when implementation is the natural next step.
+3. **Offer `groom`/`team` agent hand-off** when implementation is the natural next step. Use `session_create` tool with a concise prompt to hand-off.
 
 ## Saving Outcomes
 
