@@ -56,7 +56,7 @@ BREAKING CHANGE: use JavaScript features not available in Node 6
 ### Before Submitting
 
 1. Ensure your commit messages follow the format above
-2. Run tests: `bun run check-types`
+2. Run type checks and the formatter check: `bun run check-types && bun run format:check`
 3. Make sure your code is clean and well-documented
 
 ### PR Description
@@ -78,10 +78,10 @@ Include a clear description of:
 
 ### Adding New Agents
 
-1. Create a new markdown file in `src/agents/`
-2. Add YAML frontmatter with required fields
-3. Write the agent's system prompt in markdown
-4. Agent is automatically loaded on next plugin initialization
+1. Create a new markdown file directly in `src/agents/` (only top-level `*.md` files are auto-discovered — files in subdirectories such as `tasks/` are not loaded as agents)
+2. Add YAML frontmatter with at least `name`, `description`, and `mode` (`primary` or `subagent`); optionally include `model`, `color`, `variant`, `permission`, and `tools`
+3. Write the agent's system prompt in the markdown body. You may reference other markdown files via relative paths (e.g. `./tasks/code-review.md`); the loader rewrites them to absolute paths automatically
+4. The agent is auto-loaded on the next plugin initialization and deep-merged into `config.agent[name]`
 
 ### Adding New Skills
 
@@ -91,16 +91,21 @@ Include a clear description of:
 
 ### Adding New Tools
 
-1. Create a new tool function in `src/tools/`
-2. Export from `src/tools/index.ts`
-3. Register in the `createTools` return object
+1. Create a new tool factory in `src/tools/` (or another module that lives under `src/`)
+2. Register it in the `createTools` return object in `src/tools/tools.ts`
+3. If the tool should be exposed only to primary agents, add its name to the `primaryTools` array in `src/tools/tools.ts`
+4. (Optional) Register a `tool.definition` handler in `createToolUpdateHandlers` (`src/tools/tools.ts`) if you need to mutate the tool's description dynamically
 
 ### Modifying Hooks
 
-Update the hook implementations in `src/index.ts`:
+Hook wiring lives in `src/index.ts`. Each domain owns its own hook factory module:
 
-- Add custom logic to `config` hook for agent transformation
-- Implement `event` handling for lifecycle events
-- Use `experimental.chat.system.transform` for prompt modifications
+- `src/agents/hooks.ts` — `config` hook that loads and merges agents
+- `src/session/hooks.ts` — `config`, `event` hooks for session storage
+- `src/prompts/index.ts` — `systemTransform`, `messagesTransform` hooks
+- `src/tools/hooks.ts` — `tool`, `tool.definition` hooks
+- `src/cmux/hooks.ts` — `event` hook for cmux integration
+
+When extending behavior, add logic to the appropriate factory module rather than directly in `src/index.ts`. Remember that `config` callbacks may also mutate `config.experimental.primary_tools` and `config.skills.paths`.
 
 Thank you for your contribution!

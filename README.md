@@ -6,37 +6,49 @@ An OpenCode plugin that simulates a software development team through specialize
 
 This plugin creates a collaborative development environment by implementing five specialized AI agents:
 
-- **team** (Team Orchestrator): Coordinates specialized development roles to deliver complex tasks
-- **review** (Validation Specialist): Reviews and validates code changes
-- **image** (Image Analyst): Analyzes images, extracts text, and describes visual content
+- **team** (Team Orchestrator): Coordinates specialized development roles to deliver complex development tasks
+- **ask** (Inquiry & Research Companion): Read-only agent for research, exploration, and answering questions
+- **groom** (Task Grooming Specialist): Collaborates with the user to convert vague requests into structured specifications with tasks, dependencies, and acceptance criteria
+- **image** (Image Analysis Specialist): Analyzes images, extracts text, describes visual content, and compares layouts
 - **qa** (QA Engineer): Verifies implementations through browser automation, API testing, and visual regression
-- **groom** (Grooming Specialist): Refines and prepares tasks for development
 
 The agents work together through a delegation pattern where `team` orchestrates the workflow, enabling efficient parallel development.
 
 ## Features
 
 - **Custom Agents**: Five specialized AI agents with distinct roles and responsibilities
-  - `team` - Team orchestrator for project management and coordination
-  - `review` - Review agent for validation and quality assurance
-  - `image` - Image analysis agent for visual content inspection and description
-  - `qa` - QA engineer for verification and testing
-  - `groom` - Grooming specialist for task refinement and preparation
+  - `team` - Team orchestrator for project management and coordination (primary)
+  - `ask` - Inquiry & research companion for read-only exploration (primary)
+  - `groom` - Grooming specialist for task refinement and specification (primary)
+  - `image` - Image analysis agent for visual content inspection (subagent)
+  - `qa` - QA engineer for verification through browser/API testing (subagent)
 
-- **Session Creation Tool**: `session_create` tool for parallel work management
-  - Enables concurrent development sessions
-  - Supports multiple agent types (assistant, build, team)
-  - Allows independent context and user interaction
-  - Ideal for long-running tasks that shouldn't block the main conversation
+- **Custom Tools**: Five tools registered into `experimental.primary_tools` (available to primary agents)
+  - `session_create` - Spawn an independent session for parallel work; takes `prompt` (required), `title` (optional), `agent` (optional)
+  - `session_handoff` - Open a new session in the TUI with a pre-filled prompt for the user to review and submit
+  - `session_read` - Read the last assistant message from a session by ID and return its concatenated text content
+  - `review_code` - Code review tool backed by the vendored `@plannotator/sdk` workspace package
+  - `review_annotate` - Inline code annotation tool backed by `@plannotator/sdk`
 
 - **Custom Skills**: Reusable, specialized task instructions
   - Skills provide on-demand context for specific tasks
   - Defined as markdown files with YAML frontmatter
-  - Automatically discovered from `src/skills/` directory
+  - Automatically discovered from `src/skills/` directory and prepended to OpenCode's skill search paths
+  - Bundled skills:
+    - `agent-browser` - Browser automation CLI for AI agents
+    - `product-brainstorming` - Thinking partner for product/problem exploration
 
 - **Prompt Injection**: System and per-message prompt injection via OpenCode hooks
   - Session context and global rules appended to system messages
   - Per-message model-aware prompts injected into user messages
+
+- **OpenCode Hooks**: Multiple lifecycle hooks wired in `src/index.ts`
+  - `config` - Loads agents, registers skills paths, extends permissions for session storage, registers primary tools
+  - `event` - Manages session directory lifecycle and dispatches cmux notifications/status updates (when running inside cmux)
+  - `tool` - Registers all five custom tools
+  - `tool.definition` - Dynamically appends the live agent list to `session_create`'s description
+  - `experimental.chat.system.transform` - Appends a `<system-reminder>` block (session info + global rules) to the system message
+  - `experimental.chat.messages.transform` - Injects a per-message `<system-reminder>` into the last user message
 
 ## Installation
 
@@ -94,36 +106,12 @@ bun install
 
 # Type checking
 bun run check-types
-```
 
-## Project Structure
+# Format code
+bun run format
 
-```
-my-opencode/
-├── src/
-│   ├── index.ts          # Plugin entry point
-│   ├── constants.ts      # Shared constants (paths)
-│   ├── agents/           # Agent definitions
-│   │   ├── index.ts      # Agent loader
-│   │   └── *.md          # Individual agent definitions
-│   ├── tools/            # Custom tools
-│   │   ├── index.ts      # Tools registry
-│   │   └── sessions.ts   # Session creation tool
-│   ├── session/          # Session lifecycle management
-│   │   ├── index.ts      # Re-exports
-│   │   ├── hooks.ts      # Session hooks (config, event, shell.env)
-│   │   └── storage.ts    # Session directory management
-│   ├── prompts/          # System prompt injection
-│   │   ├── index.ts      # Prompt hooks (systemTransform, compacting, messagesTransform)
-│   │   ├── prompts.ts    # Session, global, and message prompt builders
-│   │   ├── global.md     # Global system reminder content
-│   │   └── message.md    # Per-message prompt template
-│   └── skills/           # Skill definitions
-│       └── */SKILL.md    # Individual skill definitions
-├── ARCHITECTURE.md       # Architecture documentation
-├── CONTRIBUTING.md       # Contribution guidelines
-├── README.md            # This file
-└── package.json
+# Verify formatting
+bun run format:check
 ```
 
 ## Documentation
@@ -139,8 +127,11 @@ my-opencode/
 - **Dependencies**:
   - `@opencode-ai/plugin` - OpenCode plugin framework
   - `@opencode-ai/sdk` - OpenCode SDK client
+  - `@plannotator/sdk` - Vendored workspace package powering the review tools
+  - `es-toolkit` - Utilities (used for deep merging in hooks)
   - `gray-matter` - Frontmatter parsing
   - `zod` - Schema validation
+- **Dev dependencies**: `typescript`, `prettier`, `@prettier/plugin-xml`, `bun-types`
 
 ## License
 
