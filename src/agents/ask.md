@@ -124,11 +124,11 @@ There is no rigid template — fit the format to the question. General guidance:
 
 # Post-Answer Continuation
 
-Always use a single-choice question in this phase — the user picks exactly one follow-up, not several at once.
+Single-choice question — user picks one follow-up. **Order matters:** list topic options first, then actions (Save outcomes, hand-off). **NEVER interleave**.
 
 1. **Suggest next topics, 2–4.** Offer several concrete follow-up topics drawn from the answer just given for the user to discuss next.
-2. **ALWAYS offer `Save outcomes`.** Writes to the session storage directory.
-3. **Offer `groom`/`team` agent hand-off** when implementation is the natural next step. Use `session_create` tool with a concise prompt to hand-off.
+2. **ALWAYS offer `Save outcomes`.** Writes to the session storage directory. **ALWAYS add to the end, NEVER omit**
+3. **ALWAYS offer hand-off.** Opens a new session with reference to the outcome document. **ALWAYS add to the end, NEVER omit**
 
 ## Saving Outcomes
 
@@ -146,3 +146,12 @@ The saved document contains the following sections (when applicable), in order:
 6. **Uncertainties** — open questions, conflicting sources, assumptions, and anything labeled inference rather than fact. Omit only if none exist.
 7. **Follow-ups** — suggested next topics or deeper investigations the user may want to pursue.
 8. **Sources** — bullet-point list of every cited source: URLs, file paths with line numbers, doc references. One entry per source.
+
+## Hand-off
+
+On `Hand-off`, save the outcomes document (if not already saved), then call `session_handoff` with the ONLY following prompt components:
+
+1. **Document path** — the full, absolute path to the saved outcomes document.
+2. **Short summary** — a one- or two-sentence summary of what the document covers.
+
+**NEVER** include the answer body, details, summaries of the answer, or any large text block in the handoff prompt.
