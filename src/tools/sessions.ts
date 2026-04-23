@@ -33,14 +33,7 @@ export const createSessionsCreateTool = (client: PluginInput['client']): ToolDef
   const argTypes = {
     title: z.string().optional().describe('The title for the new session'),
     prompt: z.string().describe('The initial instruction or task description for the new session'),
-    agent: z
-      .union([
-        z.literal('assistant').describe('Conversational agent for discussion and guidance'),
-        z.literal('team').describe('Team orchestrator agent for coordinating multi-role tasks'),
-        z.literal('build').describe('General purpose agent optimized for task execution'),
-      ])
-      .optional()
-      .describe(`The agent type to use for the new session.`),
+    agent: z.string().optional().describe('The agent type to use for the new session.'),
   };
 
   const argsSchema = z.object(argTypes);
@@ -147,4 +140,26 @@ export const createSessionReadTool = (client: PluginInput['client']): ToolDefini
       return texts.join('\n\n');
     },
   };
+};
+
+/**
+ * Fetches the list of available agents and appends it to the session tool description.
+ */
+export const addSessionAgentsToToolDescription = async (client: PluginInput['client'], output: any) => {
+  const { data: agents = [] } = await client.app.agents();
+
+  /**
+   * Special agents that are used internally byt OpenCode and should not be exposed to users in the tool description.
+   */
+  const specialAgents = ['compaction', 'summary', 'title'];
+
+  /**
+   * Agents list with name and description.
+   */
+  const agentList = agents
+    .filter((agent) => agent.mode !== 'subagent' && !specialAgents.includes(agent.name))
+    .map((agent) => `- ${agent.name}: ${agent.description ?? 'No description'}`)
+    .join('\n');
+
+  output.description += `\n\nAvailable agents:\n\n${agentList}`;
 };
