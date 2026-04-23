@@ -33,14 +33,7 @@ export const createSessionsCreateTool = (client: PluginInput['client']): ToolDef
   const argTypes = {
     title: z.string().optional().describe('The title for the new session'),
     prompt: z.string().describe('The initial instruction or task description for the new session'),
-    agent: z
-      .union([
-        z.literal('assistant').describe('Conversational agent for discussion and guidance'),
-        z.literal('team').describe('Team orchestrator agent for coordinating multi-role tasks'),
-        z.literal('build').describe('General purpose agent optimized for task execution'),
-      ])
-      .optional()
-      .describe(`The agent type to use for the new session.`),
+    agent: z.string().optional().describe('The agent type to use for the new session.'),
   };
 
   const argsSchema = z.object(argTypes);
@@ -147,4 +140,62 @@ export const createSessionReadTool = (client: PluginInput['client']): ToolDefini
       return texts.join('\n\n');
     },
   };
+};
+
+const HANDOFF_SESSION_DESCRIPTION = `
+Create a new session via TUI and populate the prompt input for user review. This tool does NOT automatically send the prompt — the user reviews and submits it manually.
+
+Call this tool when:
+- Handing off work to a new session where user should review the prompt before sending
+- Creating a session with a pre-filled prompt for user to edit and submit
+
+Do NOT call this tool when:
+- Need the prompt sent immediately
+- Need results back immediately (use Task tool instead)
+
+Examples:
+- "Hand off API implementation to a new session"
+- "Hand off the research to a new session"
+`;
+
+export const createHandoffSessionTool = (client: PluginInput['client']): ToolDefinition => {
+  const argTypes = {
+    prompt: z.string().describe('The prompt to populate in the new session input for user review'),
+  };
+
+  const argsSchema = z.object(argTypes);
+
+  return {
+    description: HANDOFF_SESSION_DESCRIPTION,
+    args: argTypes,
+    execute: async ({ prompt }: z.infer<typeof argsSchema>) => {
+      await client.tui.executeCommand({ body: { command: 'session_new' } });
+      await new Promise((r) => setTimeout(r, 150));
+      await client.tui.appendPrompt({ body: { text: prompt } });
+
+      return 'Handoff prompt created in new session. Review and edit before sending.';
+    },
+  };
+};
+
+/**
+ * Fetches the list of available agents and appends it to the session tool description.
+ */
+export const addSessionAgentsToToolDescription = async (client: PluginInput['client'], output: any) => {
+  const { data: agents = [] } = await client.app.agents();
+
+  /**
+   * Special agents that are used internally byt OpenCode and should not be exposed to users in the tool description.
+   */
+  const specialAgents = ['compaction', 'summary', 'title'];
+
+  /**
+   * Agents list with name and description.
+   */
+  const agentList = agents
+    .filter((agent) => agent.mode !== 'subagent' && !specialAgents.includes(agent.name))
+    .map((agent) => `- ${agent.name}: ${agent.description ?? 'No description'}`)
+    .join('\n');
+
+  output.description += `\n\nAvailable agents:\n\n${agentList}`;
 };

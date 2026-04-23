@@ -2,7 +2,7 @@ import type { Plugin } from '@opencode-ai/plugin';
 import type { Config } from '@opencode-ai/sdk';
 import { createAgentsHooks } from './agents';
 import { resolve } from 'node:path';
-import { createTools, primaryTools } from './tools';
+import { createToolsHooks, primaryTools } from './tools';
 import { createSessionHooks } from './session';
 import { createPromptsHooks } from './prompts';
 import { createCmuxHooks } from './cmux';
@@ -21,9 +21,10 @@ const OpenCodePlugin: Plugin = async (ctx) => {
   const agentsHooks = createAgentsHooks(ctx);
   const sessionHooks = createSessionHooks(ctx);
   const cmuxHooks = createCmuxHooks(ctx);
+  const { tool, ...toolsHooks } = createToolsHooks(ctx);
 
   return {
-    tool: createTools(ctx),
+    tool,
 
     async config(baseConfig) {
       const config = baseConfig as ConfigWithSkills;
@@ -62,6 +63,10 @@ const OpenCodePlugin: Plugin = async (ctx) => {
 
     'experimental.session.compacting': async (input, output) => {
       await promptsHooks.compacting(input, output);
+    },
+
+    'tool.definition': async (input, output) => {
+      await toolsHooks.toolDefinition(input, output);
     },
   };
 };
