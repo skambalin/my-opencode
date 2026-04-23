@@ -142,6 +142,42 @@ export const createSessionReadTool = (client: PluginInput['client']): ToolDefini
   };
 };
 
+const HANDOFF_SESSION_DESCRIPTION = `
+Create a new session via TUI and populate the prompt input for user review. This tool does NOT automatically send the prompt — the user reviews and submits it manually.
+
+Call this tool when:
+- Handing off work to a new session where user should review the prompt before sending
+- Creating a session with a pre-filled prompt for user to edit and submit
+
+Do NOT call this tool when:
+- Need the prompt sent immediately
+- Need results back immediately (use Task tool instead)
+
+Examples:
+- "Hand off API implementation to a new session"
+- "Hand off the research to a new session"
+`;
+
+export const createHandoffSessionTool = (client: PluginInput['client']): ToolDefinition => {
+  const argTypes = {
+    prompt: z.string().describe('The prompt to populate in the new session input for user review'),
+  };
+
+  const argsSchema = z.object(argTypes);
+
+  return {
+    description: HANDOFF_SESSION_DESCRIPTION,
+    args: argTypes,
+    execute: async ({ prompt }: z.infer<typeof argsSchema>) => {
+      await client.tui.executeCommand({ body: { command: 'session_new' } });
+      await new Promise((r) => setTimeout(r, 150));
+      await client.tui.appendPrompt({ body: { text: prompt } });
+
+      return 'Handoff prompt created in new session. Review and edit before sending.';
+    },
+  };
+};
+
 /**
  * Fetches the list of available agents and appends it to the session tool description.
  */
