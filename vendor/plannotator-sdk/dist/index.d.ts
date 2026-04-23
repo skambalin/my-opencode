@@ -398,6 +398,8 @@ export interface AnnotateServerOptions {
 	shareBaseUrl?: string;
 	/** Base URL of the paste service API for short URL sharing */
 	pasteApiUrl?: string;
+	/** Source attribution: original URL or filename (e.g. "https://..." or "index.html") */
+	sourceInfo?: string;
 	/** Called when server starts with the URL, remote status, and port */
 	onReady?: (url: string, isRemote: boolean, port: number) => void;
 }
@@ -447,8 +449,11 @@ export type ResolveResult = {
 	input: string;
 	matches: string[];
 };
-export declare function normalizeMarkdownPathInput(input: string, platform?: NodeJS.Platform): string;
-export declare function isAbsoluteMarkdownPath(input: string, platform?: NodeJS.Platform): boolean;
+export declare function expandHomePath(input: string, home?: string): string;
+export declare function normalizeUserPathInput(input: string, platform?: NodeJS.Platform): string;
+export declare function isAbsoluteUserPath(input: string, platform?: NodeJS.Platform): boolean;
+export declare function resolveUserPath(input: string, baseDir?: string, platform?: NodeJS.Platform): string;
+export declare function isWithinProjectRoot(candidate: string, projectRoot: string): boolean;
 /**
  * Resolve a markdown file path within a project root.
  *
@@ -457,13 +462,14 @@ export declare function isAbsoluteMarkdownPath(input: string, platform?: NodeJS.
  */
 export declare function resolveMarkdownFile(input: string, projectRoot: string): ResolveResult;
 /**
- * Check if a directory contains at least one markdown file.
+ * Check if a directory contains at least one file matching the given extensions.
  * Used to validate folder annotation targets.
  *
  * @param dirPath - Directory to search
  * @param excludedDirs - Directory names to skip (with trailing slash, e.g. "node_modules/")
+ * @param extensions - Regex to match file extensions (default: markdown only)
  */
-export declare function hasMarkdownFiles(dirPath: string, excludedDirs?: string[]): boolean;
+export declare function hasMarkdownFiles(dirPath: string, excludedDirs?: string[], extensions?: RegExp): boolean;
 /**
  * Shared feedback templates for all agent integrations.
  *
@@ -474,6 +480,41 @@ export interface PlanDenyFeedbackOptions {
 	planFilePath?: string;
 }
 export declare const planDenyFeedback: (feedback: string, toolName?: string, options?: PlanDenyFeedbackOptions) => string;
+/**
+ * URL-to-Markdown conversion.
+ *
+ * Fetches a URL via Jina Reader (default) or plain fetch + Turndown,
+ * returning clean markdown for the annotation pipeline.
+ */
+export interface UrlToMarkdownOptions {
+	/** Whether to use Jina Reader (true) or plain fetch+Turndown (false). */
+	useJina: boolean;
+}
+export interface UrlToMarkdownResult {
+	markdown: string;
+	source: "jina" | "fetch+turndown" | "fetch-raw" | "content-negotiation";
+}
+/**
+ * Fetch a URL and return its content as markdown.
+ *
+ * When `useJina` is true, attempts Jina Reader first (returns markdown
+ * directly, handles JS-rendered pages). On failure, warns to stderr
+ * and falls back to plain fetch + Turndown.
+ */
+export declare function urlToMarkdown(url: string, options: UrlToMarkdownOptions): Promise<UrlToMarkdownResult>;
+/**
+ * HTML-to-Markdown conversion via Turndown.
+ *
+ * Shared between the CLI (single HTML file / URL) and the server
+ * (on-demand conversion for HTML files in folder mode).
+ */
+/**
+ * Convert an HTML string to Markdown.
+ *
+ * Uses a module-level TurndownService singleton (stateless, safe to reuse).
+ * GFM tables, strikethrough, and task lists are supported via turndown-plugin-gfm.
+ */
+export declare function htmlToMarkdown(html: string): string;
 /**
  * Lazily load the plan review HTML from the SDK dist directory.
  * Caches the result after first read.
