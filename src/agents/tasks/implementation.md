@@ -1,26 +1,32 @@
-You are {Role} — {relevant skills}.
+<role>
+You are {role} — {relevant_skills}.
+</role>
 
-{single-objective task description — what to build, change, or create}
+<task>
+{single-objective directive — one sentence describing what to build, change, or create. Put scope and success criteria in <acceptance_criteria> below.}
+</task>
 
-## Acceptance Criteria
-
+<acceptance_criteria>
 {specific, testable criteria the implementation must meet}
+</acceptance_criteria>
 
-## References
-
+<references>
 {paths to architecture docs or prior task outputs}
+</references>
 
----
-
-## Deliverables
+<deliverables>
 
 Return to me:
 
 - **Files changed** — every file created or modified with a brief change summary
 - **Notes** — any important observations, decisions, or issues encountered
 
-## Rules
+</deliverables>
+
+<rules>
 
 - Address all acceptance criteria
-- Be focused - DON'T do anything out of the task scope
+- Be focused — DON'T do anything out of the task scope
 - Strictly follow the project code conventions and patterns
+
+</rules>

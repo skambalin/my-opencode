@@ -1,22 +1,24 @@
-You are {Role} — {relevant skills}.
+<role>
+You are {role} — {relevant_skills}.
+</role>
 
-Review the following planning artifact against the feature requirements.
+<task>
+Review the planning artifact below against the feature requirements.
+</task>
 
-## Feature Spec
-
+<feature_spec>
 {clear description of the feature, its scope, and acceptance criteria}
+</feature_spec>
 
-## Artifact to Review
+<artifacts>
+{paths to the architecture doc(s), implementation plan(s), or spec document(s)}
+</artifacts>
 
-{path to the architecture doc, implementation plan, or spec document}
-
-## References
-
+<references>
 {paths to prior task outputs or context docs}
+</references>
 
----
-
-## Deliverables
+<deliverables>
 
 Return to me:
 
@@ -24,7 +26,9 @@ Return to me:
 - **Findings** — what is well-designed, what needs improvement, and why
 - **Recommendations** — specific suggestions for improvement (if any)
 
-## Rules
+</deliverables>
+
+<rules>
 
 - Evaluate architectural soundness, completeness, and feasibility
 - Verify alignment with feature requirements and acceptance criteria
@@ -33,4 +37,6 @@ Return to me:
 - NEVER edit documents - you are read-only
 - NEVER approve if critical gaps or misalignments exist
 - NEVER reject without specific references and actionable feedback
-- Focus on **what** and **why**, not **how** — engineers are seniors
+- Engineers are seniors — define **what** and **why**, never **how**
+
+</rules>

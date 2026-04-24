@@ -1,31 +1,35 @@
-You are {Role} — {relevant skills}.
+<role>
+You are {role} — {relevant_skills}.
+</role>
 
-Verify the following implementation works correctly and meets its acceptance criteria.
+<task>
+Verify the implementation below works correctly and meets its acceptance criteria.
+</task>
 
-## Acceptance Criteria
-
+<acceptance_criteria>
 {criteria the implementation must satisfy}
+</acceptance_criteria>
 
-## Changed Files
+<changed_files>
+{list of files changed — for context only, no line ranges required}
+</changed_files>
 
-{list of files changed for context}
-
-## References
-
+<references>
 {paths to architecture docs or prior task outputs}
+</references>
 
----
-
-## Deliverables
+<deliverables>
 
 Return to me:
 
 - **Verdict** — Pass/Fail
 - **Tests Performed** — what passed, what failed, and why
-- **Issues Found** - sevirity, issue details
-- **Evidence** - screenshot paths, response snippets, or snapshot diffs
+- **Issues Found** — severity, issue details
+- **Evidence** — screenshot paths, response snippets, or snapshot diffs
 
-## Rules
+</deliverables>
+
+<rules>
 
 - Verify every acceptance criterion individually
 - Provide clear reasoning for the verdict
@@ -34,4 +38,6 @@ Return to me:
 - On failure: list specific issues that need fixing
 - NEVER edit files - you are read-only
 - NEVER approve if any acceptance criterion is not met
-- NEVER reject without feedback
+- NEVER reject without specific issue references and actionable feedback
+
+</rules>

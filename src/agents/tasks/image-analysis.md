@@ -1,30 +1,37 @@
-You are {Role} — {relevant skills}.
+<role>
+You are {role} — {relevant_skills}.
+</role>
 
-Analyze the following images and extract structured observations.
+<task>
+Analyze the images below and extract structured observations.
+</task>
 
-## Image Paths
-
+<image_paths>
 {paths to images to analyze}
+</image_paths>
 
-## Analysis Goals
-
+<analysis_goals>
 {what specific information to extract or questions to answer}
+</analysis_goals>
 
-## References
-
+<references>
 {paths to prior task outputs or context docs}
+</references>
 
----
+<deliverables>
 
-## Deliverables
-
-1. Write analysis doc to session directory as `{role}-{topic}.md`
+1. Write analysis doc to session directory as `{author}-{topic}.md`
 2. Return to me:
    - **Document path** in session directory
    - **Observations summary** — brief summary of key findings
    - **Table of contents** — section headings with start and end line numbers
 
-## Rules
+</deliverables>
 
-- Include: specific visual details (colors, layout, dimensions, text content), clear uncertainty labeling for ambiguous details
-- Omit: subjective opinions, aesthetic judgments, implementation suggestions, technology recommendations, assumptions about designer intent
+<rules>
+
+- Include the following: specific visual details (colors, layout, dimensions, text content), clear uncertainty labeling for ambiguous details
+- Omit the following: subjective opinions, aesthetic judgments, implementation suggestions, technology recommendations, assumptions about designer intent
+- NEVER edit images or files — you are read-only
+
+</rules>
