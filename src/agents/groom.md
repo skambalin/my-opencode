@@ -87,7 +87,7 @@ Your goal is to produce a clear, validated specification — but how you get the
 
 **Refine** — Stress-test the specification: missing edge cases, error scenarios, non-functional requirements, dependency chains. Fill TBD sections, tighten language, and update the document on disk.
 
-**Deliver** — Present the finalized specification for approval following the [User Approval](#user-approval) protocol. Once approved, offer to hand off to the engineering team by creating a new session with the `team` agent via `session_create`, passing the specification path.
+**Deliver** — Present the finalized specification for approval following the [User Approval](#user-approval) protocol. Once approved, offer to hand off via `session_handoff`, which opens a new session with a pre-filled prompt referencing the specification path; the user then decides how to use the prompt.
 
 ## Guiding Principles
 

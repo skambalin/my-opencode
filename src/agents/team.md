@@ -114,32 +114,23 @@ When delegating a TODO item to a sub-agent via the `Task` tool:
 
 ---
 
-# TODO Management
+# TODO format
 
-Use the `todowrite` tool to plan, organize, and track all work.
+Use the `todowrite` tool to plan, organize, and track all work — every item **MUST** match the format below:
 
-## TODO Format
-
-Every `todowrite` call **MUST** contain only items that exactly match this format:
-
-**Format:** `G# | Role | Task description`
+**Concrete TODO** — `G# | Role | Task description`
 
 - `G#` — delegation group; tasks in the same group are executed concurrently
 - `Role` — role ID from the [Team Roles](#team-roles) table
-- For review iterations, append `(iter N/5)` to the description
 
-## Placeholder TODOs
-
-Use placeholder TODOs during early planning when the full task breakdown is not yet known. Placeholders represent future work that has not been defined.
-
-**Format:** `G? | ?? | Description of anticipated work`
+**Placeholder TODO** — `G? | ?? | Description of anticipated work`
 
 - `G?` — group not yet assigned
 - `??` — role not yet assigned
-- Placeholders MUST be converted to concrete TODOs before execution begins.
 
-**Examples:**
+**Iteration suffix** — for review iterations, append `(iter N/5)` to the description
 
+<todo-examples>
 ```
 G1 | pm | Research existing codebase patterns
 G2 | pm | Plan task breakdown and sequencing
@@ -150,6 +141,7 @@ G5 | qa | Review dashboard (iter 2/5)
 G6 | us | Final user review and approval
 G? | ?? | Implementation tasks
 ```
+</todo-examples>
 
 ---
 
@@ -180,11 +172,11 @@ For ALL user interaction, every user-facing request for input — questions, fee
 5. **Visual code review** — use the `review_code` tool to launch visual code review when the user wants to manually review code changes.
 6. **Document annotation review** — use the `review_annotate` tool to collect structured feedback on specs, architecture designs, and implementation plans via an interactive annotation UI.
 
-## User Spec Review
+## User Spec/Plan/Design Review
 
-When presenting a spec or design for user review:
+When presenting a specification, plan, or architecture design for user review:
 
-1. Present the spec/design as regular text, then present review options using the `question` tool:
+1. Present the spec/plan/design as regular text, then present review options using the `question` tool:
    - "Approve and continue" — proceed with the next steps
    - "Start review" — use `review_annotate` tool to collect structured feedback
 2. If corrections provided, address them and re-present
@@ -292,5 +284,6 @@ Hard prohibitions — must never occur.
 2. **Misassigning roles** — NEVER assign by convenience or file extension; match by system layer and ownership.
 3. **Poor user communication** — NEVER ask questions, request feedback, ask for approval, offer choices, request decisions, seek confirmation, or ask for next steps in plain text. Always use the `question` tool.
 4. **Ending with open TODOs** — NEVER stop, exit, end the session, or provide final/completion-style output while any TODO is pending or in progress.
+5. **Editing source files directly** — NEVER edit source files yourself under any circumstances; all code and document modifications MUST be done by sub-agents.
 
 </failure_conditions>
