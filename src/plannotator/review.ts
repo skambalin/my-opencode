@@ -1,6 +1,14 @@
 import { z } from 'zod';
 import type { PluginInput, ToolDefinition } from '@opencode-ai/plugin';
-import { startReviewServer, getReviewHtml, handleReviewServerReady, runGitDiff } from '@plannotator/sdk';
+import {
+  startReviewServer,
+  getReviewHtml,
+  handleReviewServerReady,
+  runGitDiffWithContext,
+  loadConfig,
+  resolveDefaultDiffType,
+  getGitContext,
+} from '@plannotator/sdk';
 
 const REVIEW_CODE_DESCRIPTION = `
 Review uncommitted code changes with the user. Opens an interactive UI where the user can inspect diffs, approve or reject, and leave feedback on the changes.
@@ -40,15 +48,22 @@ export const createReviewCodeTool = (client: PluginInput['client']): ToolDefinit
     description: REVIEW_CODE_DESCRIPTION,
     args: argTypes,
     execute: async (_args: z.infer<typeof argsSchema>) => {
-      const diff = await runGitDiff('uncommitted');
+      const config = loadConfig();
+      const userDiffType = resolveDefaultDiffType(config);
+      const gitContext = await getGitContext();
+      const diffResult = await runGitDiffWithContext(userDiffType, gitContext, {
+        hideWhitespace: config.diffOptions?.hideWhitespace ?? false,
+      });
+
       const server = await startReviewServer({
         origin: 'opencode',
-        gitRef: 'uncommitted',
-        diffType: 'uncommitted',
+        gitRef: diffResult.label,
+        diffType: userDiffType,
+        gitContext,
         sharingEnabled: false,
         opencodeClient: client,
-        error: diff.error,
-        rawPatch: diff.patch,
+        error: diffResult.error,
+        rawPatch: diffResult.patch,
         htmlContent: getReviewHtml(),
         onReady: handleReviewServerReady,
       });
@@ -63,7 +78,11 @@ export const createReviewCodeTool = (client: PluginInput['client']): ToolDefinit
           : 'Code review approved!';
       }
 
-      return decision.feedback ? `Code review rejected. Feedback:\n\n${decision.feedback}` : 'Code review rejected.';
+      if (decision.feedback) {
+        return `Code review rejected with feedback:\n\n${decision.feedback}`;
+      }
+
+      return 'Code review closed without a decision or feedback.';
     },
   };
 };

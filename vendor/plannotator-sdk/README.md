@@ -17,11 +17,11 @@ npm install @plannotator/sdk
 
 The SDK surfaces APIs from these internal Plannotator packages:
 
-| Package | Description |
-| --- | --- |
+| Package                                                                                       | Description                                                         |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | [`@plannotator/server`](https://github.com/backnotprop/plannotator/tree/main/packages/server) | Server implementations for plan review, code review, and annotation |
-| [`@plannotator/shared`](https://github.com/backnotprop/plannotator/tree/main/packages/shared) | Shared types, utilities, and cross-runtime logic |
-| [`@plannotator/ai`](https://github.com/backnotprop/plannotator/tree/main/packages/ai) | Provider-agnostic AI backbone for sessions and endpoints |
+| [`@plannotator/shared`](https://github.com/backnotprop/plannotator/tree/main/packages/shared) | Shared types, utilities, and cross-runtime logic                    |
+| [`@plannotator/ai`](https://github.com/backnotprop/plannotator/tree/main/packages/ai)         | Provider-agnostic AI backbone for sessions and endpoints            |
 
 ## API Overview
 
@@ -30,12 +30,7 @@ The SDK surfaces APIs from these internal Plannotator packages:
 Start a plan review server and open the UI in a browser.
 
 ```ts
-import {
-  startPlannotatorServer,
-  handleServerReady,
-  type ServerOptions,
-  type ServerResult,
-} from "@plannotator/sdk";
+import { startPlannotatorServer, handleServerReady, type ServerOptions, type ServerResult } from '@plannotator/sdk';
 ```
 
 ### Code Review Server
@@ -49,7 +44,7 @@ import {
   getReviewHtml,
   type ReviewServerOptions,
   type ReviewServerResult,
-} from "@plannotator/sdk";
+} from '@plannotator/sdk';
 ```
 
 ### Annotate Server
@@ -62,7 +57,7 @@ import {
   handleAnnotateServerReady,
   type AnnotateServerOptions,
   type AnnotateServerResult,
-} from "@plannotator/sdk";
+} from '@plannotator/sdk';
 ```
 
 ### Git Operations
@@ -87,7 +82,7 @@ import {
   type DiffResult,
   type GitContext,
   type WorktreeInfo,
-} from "@plannotator/sdk";
+} from '@plannotator/sdk';
 ```
 
 ### PR Operations
@@ -117,7 +112,7 @@ import {
   type PRContext,
   type PRReviewFileComment,
   type GithubPRMetadata,
-} from "@plannotator/sdk";
+} from '@plannotator/sdk';
 ```
 
 ### Remote Session Detection
@@ -125,7 +120,7 @@ import {
 Detect devcontainer/SSH environments and resolve the appropriate server port.
 
 ```ts
-import { isRemoteSession, getServerPort } from "@plannotator/sdk";
+import { isRemoteSession, getServerPort } from '@plannotator/sdk';
 ```
 
 ### Browser Launch
@@ -133,7 +128,7 @@ import { isRemoteSession, getServerPort } from "@plannotator/sdk";
 Cross-platform browser opening with WSL support.
 
 ```ts
-import { openBrowser, isWSL } from "@plannotator/sdk";
+import { openBrowser, isWSL } from '@plannotator/sdk';
 ```
 
 ### File Resolution
@@ -150,7 +145,7 @@ import {
   resolveUserPath,
   isWithinProjectRoot,
   type ResolveResult,
-} from "@plannotator/sdk";
+} from '@plannotator/sdk';
 ```
 
 ### Markdown Conversion
@@ -158,12 +153,7 @@ import {
 Convert URLs (via Jina Reader with fetch+Turndown fallback) and raw HTML to clean markdown — same pipeline used by the `plannotator annotate` flow.
 
 ```ts
-import {
-  urlToMarkdown,
-  htmlToMarkdown,
-  type UrlToMarkdownOptions,
-  type UrlToMarkdownResult,
-} from "@plannotator/sdk";
+import { urlToMarkdown, htmlToMarkdown, type UrlToMarkdownOptions, type UrlToMarkdownResult } from '@plannotator/sdk';
 ```
 
 ### Feedback Templates
@@ -171,7 +161,7 @@ import {
 Pre-built feedback formatters for plan deny responses.
 
 ```ts
-import { planDenyFeedback, type PlanDenyFeedbackOptions } from "@plannotator/sdk";
+import { planDenyFeedback, type PlanDenyFeedbackOptions } from '@plannotator/sdk';
 ```
 
 ### HTML Accessors
@@ -179,7 +169,7 @@ import { planDenyFeedback, type PlanDenyFeedbackOptions } from "@plannotator/sdk
 Retrieve the bundled single-file HTML apps for plan review and code review UIs.
 
 ```ts
-import { getPlanHtml, getReviewHtml } from "@plannotator/sdk";
+import { getPlanHtml, getReviewHtml } from '@plannotator/sdk';
 
 const planHtml = getPlanHtml(); // Full plan review HTML string
 const reviewHtml = getReviewHtml(); // Full code review HTML string
