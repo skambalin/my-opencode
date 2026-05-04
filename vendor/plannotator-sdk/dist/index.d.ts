@@ -70,6 +70,7 @@ export declare function isWSL(): Promise<boolean>;
 export declare function openBrowser(url: string, options?: {
 	isRemote?: boolean;
 }): Promise<boolean>;
+export declare const FILE_BROWSER_EXCLUDED: string[];
 export interface ServerOptions {
 	/** The plan markdown content */
 	plan: string;
@@ -130,7 +131,7 @@ export declare function startPlannotatorServer(options: ServerOptions): Promise<
  * Pi consumes a build-time copy of this file so its published package stays
  * self-contained while review diff logic remains sourced from one module.
  */
-export type DiffType = "uncommitted" | "staged" | "unstaged" | "last-commit" | "branch" | "merge-base" | `worktree:${string}` | "p4-default" | `p4-changelist:${string}`;
+export type DiffType = "uncommitted" | "staged" | "unstaged" | "last-commit" | "branch" | "merge-base" | "all" | `worktree:${string}` | "p4-default" | `p4-changelist:${string}`;
 export interface DiffOption {
 	id: string;
 	label: string;
@@ -140,11 +141,16 @@ export interface WorktreeInfo {
 	branch: string | null;
 	head: string;
 }
+export interface AvailableBranches {
+	local: string[];
+	remote: string[];
+}
 export interface GitContext {
 	currentBranch: string;
 	defaultBranch: string;
 	diffOptions: DiffOption[];
 	worktrees: WorktreeInfo[];
+	availableBranches: AvailableBranches;
 	cwd?: string;
 	vcsType?: "git" | "p4";
 }
@@ -152,6 +158,21 @@ export interface DiffResult {
 	patch: string;
 	label: string;
 	error?: string;
+}
+export interface GitCommandResult {
+	stdout: string;
+	stderr: string;
+	exitCode: number;
+}
+export interface ReviewGitRuntime {
+	runGit: (args: string[], options?: {
+		cwd?: string;
+		timeoutMs?: number;
+	}) => Promise<GitCommandResult>;
+	readTextFile: (path: string) => Promise<string | null>;
+}
+export interface GitDiffOptions {
+	hideWhitespace?: boolean;
 }
 export declare function parseWorktreeDiffType(diffType: string): {
 	path: string;
@@ -162,8 +183,8 @@ export declare function getCurrentBranch(): Promise<string>;
 export declare function getDefaultBranch(): Promise<string>;
 export declare function getWorktrees(): Promise<WorktreeInfo[]>;
 export declare function getGitContext(cwd?: string): Promise<GitContext>;
-export declare function runGitDiff(diffType: DiffType, defaultBranch?: string, cwd?: string): Promise<DiffResult>;
-export declare function runGitDiffWithContext(diffType: DiffType, gitContext: GitContext): Promise<DiffResult>;
+export declare function runGitDiff(diffType: DiffType, defaultBranch?: string, cwd?: string, options?: GitDiffOptions): Promise<DiffResult>;
+export declare function runGitDiffWithContext(diffType: DiffType, gitContext: GitContext, options?: GitDiffOptions): Promise<DiffResult>;
 export declare function getFileContentsForDiff(diffType: DiffType, defaultBranch: string, filePath: string, oldPath?: string, cwd?: string): Promise<{
 	oldContent: string | null;
 	newContent: string | null;
@@ -200,6 +221,8 @@ export interface GithubPRMetadata {
 	author: string;
 	baseBranch: string;
 	headBranch: string;
+	/** Repository default branch, used to infer whether this PR targets another PR branch. */
+	defaultBranch?: string;
 	baseSha: string;
 	headSha: string;
 	/** Merge-base SHA — the common ancestor commit used to compute the PR diff. Differs from baseSha when the base branch has moved. */
@@ -216,6 +239,8 @@ export interface GitlabMRMetadata {
 	author: string;
 	baseBranch: string;
 	headBranch: string;
+	/** Project default branch, used to infer whether this MR targets another MR branch. */
+	defaultBranch?: string;
 	baseSha: string;
 	headSha: string;
 	/** Merge-base SHA — the common ancestor commit used to compute the MR diff. */
@@ -322,6 +347,20 @@ export declare function fetchPRFileContent(ref: PRRef, sha: string, filePath: st
 export declare function submitPRReview(ref: PRRef, headSha: string, action: "approve" | "comment", body: string, fileComments: PRReviewFileComment[]): Promise<void>;
 export declare function fetchPRViewedFiles(ref: PRRef): Promise<Record<string, boolean>>;
 export declare function markPRFilesViewed(ref: PRRef, prNodeId: string, filePaths: string[], viewed: boolean): Promise<void>;
+export interface PoolEntry {
+	path: string;
+	prUrl: string;
+	number: number;
+	ready: boolean;
+}
+export interface WorktreePool {
+	get(prUrl: string): PoolEntry | undefined;
+	has(prUrl: string): boolean;
+	resolve(prUrl: string): string | undefined;
+	ensure(runtime: ReviewGitRuntime, metadata: PRMetadata): Promise<PoolEntry>;
+	entries(): IterableIterator<PoolEntry>;
+	cleanup(runtime: ReviewGitRuntime): Promise<void>;
+}
 export interface ReviewServerOptions {
 	/** Raw git diff patch string */
 	rawPatch: string;
@@ -337,6 +376,14 @@ export interface ReviewServerOptions {
 	diffType?: DiffType;
 	/** Git context with branch info and available diff options */
 	gitContext?: GitContext;
+	/**
+	 * Initial base branch the caller used to compute `rawPatch`. When a caller
+	 * overrides the detected default (e.g. Pi's `openCodeReview` accepting a
+	 * custom `defaultBranch`), this must be forwarded so the server's internal
+	 * `currentBase` state, the `/api/diff` response, and downstream agent
+	 * prompts stay consistent with the patch that's already on screen.
+	 */
+	initialBase?: string;
 	/** Whether URL sharing is enabled (default: true) */
 	sharingEnabled?: boolean;
 	/** Custom base URL for share links (default: https://share.plannotator.ai) */
@@ -349,6 +396,8 @@ export interface ReviewServerOptions {
 	prMetadata?: PRMetadata;
 	/** Working directory for agent processes (e.g., --local worktree). Independent of diff pipeline. */
 	agentCwd?: string;
+	/** Per-PR worktree pool. When set, pr-switch creates worktrees instead of checking out. */
+	worktreePool?: WorktreePool;
 	/** Cleanup callback invoked when server stops (e.g., remove temp worktree) */
 	onCleanup?: () => void | Promise<void>;
 }
@@ -400,6 +449,11 @@ export interface AnnotateServerOptions {
 	pasteApiUrl?: string;
 	/** Source attribution: original URL or filename (e.g. "https://..." or "index.html") */
 	sourceInfo?: string;
+	/** True when `markdown` was produced by Turndown/Jina (HTML or URL) —
+	 *  feedback line numbers won't match the original source. */
+	sourceConverted?: boolean;
+	/** Enable review-gate UX: adds an Approve button alongside Close/Send Annotations (#570) */
+	gate?: boolean;
 	/** Called when server starts with the URL, remote status, and port */
 	onReady?: (url: string, isRemote: boolean, port: number) => void;
 }
@@ -415,6 +469,7 @@ export interface AnnotateServerResult {
 		feedback: string;
 		annotations: unknown[];
 		exit?: boolean;
+		approved?: boolean;
 	}>;
 	/** Stop the server */
 	stop: () => void;
@@ -428,16 +483,6 @@ export interface AnnotateServerResult {
  * - Port conflict retries
  */
 export declare function startAnnotateServer(options: AnnotateServerOptions): Promise<AnnotateServerResult>;
-/**
- * Smart markdown file resolution.
- *
- * Resolves a user-provided path to an absolute file path using three strategies:
- * 1. Exact path (absolute or relative to cwd)
- * 2. Case-insensitive relative path search within project root
- * 3. Case-insensitive bare filename search within project root
- *
- * Used by both the CLI (`plannotator annotate`) and the `/api/doc` endpoint.
- */
 export type ResolveResult = {
 	kind: "found";
 	path: string;
@@ -471,10 +516,151 @@ export declare function resolveMarkdownFile(input: string, projectRoot: string):
  */
 export declare function hasMarkdownFiles(dirPath: string, excludedDirs?: string[], extensions?: RegExp): boolean;
 /**
+ * Parse CLI-style args arriving as a single whitespace-delimited string.
+ *
+ * Extracts the `--gate`, `--json`, and `--hook` flags (issue #570)
+ * from the remainder, which is treated as the target path. Leading `@` is
+ * stripped via the shared at-reference helper — reference-mode is primary.
+ * Scoped-package-style literal `@` paths are handled by a fallback that the
+ * downstream resolver opts into (see at-reference.ts).
+ *
+ * Used by the OpenCode plugin and Pi extension, where the whole args string
+ * arrives pre-joined from the harness slash-command dispatcher. The Claude
+ * Code binary parses argv directly with indexOf/splice and does not use
+ * this helper.
+ *
+ * Implementation: walks the raw string once, preserving whitespace runs and
+ * non-whitespace tokens as separate segments. Only known flag tokens
+ * (whole-word match) plus one adjacent whitespace run are removed.
+ * This keeps double-spaces and tabs inside file paths intact — which
+ * matches the pre-PR behavior on `main`, where OpenCode and Pi passed
+ * the raw args string straight through to the filesystem resolver.
+ *
+ * Remaining edge: if a path literally contains a known flag as a standalone
+ * whitespace-separated token (e.g. `"Feature --gate spec.md"`), that token
+ * is stripped. Supporting this would need shell-style quoting, which isn't
+ * worth the complexity for a vanishingly rare naming pattern.
+ */
+export interface ParsedAnnotateArgs {
+	/**
+	 * Primary resolution path with any leading `@` stripped (reference-mode
+	 * convention). Most call sites should use this directly.
+	 */
+	filePath: string;
+	/**
+	 * Raw path with the `@` prefix preserved (if the user supplied one).
+	 * Callers that want the literal-`@` fallback for scoped-package-style
+	 * paths pair this with `resolveAtReference` from at-reference.ts.
+	 */
+	rawFilePath: string;
+	gate: boolean;
+	json: boolean;
+	hook: boolean;
+}
+export declare function parseAnnotateArgs(raw: string): ParsedAnnotateArgs;
+/**
+ * Plannotator Config
+ *
+ * Reads/writes ~/.plannotator/config.json for persistent user settings.
+ * Runtime-agnostic: uses only node:fs, node:os, node:child_process.
+ */
+export type DefaultDiffType = "uncommitted" | "unstaged" | "staged" | "merge-base" | "all";
+export interface DiffOptions {
+	diffStyle?: "split" | "unified";
+	overflow?: "scroll" | "wrap";
+	diffIndicators?: "bars" | "classic" | "none";
+	lineDiffType?: "word-alt" | "word" | "char" | "none";
+	showLineNumbers?: boolean;
+	showDiffBackground?: boolean;
+	fontFamily?: string;
+	fontSize?: string;
+	hideWhitespace?: boolean;
+	defaultDiffType?: DefaultDiffType;
+}
+/** Single conventional comment label entry stored in config.json */
+export interface CCLabelConfig {
+	label: string;
+	display: string;
+	blocking: boolean;
+}
+export type PromptSectionOverrides = Record<string, string | undefined>;
+export type PromptRuntime = "claude-code" | "opencode" | "copilot-cli" | "pi" | "codex" | "gemini-cli";
+export interface PromptSectionConfig {
+	[key: string]: string | Partial<Record<PromptRuntime, PromptSectionOverrides>> | undefined;
+	runtimes?: Partial<Record<PromptRuntime, PromptSectionOverrides>>;
+}
+export interface PromptConfig {
+	review?: PromptSectionConfig & {
+		approved?: string;
+		denied?: string;
+	};
+	plan?: PromptSectionConfig & {
+		approved?: string;
+		approvedWithNotes?: string;
+		autoApproved?: string;
+		denied?: string;
+	};
+	annotate?: PromptSectionConfig & {
+		fileFeedback?: string;
+		messageFeedback?: string;
+		approved?: string;
+	};
+}
+export interface PlannotatorConfig {
+	displayName?: string;
+	diffOptions?: DiffOptions;
+	prompts?: PromptConfig;
+	conventionalComments?: boolean;
+	/** null = explicitly cleared (use defaults), undefined = not set */
+	conventionalLabels?: CCLabelConfig[] | null;
+	/**
+	 * Enable `gh attestation verify` during CLI installation/upgrade.
+	 * Read by scripts/install.sh|ps1|cmd on every run (not by any runtime code).
+	 * When true, the installer runs build-provenance verification after the
+	 * SHA256 checksum check; requires `gh` CLI installed and authenticated
+	 * (`gh auth login`). OS-level opt-in only — no UI surface. Default: false.
+	 */
+	verifyAttestation?: boolean;
+	/**
+	 * Enable Jina Reader for URL-to-markdown conversion during annotation.
+	 * When true (default), `plannotator annotate <url>` routes through
+	 * r.jina.ai for better JS-rendered page support and reader-mode extraction.
+	 * Set to false to always use plain fetch + Turndown.
+	 */
+	jina?: boolean;
+}
+/**
+ * Load config from ~/.plannotator/config.json.
+ * Returns {} on missing file or malformed JSON.
+ */
+export declare function loadConfig(): PlannotatorConfig;
+/**
+ * Read the user's preferred default diff type from config, falling back to 'unstaged'.
+ */
+export declare function resolveDefaultDiffType(cfg?: PlannotatorConfig): DefaultDiffType;
+/**
+ * Resolve whether to use Jina Reader for URL annotation.
+ *
+ * Priority (highest wins):
+ *   --no-jina CLI flag  →  PLANNOTATOR_JINA env var  →  config.jina  →  default true
+ */
+export declare function resolveUseJina(cliNoJina: boolean, config: PlannotatorConfig): boolean;
+export type FeedbackVars = Record<string, string | undefined>;
+export declare function getReviewApprovedPrompt(runtime?: PromptRuntime | null, config?: PlannotatorConfig): string;
+export declare function getReviewDeniedSuffix(runtime?: PromptRuntime | null, config?: PlannotatorConfig): string;
+export declare function getAnnotateFileFeedbackPrompt(runtime?: PromptRuntime | null, config?: PlannotatorConfig, vars?: FeedbackVars): string;
+/**
  * Shared feedback templates for all agent integrations.
  *
  * The plan deny template was tuned in #224 / commit 3dca977 to use strong
  * directive framing — Claude was ignoring softer phrasing.
+ *
+ * IMPORTANT: This module is imported by packages/ui/utils/parser.ts which is
+ * bundled into the browser SPA. It must NOT import from ./prompts or ./config
+ * (which depend on node:fs, node:os, node:child_process). Keep it self-contained.
+ *
+ * Server-side call sites use getPlanDeniedPrompt() from ./prompts directly.
+ * This module is only kept for the browser's wrapFeedbackForAgent clipboard feature.
  */
 export interface PlanDenyFeedbackOptions {
 	planFilePath?: string;
@@ -494,6 +680,9 @@ export interface UrlToMarkdownResult {
 	markdown: string;
 	source: "jina" | "fetch+turndown" | "fetch-raw" | "content-negotiation";
 }
+/** True when the source indicates the markdown was converted from HTML,
+ *  not returned as-is from the origin. */
+export declare const isConvertedSource: (source: UrlToMarkdownResult["source"]) => boolean;
 /**
  * Fetch a URL and return its content as markdown.
  *
