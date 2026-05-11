@@ -43271,9 +43271,9 @@ var Thread = class {
         stderrChunks.push(data);
       });
     }
-    const exitPromise = new Promise((resolve5) => {
+    const exitPromise = new Promise((resolve6) => {
       child.once("exit", (code, signal) => {
-        resolve5({ code, signal });
+        resolve6({ code, signal });
       });
     });
     const rl = readline.createInterface({
@@ -43776,8 +43776,8 @@ class PiProcess {
   }
   sendAndWait(command) {
     const id = `req_${++this.nextId}`;
-    return new Promise((resolve5, reject) => {
-      this.pendingRequests.set(id, { resolve: resolve5, reject });
+    return new Promise((resolve6, reject) => {
+      this.pendingRequests.set(id, { resolve: resolve6, reject });
       this.send({ ...command, id });
     });
   }
@@ -43918,15 +43918,15 @@ var init_pi_sdk = __esm(() => {
         }
         const effectivePrompt = buildEffectivePrompt(prompt, this.config.systemPrompt, this._firstQuerySent);
         const queue = [];
-        let resolve5 = null;
+        let resolve6 = null;
         let done = false;
         const push = (msg) => {
           queue.push(msg);
-          resolve5?.();
+          resolve6?.();
         };
         const finish = () => {
           done = true;
-          resolve5?.();
+          resolve6?.();
         };
         const unsubscribe = this.process.onEvent((event) => {
           const mapped = mapPiEvent(event, this.id);
@@ -43958,9 +43958,9 @@ var init_pi_sdk = __esm(() => {
               yield queue.shift();
             } else {
               await new Promise((r9) => {
-                resolve5 = r9;
+                resolve6 = r9;
               });
-              resolve5 = null;
+              resolve6 = null;
             }
           }
         } finally {
@@ -43996,7 +43996,7 @@ var init_types_gen = () => {};
 // ../../node_modules/.bun/@opencode-ai+sdk@1.4.6/node_modules/@opencode-ai/sdk/dist/gen/core/serverSentEvents.gen.js
 var createSseClient = ({ onSseError, onSseEvent, responseTransformer, responseValidator, sseDefaultRetryDelay, sseMaxRetryAttempts, sseMaxRetryDelay, sseSleepFn, url, ...options }) => {
   let lastEventId;
-  const sleep = sseSleepFn ?? ((ms) => new Promise((resolve5) => setTimeout(resolve5, ms)));
+  const sleep = sseSleepFn ?? ((ms) => new Promise((resolve6) => setTimeout(resolve6, ms)));
   const createStream = async function* () {
     let retryDelay = sseDefaultRetryDelay ?? 3000;
     let attempt = 0;
@@ -45468,12 +45468,12 @@ var require_isexe = __commonJS((exports, module) => {
       if (typeof Promise !== "function") {
         throw new TypeError("callback not provided");
       }
-      return new Promise(function(resolve5, reject) {
+      return new Promise(function(resolve6, reject) {
         isexe(path3, options || {}, function(er, is2) {
           if (er) {
             reject(er);
           } else {
-            resolve5(is2);
+            resolve6(is2);
           }
         });
       });
@@ -45535,27 +45535,27 @@ var require_which = __commonJS((exports, module) => {
       opt = {};
     const { pathEnv, pathExt, pathExtExe } = getPathInfo(cmd, opt);
     const found = [];
-    const step = (i9) => new Promise((resolve5, reject) => {
+    const step = (i9) => new Promise((resolve6, reject) => {
       if (i9 === pathEnv.length)
-        return opt.all && found.length ? resolve5(found) : reject(getNotFoundError(cmd));
+        return opt.all && found.length ? resolve6(found) : reject(getNotFoundError(cmd));
       const ppRaw = pathEnv[i9];
       const pathPart = /^".*"$/.test(ppRaw) ? ppRaw.slice(1, -1) : ppRaw;
       const pCmd = path3.join(pathPart, cmd);
       const p3 = !pathPart && /^\.[\\\/]/.test(cmd) ? cmd.slice(0, 2) + pCmd : pCmd;
-      resolve5(subStep(p3, i9, 0));
+      resolve6(subStep(p3, i9, 0));
     });
-    const subStep = (p3, i9, ii) => new Promise((resolve5, reject) => {
+    const subStep = (p3, i9, ii) => new Promise((resolve6, reject) => {
       if (ii === pathExt.length)
-        return resolve5(step(i9 + 1));
+        return resolve6(step(i9 + 1));
       const ext = pathExt[ii];
       isexe(p3 + ext, { pathExt: pathExtExe }, (er, is2) => {
         if (!er && is2) {
           if (opt.all)
             found.push(p3 + ext);
           else
-            return resolve5(p3 + ext);
+            return resolve6(p3 + ext);
         }
-        return resolve5(subStep(p3, i9, ii + 1));
+        return resolve6(subStep(p3, i9, ii + 1));
       });
     });
     return cb2 ? step(0).then((res) => cb2(null, res), cb2) : step(0);
@@ -45886,7 +45886,7 @@ async function createOpencodeServer(options) {
     }
   });
   let clear = () => {};
-  const url = await new Promise((resolve5, reject) => {
+  const url = await new Promise((resolve6, reject) => {
     const id = setTimeout(() => {
       clear();
       stop(proc);
@@ -45912,7 +45912,7 @@ async function createOpencodeServer(options) {
           }
           clearTimeout(id);
           resolved = true;
-          resolve5(match[1]);
+          resolve6(match[1]);
           return;
         }
       }
@@ -46669,7 +46669,13 @@ import { existsSync as existsSync2, readdirSync } from "fs";
 
 // ../shared/code-file.ts
 var CODE_FILE_REGEX = /(?:\.(tsx?|jsx?|py|rb|go|rs|java|c|cpp|h|hpp|cs|swift|kt|scala|sh|bash|zsh|sql|graphql|json|ya?ml|toml|ini|css|scss|less|xml|tf|lua|r|dart|ex|exs|vue|svelte|astro|zig|proto)|(?:^|\/)(Dockerfile|Makefile|Rakefile|Gemfile|Procfile|Vagrantfile|Brewfile|Justfile))$/i;
+var IMPLAUSIBLE_CHARS = /[{},*?\s]/;
+function isPlausibleCodeFilePath(input) {
+  return !IMPLAUSIBLE_CHARS.test(input);
+}
 function isCodeFilePath(input) {
+  if (!isPlausibleCodeFilePath(input))
+    return false;
   return CODE_FILE_REGEX.test(input.replace(/#.*$/, "")) && !input.startsWith("http://") && !input.startsWith("https://");
 }
 
@@ -46688,6 +46694,16 @@ var IGNORED_DIRS = [
   "__pycache__/",
   ".obsidian/",
   ".trash/"
+];
+var CODE_IGNORED_DIRS = [
+  ...IGNORED_DIRS,
+  ".turbo/",
+  ".cache/",
+  "target/",
+  "vendor/",
+  "coverage/",
+  ".venv/",
+  ".pytest_cache/"
 ];
 function normalizeSeparators(input) {
   return input.replace(/\\/g, "/");
@@ -46779,23 +46795,107 @@ function fileExists(filePath) {
     return false;
   }
 }
-function walkMarkdownFiles(dir, root, results, ignoredDirs) {
-  let entries;
-  try {
-    entries = readdirSync(dir, { withFileTypes: true });
-  } catch {
-    return;
-  }
+function walkFiles(dir, root, results, ignoredDirs, fileMatcher) {
+  const entries = readdirSync(dir, { withFileTypes: true });
   for (const entry of entries) {
     if (entry.isDirectory()) {
       if (ignoredDirs.some((d) => d === entry.name + "/"))
         continue;
-      walkMarkdownFiles(join2(dir, entry.name), root, results, ignoredDirs);
-    } else if (entry.isFile() && /\.mdx?$/i.test(entry.name)) {
+      try {
+        walkFiles(join2(dir, entry.name), root, results, ignoredDirs, fileMatcher);
+      } catch {}
+    } else if (entry.isFile() && fileMatcher(entry.name)) {
       const relative = join2(dir, entry.name).slice(root.length + 1).replace(/\\/g, "/");
       results.push(relative);
     }
   }
+}
+function walkMarkdownFiles(dir, root, results, ignoredDirs) {
+  try {
+    walkFiles(dir, root, results, ignoredDirs, (name) => /\.mdx?$/i.test(name));
+  } catch {}
+}
+var FILE_LIST_CACHE_TTL_MS = 30000;
+var fileListCache = new Map;
+function fileListCacheKey(projectRoot, kind) {
+  return `${projectRoot}|${kind}`;
+}
+function startCodeWalk(projectRoot) {
+  return Promise.resolve().then(() => {
+    try {
+      const results = [];
+      walkFiles(projectRoot, projectRoot, results, CODE_IGNORED_DIRS, (name) => CODE_FILE_REGEX.test(name));
+      return results;
+    } catch {
+      return null;
+    }
+  });
+}
+function warmFileListCache(projectRoot, kind) {
+  const key = fileListCacheKey(projectRoot, kind);
+  const entry = fileListCache.get(key);
+  if (entry && Date.now() - entry.startedAt < FILE_LIST_CACHE_TTL_MS) {
+    return entry.promise;
+  }
+  const promise = startCodeWalk(projectRoot);
+  fileListCache.set(key, { promise, startedAt: Date.now() });
+  return promise;
+}
+async function resolveCodeFile(input, projectRoot, baseDir) {
+  const originalInput = input.trim();
+  const unquotedInput = stripWrappingQuotes(originalInput);
+  const normalizedInput = normalizeUserPathInput(unquotedInput);
+  const searchInput = normalizeSeparators(normalizedInput);
+  if (!searchInput) {
+    return { kind: "not_found", input: originalInput };
+  }
+  if (isAbsoluteNormalizedUserPath(normalizedInput)) {
+    const absolutePath = resolveAbsolutePath(normalizedInput);
+    if (fileExists(absolutePath)) {
+      return { kind: "found", path: absolutePath };
+    }
+    return { kind: "not_found", input: originalInput };
+  }
+  const fromRoot = resolve(projectRoot, searchInput);
+  if (isWithinProjectRoot(fromRoot, projectRoot) && fileExists(fromRoot)) {
+    return { kind: "found", path: fromRoot };
+  }
+  if (baseDir) {
+    const fromBase = resolve(baseDir, searchInput);
+    if (fileExists(fromBase)) {
+      return { kind: "found", path: fromBase };
+    }
+  }
+  const fileList = await warmFileListCache(projectRoot, "code");
+  if (fileList === null) {
+    return { kind: "unavailable", input: originalInput };
+  }
+  const cleanedInput = searchInput.replace(/^(?:\.\/)+/, "");
+  if (!cleanedInput || cleanedInput.startsWith("../")) {
+    return { kind: "not_found", input: originalInput };
+  }
+  const target = cleanedInput.toLowerCase();
+  const isBareFilename = !cleanedInput.includes("/");
+  const matches = [];
+  for (const f of fileList) {
+    const fl = f.toLowerCase();
+    if (isBareFilename) {
+      const base = fl.split("/").pop();
+      if (base === target)
+        matches.push(resolve(projectRoot, f));
+    } else {
+      if (fl === target || fl.endsWith("/" + target)) {
+        matches.push(resolve(projectRoot, f));
+      }
+    }
+  }
+  if (matches.length === 1) {
+    return { kind: "found", path: matches[0] };
+  }
+  if (matches.length > 1) {
+    return { kind: "ambiguous", input: originalInput, matches };
+  }
+  return { kind: "not_found", input: originalInput };
 }
 function resolveMarkdownFileCore(input, projectRoot) {
   const normalizedInput = normalizeUserPathInput(input);
@@ -62189,6 +62289,7 @@ async function handleDoc(req) {
   if (!requestedPath) {
     return Response.json({ error: "Missing path parameter" }, { status: 400 });
   }
+  warmFileListCache(process.cwd(), "code");
   const base = url.searchParams.get("base");
   const resolvedBase = base ? resolveUserPath(base) : null;
   if (resolvedBase && !isAbsoluteUserPath(requestedPath) && /\.(mdx?|html?)$/i.test(requestedPath)) {
@@ -62220,30 +62321,52 @@ async function handleDoc(req) {
     return Response.json({ error: `File not found: ${requestedPath}` }, { status: 404 });
   }
   if (isCodeFilePath(requestedPath)) {
-    const resolvedCode = resolveUserPath(requestedPath, resolvedBase || projectRoot);
-    if (!resolvedBase && !isWithinProjectRoot(resolvedCode, projectRoot)) {
-      return Response.json({ error: "Access denied: path is outside project root" }, { status: 403 });
+    const literalPath = resolveUserPath(requestedPath, resolvedBase || projectRoot);
+    const literalAllowed = resolvedBase || isWithinProjectRoot(literalPath, projectRoot);
+    let resolvedCode = null;
+    if (literalAllowed) {
+      try {
+        const file = Bun.file(literalPath);
+        if (await file.exists())
+          resolvedCode = literalPath;
+      } catch {}
+    }
+    if (!resolvedCode) {
+      const result2 = await resolveCodeFile(requestedPath, projectRoot);
+      if (result2.kind === "found") {
+        resolvedCode = result2.path;
+      } else if (result2.kind === "ambiguous") {
+        const prefix = `${projectRoot}/`;
+        const relative = result2.matches.map((m3) => m3.startsWith(prefix) ? m3.slice(prefix.length) : m3);
+        return Response.json({ error: `Ambiguous path '${requestedPath}'`, matches: relative }, { status: 400 });
+      } else if (result2.kind === "unavailable") {
+        return Response.json({ error: `Cannot scan project: ${requestedPath}` }, { status: 404 });
+      } else {
+        return Response.json({ error: `File not found: ${requestedPath}` }, { status: 404 });
+      }
+      if (!isWithinProjectRoot(resolvedCode, projectRoot)) {
+        return Response.json({ error: "Access denied: path is outside project root" }, { status: 403 });
+      }
     }
     try {
       const file = Bun.file(resolvedCode);
-      if (await file.exists()) {
-        if (file.size > 2 * 1024 * 1024) {
-          return Response.json({ error: "File too large (max 2MB)" }, { status: 413 });
-        }
-        const contents = await file.text();
-        const displayName = resolvedCode.split("/").pop() || resolvedCode;
-        let prerenderedHTML;
-        try {
-          const result2 = await preloadFile({
-            file: { name: displayName, contents },
-            options: { disableFileHeader: true }
-          });
-          prerenderedHTML = result2.prerenderedHTML;
-        } catch {}
-        return Response.json({ codeFile: true, contents, filepath: resolvedCode, prerenderedHTML });
+      if (file.size > 2 * 1024 * 1024) {
+        return Response.json({ error: "File too large (max 2MB)" }, { status: 413 });
       }
-    } catch {}
-    return Response.json({ error: `File not found: ${requestedPath}` }, { status: 404 });
+      const contents = await file.text();
+      const displayName = resolvedCode.split("/").pop() || resolvedCode;
+      let prerenderedHTML;
+      try {
+        const result2 = await preloadFile({
+          file: { name: displayName, contents },
+          options: { disableFileHeader: true }
+        });
+        prerenderedHTML = result2.prerenderedHTML;
+      } catch {}
+      return Response.json({ codeFile: true, contents, filepath: resolvedCode, prerenderedHTML });
+    } catch {
+      return Response.json({ error: `File not found: ${requestedPath}` }, { status: 404 });
+    }
   }
   const result = resolveMarkdownFile(requestedPath, projectRoot);
   if (result.kind === "ambiguous") {
@@ -62252,7 +62375,7 @@ async function handleDoc(req) {
       matches: result.matches
     }, { status: 400 });
   }
-  if (result.kind === "not_found") {
+  if (result.kind === "not_found" || result.kind === "unavailable") {
     return Response.json({ error: `File not found: ${result.input}` }, { status: 404 });
   }
   try {
@@ -62261,6 +62384,42 @@ async function handleDoc(req) {
   } catch {
     return Response.json({ error: "Failed to read file" }, { status: 500 });
   }
+}
+async function handleDocExists(req) {
+  let body3;
+  try {
+    body3 = await req.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+  const paths = body3?.paths;
+  if (!Array.isArray(paths) || !paths.every((p2) => typeof p2 === "string")) {
+    return Response.json({ error: "Expected { paths: string[] }" }, { status: 400 });
+  }
+  if (paths.length > 500) {
+    return Response.json({ error: "Too many paths (max 500)" }, { status: 400 });
+  }
+  const baseRaw = body3?.base;
+  const baseDir = typeof baseRaw === "string" && baseRaw.length > 0 ? resolveUserPath(baseRaw) : undefined;
+  const projectRoot = process.cwd();
+  const results = {};
+  await Promise.all(paths.map(async (p2) => {
+    const r4 = await resolveCodeFile(p2, projectRoot, baseDir);
+    if (r4.kind === "found") {
+      results[p2] = { status: "found", resolved: r4.path };
+    } else if (r4.kind === "ambiguous") {
+      const prefix = `${projectRoot}/`;
+      results[p2] = {
+        status: "ambiguous",
+        matches: r4.matches.map((m3) => m3.startsWith(prefix) ? m3.slice(prefix.length) : m3)
+      };
+    } else if (r4.kind === "unavailable") {
+      results[p2] = { status: "unavailable" };
+    } else {
+      results[p2] = { status: "missing" };
+    }
+  }));
+  return Response.json({ results });
 }
 function handleObsidianVaults() {
   const vaults = detectObsidianVaults();
@@ -62777,6 +62936,7 @@ async function startPlannotatorServer(options) {
   const configuredPort = getServerPort();
   const wslFlag = await isWSL();
   const gitUser = detectGitUser();
+  warmFileListCache(process.cwd(), "code");
   let archivePlans = [];
   let initialArchivePlan = "";
   let resolveDone;
@@ -62886,6 +63046,9 @@ async function startPlannotatorServer(options) {
           }
           if (url.pathname === "/api/doc" && req.method === "GET") {
             return handleDoc(req);
+          }
+          if (url.pathname === "/api/doc/exists" && req.method === "POST") {
+            return handleDocExists(req);
           }
           if (url.pathname === "/api/config" && req.method === "POST") {
             try {
@@ -63119,6 +63282,33 @@ async function startPlannotatorServer(options) {
 }
 // ../shared/review-core.ts
 import { resolve as resolvePath } from "path";
+var JJ_TRUNK_REVSET = "trunk()";
+function parseRemoteBookmark(target) {
+  const at = target.lastIndexOf("@");
+  if (at <= 0 || at === target.length - 1)
+    return null;
+  return { name: target.slice(0, at), remote: target.slice(at + 1) };
+}
+function jjCompareTargetRevset(target) {
+  const remoteBookmark = parseRemoteBookmark(target);
+  if (remoteBookmark) {
+    return `remote_bookmarks(exact:${quoteJjString(remoteBookmark.name)}, exact:${quoteJjString(remoteBookmark.remote)})`;
+  }
+  const localBookmark = parseJjBookmarkName(target);
+  return localBookmark ? `bookmarks(exact:${quoteJjString(localBookmark)})` : target;
+}
+function jjLineBaseRevset(target) {
+  const compareTarget = jjCompareTargetRevset(target);
+  return `heads(::@ & ::(${compareTarget}))`;
+}
+function parseJjBookmarkName(target) {
+  if (!target || target.startsWith("@") || /[()\s]/.test(target))
+    return null;
+  return target;
+}
+function quoteJjString(value) {
+  return JSON.stringify(value);
+}
 async function getCurrentBranch2(runtime, cwd) {
   const result = await runtime.runGit(["rev-parse", "--abbrev-ref", "HEAD"], { cwd });
   return result.exitCode === 0 ? result.stdout.trim() || "HEAD" : "HEAD";
@@ -63245,7 +63435,21 @@ async function getGitContext(runtime, cwd) {
     diffOptions,
     worktrees: worktrees.filter((wt) => wt.path !== currentTreePath),
     availableBranches,
-    cwd
+    compareTarget: {
+      diffTypes: ["branch", "merge-base"],
+      fallback: "main",
+      picker: {
+        rowLabel: "compare against",
+        triggerLabel: "base",
+        triggerTitlePrefix: "Review base",
+        searchPlaceholder: "Search branches\u2026",
+        emptyText: "No branches match.",
+        localGroupLabel: "Local",
+        remoteGroupLabel: "Remote"
+      }
+    },
+    cwd,
+    vcsType: "git"
   };
 }
 async function getUntrackedFileDiffs(runtime, srcPrefix = "a/", dstPrefix = "b/", cwd, options) {
@@ -63536,62 +63740,533 @@ function parseP4DiffType(diffType) {
   return null;
 }
 
-// ../server/git.ts
-async function runGit(args, options) {
-  const proc = Bun.spawn(["git", "-c", "core.quotePath=false", ...args], {
-    cwd: options?.cwd,
-    stdout: "pipe",
-    stderr: "pipe"
-  });
-  let timer;
-  if (options?.timeoutMs) {
-    timer = setTimeout(() => proc.kill(), options.timeoutMs);
-  }
-  const [stdout, stderr, exitCode] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-    proc.exited
-  ]);
-  if (timer)
-    clearTimeout(timer);
-  return { stdout, stderr, exitCode };
+// ../shared/vcs-core.ts
+import { isAbsolute as isAbsolute2, relative, resolve as resolve5 } from "path";
+
+// ../shared/jj-core.ts
+import { basename as basename2 } from "path";
+async function detectJjWorkspace(runtime, cwd) {
+  const result = await runtime.runJj(["workspace", "root"], { cwd });
+  return result.exitCode === 0 ? result.stdout.trim() || null : null;
 }
-var runtime = {
-  runGit,
-  async readTextFile(path2) {
-    try {
-      return await Bun.file(path2).text();
-    } catch {
+async function getJjContext(runtime, cwd) {
+  const root3 = await detectJjWorkspace(runtime, cwd);
+  const targets = await listJjCompareTargets(runtime, root3 ?? cwd);
+  const defaultTarget = await selectDefaultJjCompareTarget(runtime, root3 ?? cwd);
+  const contextCwd = root3 ?? cwd;
+  return {
+    currentBranch: "",
+    defaultBranch: defaultTarget,
+    diffOptions: [
+      { id: "jj-current", label: "Current change" },
+      { id: "jj-last", label: "Last change" },
+      { id: "jj-line", label: "Line of work" },
+      { id: "jj-all", label: "All files" }
+    ],
+    worktrees: [],
+    availableBranches: targets,
+    compareTarget: {
+      diffTypes: ["jj-line"],
+      fallback: defaultTarget,
+      picker: {
+        rowLabel: "from revision",
+        triggerLabel: "revision",
+        triggerTitlePrefix: "Compare against",
+        searchPlaceholder: "Search bookmarks...",
+        emptyText: "No bookmarks match.",
+        localGroupLabel: "Bookmarks",
+        remoteGroupLabel: "Remote bookmarks"
+      }
+    },
+    repository: contextCwd ? { displayFallback: basename2(contextCwd) } : undefined,
+    cwd: contextCwd,
+    vcsType: "jj"
+  };
+}
+async function runJjDiff(runtime, diffType, defaultBranch, cwd, options) {
+  const compareTarget = defaultBranch.length > 0 ? defaultBranch : JJ_TRUNK_REVSET;
+  const args = getJjDiffArgs(diffType, compareTarget, options);
+  if (!args)
+    return { patch: "", label: "Unknown diff type" };
+  const result = await runtime.runJj(args.args, { cwd });
+  if (result.exitCode !== 0) {
+    return { patch: "", label: args.label, error: firstErrorLine(result.stderr) };
+  }
+  const patch = options?.hideWhitespace ? dropHunklessGitDiffChunks(result.stdout) : result.stdout;
+  return { patch, label: args.label };
+}
+function dropHunklessGitDiffChunks(patch) {
+  if (!patch.includes("diff --git "))
+    return patch;
+  const chunks = patch.split(/^diff --git /m);
+  const prefix = chunks.shift() ?? "";
+  const filtered = chunks.filter(hasReviewableGitDiffChunk).map((chunk) => `diff --git ${chunk}`).join("");
+  return `${prefix}${filtered}`;
+}
+function hasReviewableGitDiffChunk(chunk) {
+  if (/^@@@? /m.test(chunk))
+    return true;
+  return /^(new file mode|deleted file mode|old mode|new mode|rename from|rename to|copy from|copy to|GIT binary patch|Binary files |similarity index|dissimilarity index)/m.test(chunk);
+}
+async function getJjFileContentsForDiff(runtime, diffType, defaultBranch, filePath, oldPath, cwd) {
+  validateFilePath(filePath);
+  if (oldPath)
+    validateFilePath(oldPath);
+  const oldFilePath = oldPath === undefined || oldPath.length === 0 ? filePath : oldPath;
+  const root3 = await detectJjWorkspace(runtime, cwd);
+  const fileCwd = root3 ?? cwd;
+  switch (diffType) {
+    case "jj-current":
+      return {
+        oldContent: await jjFileContent(runtime, "@-", oldFilePath, fileCwd),
+        newContent: await jjFileContent(runtime, "@", filePath, fileCwd)
+      };
+    case "jj-last": {
+      const parentRev = await resolveJjParent(runtime, "@-", fileCwd);
+      return {
+        oldContent: parentRev ? await jjFileContent(runtime, parentRev, oldFilePath, fileCwd) : null,
+        newContent: await jjFileContent(runtime, "@-", filePath, fileCwd)
+      };
+    }
+    case "jj-line": {
+      const compareTarget = defaultBranch.length > 0 ? defaultBranch : JJ_TRUNK_REVSET;
+      return {
+        oldContent: await jjFileContent(runtime, jjLineBaseRevset(compareTarget), oldFilePath, fileCwd),
+        newContent: await jjFileContent(runtime, "@", filePath, fileCwd)
+      };
+    }
+    case "jj-all":
+      return {
+        oldContent: null,
+        newContent: await jjFileContent(runtime, "@", filePath, fileCwd)
+      };
+    default:
+      return { oldContent: null, newContent: null };
+  }
+}
+function getJjDiffArgs(diffType, compareTarget, options) {
+  const whitespaceArgs = options?.hideWhitespace ? ["-w"] : [];
+  switch (diffType) {
+    case "jj-current":
+      return { args: ["diff", "--git", ...whitespaceArgs, "-r", "@"], label: "Current change" };
+    case "jj-last":
+      return { args: ["diff", "--git", ...whitespaceArgs, "-r", "@-"], label: "Last change" };
+    case "jj-line":
+      return {
+        args: ["diff", "--git", ...whitespaceArgs, "--from", jjLineBaseRevset(compareTarget), "--to", "@"],
+        label: `Line of work vs ${compareTarget}`
+      };
+    case "jj-all":
+      return { args: ["diff", "--git", ...whitespaceArgs, "--from", "root()", "--to", "@"], label: "All files" };
+    default:
       return null;
+  }
+}
+async function selectDefaultJjCompareTarget(runtime, cwd) {
+  const result = await runtime.runJj([
+    "log",
+    "--no-graph",
+    "-r",
+    JJ_TRUNK_REVSET,
+    "-T",
+    "json(bookmarks)"
+  ], { cwd });
+  if (result.exitCode !== 0)
+    return JJ_TRUNK_REVSET;
+  return parseJjResolvedBookmarks(result.stdout)[0] ?? JJ_TRUNK_REVSET;
+}
+function parseJjResolvedBookmarks(value) {
+  try {
+    const parsed = JSON.parse(value);
+    if (!Array.isArray(parsed))
+      return [];
+    const local = [];
+    const remote = [];
+    for (const bookmark of parsed) {
+      if (typeof bookmark === "string") {
+        local.push(bookmark);
+        continue;
+      }
+      if (!bookmark || typeof bookmark !== "object")
+        continue;
+      const name = typeof bookmark.name === "string" ? bookmark.name : null;
+      if (!name)
+        continue;
+      const remoteName = typeof bookmark.remote === "string" ? bookmark.remote : null;
+      if (remoteName) {
+        remote.push(`${name}@${remoteName}`);
+        continue;
+      }
+      local.push(name);
+    }
+    return [...remote, ...local];
+  } catch {
+    return [];
+  }
+}
+async function listJjCompareTargets(runtime, cwd) {
+  const [localResult, remoteResult] = await Promise.all([
+    runtime.runJj([
+      "bookmark",
+      "list",
+      "--sort",
+      "committer-date-",
+      "--sort",
+      "name",
+      "-T",
+      "if(remote, '', if(present, json(name) ++ '\\n', ''))"
+    ], { cwd }),
+    runtime.runJj([
+      "bookmark",
+      "list",
+      "--all-remotes",
+      "--sort",
+      "committer-date-",
+      "--sort",
+      "name",
+      "-T",
+      "if(remote, if(present, json(name) ++ '\\t' ++ json(remote) ++ '\\n', ''), '')"
+    ], { cwd })
+  ]);
+  const local = localResult.exitCode === 0 ? parseJjBookmarkList(localResult.stdout) : [];
+  const remote = remoteResult.exitCode === 0 ? parseJjRemoteBookmarkList(remoteResult.stdout) : [];
+  return {
+    local,
+    remote
+  };
+}
+function parseJjBookmarkList(stdout) {
+  const seen = new Set;
+  const bookmarks = [];
+  for (const rawLine of splitJjTemplateRecords(stdout)) {
+    const line = rawLine.trim();
+    if (!line)
+      continue;
+    const bookmark = parseSerializedJjString(line);
+    if (!bookmark || seen.has(bookmark))
+      continue;
+    seen.add(bookmark);
+    bookmarks.push(bookmark);
+  }
+  return bookmarks;
+}
+function parseJjRemoteBookmarkList(stdout) {
+  const seen = new Set;
+  const bookmarks = [];
+  for (const rawLine of splitJjTemplateRecords(stdout)) {
+    const line = rawLine.trim();
+    if (!line)
+      continue;
+    const fields = splitJjTemplateFields(line);
+    if (!fields)
+      continue;
+    const [nameField, remoteField] = fields;
+    const name = parseSerializedJjString(nameField);
+    const remote = parseSerializedJjString(remoteField);
+    if (!name || !remote)
+      continue;
+    const bookmark = `${name}@${remote}`;
+    if (seen.has(bookmark))
+      continue;
+    seen.add(bookmark);
+    bookmarks.push(bookmark);
+  }
+  return bookmarks;
+}
+function splitJjTemplateRecords(stdout) {
+  return stdout.split(/\n|\\n/g);
+}
+function splitJjTemplateFields(line) {
+  const literalTab = line.indexOf("\t");
+  if (literalTab !== -1)
+    return [line.slice(0, literalTab), line.slice(literalTab + 1)];
+  const escapedTab = line.indexOf("\\t");
+  if (escapedTab !== -1)
+    return [line.slice(0, escapedTab), line.slice(escapedTab + 2)];
+  return null;
+}
+function parseSerializedJjString(value) {
+  try {
+    const parsed = JSON.parse(value);
+    return typeof parsed === "string" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+async function jjFileContent(runtime, rev, filePath, cwd) {
+  const result = await runtime.runJj(["file", "show", "-r", rev, "--", filePath], { cwd });
+  return result.exitCode === 0 ? result.stdout : null;
+}
+async function resolveJjParent(runtime, rev, cwd) {
+  const result = await runtime.runJj(["log", "-r", rev, "--no-graph", "-T", "parents.map(|p| p.change_id()).join(' ')", "--limit", "1"], { cwd });
+  const parent = result.stdout.trim().split(/\s+/).find(Boolean);
+  return result.exitCode === 0 && parent ? parent : null;
+}
+function firstErrorLine(stderr) {
+  const line = stderr.split(`
+`).find((value) => value.trim().length > 0)?.trim();
+  if (!line)
+    return;
+  return line.length > 200 ? line.slice(0, 200) + "..." : line;
+}
+
+// ../shared/vcs-core.ts
+var GIT_DIFF_TYPES = new Set(["uncommitted", "staged", "unstaged", "last-commit", "branch", "merge-base", "all"]);
+var JJ_DIFF_TYPES = new Set(["jj-current", "jj-last", "jj-line", "jj-all"]);
+function selectNearestProvider(candidates, cwd) {
+  if (candidates.length === 0)
+    return null;
+  const effectiveCwd = resolve5(cwd ?? process.cwd());
+  const ranked = candidates.map((candidate) => ({
+    ...candidate,
+    rootDepth: candidate.root ? vcsRootDepth(candidate.root) : -1,
+    containsCwd: candidate.root ? isSameOrAncestor(candidate.root, effectiveCwd) : false
+  })).sort((a2, b3) => {
+    if (a2.containsCwd !== b3.containsCwd)
+      return a2.containsCwd ? -1 : 1;
+    if (a2.rootDepth !== b3.rootDepth)
+      return b3.rootDepth - a2.rootDepth;
+    return a2.order - b3.order;
+  });
+  return ranked[0]?.provider ?? null;
+}
+function isSameOrAncestor(root3, child) {
+  const relativePath = relative(resolve5(root3), child);
+  return relativePath === "" || !relativePath.startsWith("..") && !isAbsolute2(relativePath);
+}
+function vcsRootDepth(root3) {
+  return resolve5(root3).split(/[\\/]+/).filter(Boolean).length;
+}
+function createGitProvider(runtime) {
+  return {
+    id: "git",
+    async detect(cwd) {
+      try {
+        const result = await runtime.runGit(["rev-parse", "--is-inside-work-tree"], { cwd });
+        return result.exitCode === 0;
+      } catch {
+        return false;
+      }
+    },
+    async getRoot(cwd) {
+      const result = await runtime.runGit(["rev-parse", "--show-toplevel"], { cwd });
+      return result.exitCode === 0 ? result.stdout.trim() || null : null;
+    },
+    ownsDiffType(diffType) {
+      return GIT_DIFF_TYPES.has(diffType) || diffType.startsWith("worktree:");
+    },
+    canStageFiles(diffType) {
+      const effectiveDiffType = parseWorktreeDiffType(diffType)?.subType ?? diffType;
+      return effectiveDiffType === "uncommitted" || effectiveDiffType === "unstaged";
+    },
+    getContext(cwd) {
+      return getGitContext(runtime, cwd);
+    },
+    runDiff(diffType, defaultBranch, cwd, options) {
+      return runGitDiff(runtime, diffType, defaultBranch, cwd, options);
+    },
+    getFileContents(diffType, defaultBranch, filePath, oldPath, cwd) {
+      return getFileContentsForDiff(runtime, diffType, defaultBranch, filePath, oldPath, cwd);
+    },
+    stageFile(filePath, cwd) {
+      return gitAddFile(runtime, filePath, cwd);
+    },
+    unstageFile(filePath, cwd) {
+      return gitResetFile(runtime, filePath, cwd);
+    },
+    detectRemoteDefaultCompareTarget(cwd) {
+      return detectRemoteDefaultBranch(runtime, cwd);
+    },
+    resolveCwd(diffType, fallbackCwd) {
+      const parsed = parseWorktreeDiffType(diffType);
+      return parsed?.path ?? fallbackCwd;
+    }
+  };
+}
+function createJjProvider(runtime) {
+  return {
+    id: "jj",
+    async detect(cwd) {
+      return await detectJjWorkspace(runtime, cwd) !== null;
+    },
+    getRoot(cwd) {
+      return detectJjWorkspace(runtime, cwd);
+    },
+    ownsDiffType(diffType) {
+      return JJ_DIFF_TYPES.has(diffType);
+    },
+    getContext(cwd) {
+      return getJjContext(runtime, cwd);
+    },
+    runDiff(diffType, defaultBranch, cwd, options) {
+      return runJjDiff(runtime, diffType, defaultBranch, cwd, options);
+    },
+    getFileContents(diffType, defaultBranch, filePath, oldPath, cwd) {
+      return getJjFileContentsForDiff(runtime, diffType, defaultBranch, filePath, oldPath, cwd);
+    }
+  };
+}
+function createVcsApi(providers) {
+  const providerList = [...providers];
+  const defaultProvider = providerList.find((provider) => provider.id === "git") ?? providerList[0];
+  const vcsCache = new Map;
+  if (!defaultProvider) {
+    throw new Error("createVcsApi requires at least one provider");
+  }
+  async function detectVcs(cwd) {
+    const key2 = cwd ?? process.cwd();
+    const cached = vcsCache.get(key2);
+    if (cached)
+      return cached;
+    const candidates = [];
+    for (const provider of providerList) {
+      let root3 = null;
+      let detected2 = false;
+      try {
+        if (provider.getRoot) {
+          root3 = await provider.getRoot(cwd);
+          detected2 = root3 !== null;
+        } else {
+          detected2 = await provider.detect(cwd);
+        }
+      } catch {
+        continue;
+      }
+      if (detected2) {
+        candidates.push({ provider, root: root3, order: candidates.length });
+      }
+    }
+    const detected = selectNearestProvider(candidates, cwd) ?? defaultProvider;
+    vcsCache.set(key2, detected);
+    return detected;
+  }
+  function getProviderForDiffType(diffType) {
+    for (const provider of providerList) {
+      if (provider.ownsDiffType(diffType)) {
+        return provider;
+      }
+    }
+    return null;
+  }
+  function getProviderById(id) {
+    return providerList.find((provider) => provider.id === id) ?? null;
+  }
+  function formatVcsName(id) {
+    switch (id) {
+      case "git":
+        return "Git";
+      case "jj":
+        return "JJ";
+      case "p4":
+        return "P4";
     }
   }
-};
-function getCurrentBranch3() {
-  return getCurrentBranch2(runtime);
+  async function getProviderForSelection(vcsType, cwd) {
+    if (!vcsType || vcsType === "auto") {
+      return detectVcs(cwd);
+    }
+    const provider = getProviderById(vcsType);
+    const vcsName = formatVcsName(vcsType);
+    if (!provider) {
+      throw new Error(`${vcsName} support is not available in this runtime.`);
+    }
+    if (!await provider.detect(cwd)) {
+      throw new Error(`${vcsName} workspace not found.`);
+    }
+    return provider;
+  }
+  async function getProviderForOperation(diffType, cwd) {
+    return getProviderForDiffType(diffType) ?? detectVcs(cwd);
+  }
+  async function getContextWithProvider(cwd, vcsType) {
+    const provider = await getProviderForSelection(vcsType, cwd);
+    return { provider, gitContext: await provider.getContext(cwd) };
+  }
+  function resolveRequestedDiffType(provider, gitContext, requestedDiffType, configuredDiffType) {
+    if (requestedDiffType && provider.ownsDiffType(requestedDiffType)) {
+      return requestedDiffType;
+    }
+    return resolveInitialDiffType(gitContext, configuredDiffType);
+  }
+  function resolveInitialBase(gitContext, diffType, requestedBase, ownsRequestedDiffType) {
+    if (gitContext.vcsType === "jj") {
+      if (diffType === "jj-line" && ownsRequestedDiffType && requestedBase) {
+        return requestedBase;
+      }
+      return gitContext.defaultBranch;
+    }
+    return requestedBase ?? gitContext.defaultBranch;
+  }
+  return {
+    detectVcs,
+    async getVcsContext(cwd, vcsType) {
+      return (await getContextWithProvider(cwd, vcsType)).gitContext;
+    },
+    async detectRemoteDefaultCompareTarget(cwd, vcsType) {
+      const provider = await getProviderForSelection(vcsType, cwd);
+      return provider.detectRemoteDefaultCompareTarget?.(cwd) ?? null;
+    },
+    async prepareLocalReviewDiff(options) {
+      const { provider, gitContext } = await getContextWithProvider(options.cwd, options.vcsType);
+      const ownsRequestedDiffType = options.requestedDiffType !== undefined && provider.ownsDiffType(options.requestedDiffType);
+      const diffType = resolveRequestedDiffType(provider, gitContext, options.requestedDiffType, options.configuredDiffType);
+      const base = resolveInitialBase(gitContext, diffType, options.requestedBase, ownsRequestedDiffType);
+      const result = await provider.runDiff(diffType, base, gitContext.cwd ?? options.cwd, {
+        hideWhitespace: options.hideWhitespace
+      });
+      return {
+        gitContext,
+        diffType,
+        base,
+        rawPatch: result.patch,
+        gitRef: result.label,
+        error: result.error
+      };
+    },
+    async runVcsDiff(diffType, defaultBranch = "main", cwd, options) {
+      const provider = await getProviderForOperation(diffType, cwd);
+      return provider.runDiff(diffType, defaultBranch, cwd, options);
+    },
+    async getVcsFileContentsForDiff(diffType, defaultBranch, filePath, oldPath, cwd) {
+      const provider = await getProviderForOperation(diffType, cwd);
+      return provider.getFileContents(diffType, defaultBranch, filePath, oldPath, cwd);
+    },
+    async canStageFiles(diffType, cwd) {
+      const provider = await getProviderForOperation(diffType, cwd);
+      return provider.stageFile !== undefined && (provider.canStageFiles?.(diffType) ?? false);
+    },
+    async stageFile(diffType, filePath, cwd) {
+      const provider = await getProviderForOperation(diffType, cwd);
+      if (!provider.stageFile || !(provider.canStageFiles?.(diffType) ?? false)) {
+        throw new Error(`Staging not available for ${provider.id}`);
+      }
+      return provider.stageFile(filePath, cwd);
+    },
+    async unstageFile(diffType, filePath, cwd) {
+      const provider = await getProviderForOperation(diffType, cwd);
+      if (!provider.unstageFile || !(provider.canStageFiles?.(diffType) ?? false)) {
+        throw new Error(`Unstaging not available for ${provider.id}`);
+      }
+      return provider.unstageFile(filePath, cwd);
+    },
+    resolveVcsCwd(diffType, fallbackCwd) {
+      const provider = getProviderForDiffType(diffType);
+      return provider?.resolveCwd?.(diffType, fallbackCwd) ?? fallbackCwd;
+    }
+  };
 }
-function getDefaultBranch2() {
-  return getDefaultBranch(runtime);
-}
-function getWorktrees2() {
-  return getWorktrees(runtime);
-}
-function getGitContext2(cwd) {
-  return getGitContext(runtime, cwd);
-}
-function runGitDiff2(diffType, defaultBranch = "main", cwd, options) {
-  return runGitDiff(runtime, diffType, defaultBranch, cwd, options);
-}
-function runGitDiffWithContext2(diffType, gitContext, options) {
-  return runGitDiffWithContext(runtime, diffType, gitContext, options);
-}
-function getFileContentsForDiff2(diffType, defaultBranch, filePath, oldPath, cwd) {
-  return getFileContentsForDiff(runtime, diffType, defaultBranch, filePath, oldPath, cwd);
-}
-function gitAddFile2(filePath, cwd) {
-  return gitAddFile(runtime, filePath, cwd);
-}
-function gitResetFile2(filePath, cwd) {
-  return gitResetFile(runtime, filePath, cwd);
+function resolveInitialDiffType(gitContext, configuredDiffType) {
+  if (gitContext.vcsType === "p4") {
+    return "p4-default";
+  }
+  if (gitContext.vcsType === "jj") {
+    return "jj-current";
+  }
+  if (gitContext.diffOptions.some((option2) => option2.id === configuredDiffType)) {
+    return configuredDiffType;
+  }
+  const fallback = gitContext.diffOptions[0]?.id;
+  return fallback ? fallback : configuredDiffType;
 }
 
 // ../server/p4.ts
@@ -63887,43 +64562,93 @@ async function getP4FileContentsForDiff(diffType, filePath, cwd) {
   };
 }
 
-// ../server/vcs.ts
-var GIT_DIFF_TYPES = new Set(["uncommitted", "staged", "unstaged", "last-commit", "branch", "merge-base", "all"]);
-var gitProvider = {
-  id: "git",
-  async detect(cwd) {
+// ../server/git.ts
+async function runGit(args, options) {
+  const proc = Bun.spawn(["git", "-c", "core.quotePath=false", ...args], {
+    cwd: options?.cwd,
+    stdout: "pipe",
+    stderr: "pipe"
+  });
+  let timer;
+  if (options?.timeoutMs) {
+    timer = setTimeout(() => proc.kill(), options.timeoutMs);
+  }
+  const [stdout, stderr, exitCode] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited
+  ]);
+  if (timer)
+    clearTimeout(timer);
+  return { stdout, stderr, exitCode };
+}
+var runtime = {
+  runGit,
+  async readTextFile(path2) {
     try {
-      const proc = Bun.spawn(["git", "rev-parse", "--is-inside-work-tree"], {
-        cwd: cwd ?? undefined,
-        stdout: "ignore",
-        stderr: "ignore"
-      });
-      return await proc.exited === 0;
+      return await Bun.file(path2).text();
     } catch {
-      return false;
+      return null;
     }
-  },
-  ownsDiffType(diffType) {
-    return GIT_DIFF_TYPES.has(diffType) || diffType.startsWith("worktree:");
-  },
-  getContext: getGitContext2,
-  runDiff(diffType, defaultBranch, cwd, options) {
-    return runGitDiff2(diffType, defaultBranch, cwd, options);
-  },
-  getFileContents(diffType, defaultBranch, filePath, oldPath, cwd) {
-    return getFileContentsForDiff2(diffType, defaultBranch, filePath, oldPath, cwd);
-  },
-  stageFile: gitAddFile2,
-  unstageFile: gitResetFile2,
-  resolveCwd(diffType, fallbackCwd) {
-    if (diffType.startsWith("worktree:")) {
-      const parsed = parseWorktreeDiffType(diffType);
-      if (parsed)
-        return parsed.path;
-    }
-    return fallbackCwd;
   }
 };
+function getCurrentBranch3() {
+  return getCurrentBranch2(runtime);
+}
+function getDefaultBranch2() {
+  return getDefaultBranch(runtime);
+}
+function getWorktrees2() {
+  return getWorktrees(runtime);
+}
+function getGitContext2(cwd) {
+  return getGitContext(runtime, cwd);
+}
+function runGitDiff2(diffType, defaultBranch = "main", cwd, options) {
+  return runGitDiff(runtime, diffType, defaultBranch, cwd, options);
+}
+function runGitDiffWithContext2(diffType, gitContext, options) {
+  return runGitDiffWithContext(runtime, diffType, gitContext, options);
+}
+function getFileContentsForDiff2(diffType, defaultBranch, filePath, oldPath, cwd) {
+  return getFileContentsForDiff(runtime, diffType, defaultBranch, filePath, oldPath, cwd);
+}
+function gitAddFile2(filePath, cwd) {
+  return gitAddFile(runtime, filePath, cwd);
+}
+function gitResetFile2(filePath, cwd) {
+  return gitResetFile(runtime, filePath, cwd);
+}
+
+// ../server/jj.ts
+async function runJj(args, options) {
+  try {
+    const proc = Bun.spawn(["jj", ...args], {
+      cwd: options?.cwd,
+      stdout: "pipe",
+      stderr: "pipe"
+    });
+    let timer;
+    if (options?.timeoutMs) {
+      timer = setTimeout(() => proc.kill(), options.timeoutMs);
+    }
+    const [stdout, stderr, exitCode] = await Promise.all([
+      new Response(proc.stdout).text(),
+      new Response(proc.stderr).text(),
+      proc.exited
+    ]);
+    if (timer)
+      clearTimeout(timer);
+    return { stdout, stderr, exitCode };
+  } catch {
+    return { stdout: "", stderr: "jj not found", exitCode: 1 };
+  }
+}
+var runtime2 = {
+  runJj
+};
+
+// ../server/vcs.ts
 var p4Provider = {
   id: "p4",
   async detect(cwd) {
@@ -63940,63 +64665,23 @@ var p4Provider = {
     return getP4FileContentsForDiff(diffType, filePath, cwd);
   }
 };
-var providers = [gitProvider, p4Provider];
-var vcsCache = new Map;
-async function detectVcs(cwd) {
-  const key2 = cwd ?? process.cwd();
-  const cached = vcsCache.get(key2);
-  if (cached)
-    return cached;
-  for (const provider of providers) {
-    if (await provider.detect(cwd)) {
-      vcsCache.set(key2, provider);
-      return provider;
-    }
-  }
-  vcsCache.set(key2, gitProvider);
-  return gitProvider;
-}
-function getProviderForDiffType(diffType) {
-  for (const provider of providers) {
-    if (provider.ownsDiffType(diffType))
-      return provider;
-  }
-  return gitProvider;
-}
-async function getVcsContext(cwd) {
-  const provider = await detectVcs(cwd);
-  return provider.getContext(cwd);
-}
-async function runVcsDiff(diffType, defaultBranch = "main", cwd, options) {
-  const provider = getProviderForDiffType(diffType);
-  return provider.runDiff(diffType, defaultBranch, cwd, options);
-}
-async function getVcsFileContentsForDiff(diffType, defaultBranch, filePath, oldPath, cwd) {
-  const provider = getProviderForDiffType(diffType);
-  return provider.getFileContents(diffType, defaultBranch, filePath, oldPath, cwd);
-}
-function canStageFiles(diffType) {
-  const provider = getProviderForDiffType(diffType);
-  return provider.stageFile !== undefined;
-}
-async function stageFile(diffType, filePath, cwd) {
-  const provider = getProviderForDiffType(diffType);
-  if (!provider.stageFile) {
-    throw new Error(`Staging not available for ${provider.id}`);
-  }
-  return provider.stageFile(filePath, cwd);
-}
-async function unstageFile(diffType, filePath, cwd) {
-  const provider = getProviderForDiffType(diffType);
-  if (!provider.unstageFile) {
-    throw new Error(`Unstaging not available for ${provider.id}`);
-  }
-  return provider.unstageFile(filePath, cwd);
-}
-function resolveVcsCwd(diffType, fallbackCwd) {
-  const provider = getProviderForDiffType(diffType);
-  return provider.resolveCwd?.(diffType, fallbackCwd) ?? fallbackCwd;
-}
+var api = createVcsApi([
+  createJjProvider(runtime2),
+  createGitProvider(runtime),
+  p4Provider
+]);
+var {
+  detectVcs,
+  getVcsContext,
+  detectRemoteDefaultCompareTarget,
+  prepareLocalReviewDiff,
+  runVcsDiff,
+  getVcsFileContentsForDiff,
+  canStageFiles,
+  stageFile,
+  unstageFile,
+  resolveVcsCwd
+} = api;
 
 // ../shared/pr-stack.ts
 function branchNameIsSafe(branch) {
@@ -64045,17 +64730,17 @@ function getPRDiffScopeOptions(metadata, hasLocalCheckout) {
     }
   ];
 }
-async function resolvePRFullStackBaseRef(runtime2, defaultBranch, cwd) {
+async function resolvePRFullStackBaseRef(runtime3, defaultBranch, cwd) {
   const remoteRef = `origin/${defaultBranch}`;
-  const remote = await runtime2.runGit(["show-ref", "--verify", "--quiet", `refs/remotes/${remoteRef}`], { cwd });
+  const remote = await runtime3.runGit(["show-ref", "--verify", "--quiet", `refs/remotes/${remoteRef}`], { cwd });
   if (remote.exitCode === 0)
     return remoteRef;
-  const local = await runtime2.runGit(["show-ref", "--verify", "--quiet", `refs/heads/${defaultBranch}`], { cwd });
+  const local = await runtime3.runGit(["show-ref", "--verify", "--quiet", `refs/heads/${defaultBranch}`], { cwd });
   if (local.exitCode === 0)
     return defaultBranch;
   return null;
 }
-async function runPRFullStackDiff(runtime2, metadata, cwd) {
+async function runPRFullStackDiff(runtime3, metadata, cwd) {
   const defaultBranch = metadata.defaultBranch;
   if (!defaultBranch || !branchNameIsSafe(defaultBranch)) {
     return {
@@ -64064,7 +64749,7 @@ async function runPRFullStackDiff(runtime2, metadata, cwd) {
       error: "Could not determine a safe default branch for this review."
     };
   }
-  const baseRef = await resolvePRFullStackBaseRef(runtime2, defaultBranch, cwd);
+  const baseRef = await resolvePRFullStackBaseRef(runtime3, defaultBranch, cwd);
   if (!baseRef) {
     return {
       patch: "",
@@ -64080,7 +64765,7 @@ async function runPRFullStackDiff(runtime2, metadata, cwd) {
     "--end-of-options",
     `${baseRef}...HEAD`
   ];
-  const diff = await runtime2.runGit(diffArgs, { cwd });
+  const diff = await runtime3.runGit(diffArgs, { cwd });
   if (diff.exitCode !== 0) {
     const message = diff.stderr.trim() || `git ${diffArgs.join(" ")} failed`;
     return {
@@ -64095,21 +64780,21 @@ async function runPRFullStackDiff(runtime2, metadata, cwd) {
     label: `Full stack diff vs ${baseRef}`
   };
 }
-async function checkoutPRHead(runtime2, metadata, cwd) {
+async function checkoutPRHead(runtime3, metadata, cwd) {
   const refSpec = metadata.platform === "github" ? `refs/pull/${metadata.number}/head` : `refs/merge-requests/${metadata.iid}/head`;
-  const fetch2 = await runtime2.runGit(["fetch", "origin", refSpec], { cwd });
+  const fetch2 = await runtime3.runGit(["fetch", "origin", refSpec], { cwd });
   if (fetch2.exitCode !== 0)
     return false;
-  const checkout = await runtime2.runGit(["checkout", "FETCH_HEAD"], { cwd });
+  const checkout = await runtime3.runGit(["checkout", "FETCH_HEAD"], { cwd });
   return checkout.exitCode === 0;
 }
 
 // ../server/path-utils.ts
-import { relative } from "path";
+import { relative as relative2 } from "path";
 function toRelativePath2(absolutePath, cwd) {
   if (!cwd)
     return absolutePath;
-  const rel = relative(cwd, absolutePath);
+  const rel = relative2(cwd, absolutePath);
   if (rel.startsWith(".."))
     return absolutePath;
   return rel.replace(/\\/g, "/");
@@ -64159,7 +64844,7 @@ project guidance files explicitly expand your scope.
 ## Pipeline
 
 Step 1: Gather context
-  - Retrieve the PR diff (gh pr diff or git diff)
+  - Retrieve the PR diff or local diff (gh pr diff, git diff, or jj diff)
   - Read CLAUDE.md and REVIEW.md at the repo root and in every directory
     containing modified files
   - Build a map of which rules apply to which file paths
@@ -64277,6 +64962,13 @@ function buildClaudeCommand(prompt, model = "claude-opus-4-7", effort) {
     "Bash(git remote:*)",
     "Bash(git rev-parse:*)",
     "Bash(git show-ref:*)",
+    "Bash(jj status:*)",
+    "Bash(jj diff:*)",
+    "Bash(jj log:*)",
+    "Bash(jj show:*)",
+    "Bash(jj file show:*)",
+    "Bash(jj cat:*)",
+    "Bash(jj bookmark list:*)",
     "Bash(wc:*)"
   ].join(",");
   const disallowedTools = [
@@ -64892,64 +65584,6 @@ Ignore non-blocking issues such as style, formatting, typos, documentation, and 
 
 FORMATTING GUIDELINES:
 The finding description should be one paragraph.`;
-function buildCodexReviewUserMessage(patch, diffType, options, prMetadata) {
-  if (prMetadata) {
-    if (options?.prDiffScope === "full-stack") {
-      return [
-        `Full-stack review of ${prMetadata.url}`,
-        "",
-        "This is a stacked PR. The diff below shows ALL accumulated changes from the repository default branch through this PR's head (not just this PR's own layer).",
-        "Review the complete diff for issues that span the stack.",
-        "",
-        "```diff",
-        patch,
-        "```"
-      ].join(`
-`);
-    }
-    if (options?.hasLocalAccess) {
-      return [
-        prMetadata.url,
-        "",
-        "You are in a local worktree checked out at the PR head. The code is available locally.",
-        `To see the PR changes, diff against the remote base branch: git diff origin/${prMetadata.baseBranch}...HEAD`,
-        "Do NOT diff against the local `main` branch \u2014 it may be stale. Always use origin/."
-      ].join(`
-`);
-    }
-    return prMetadata.url;
-  }
-  const effectiveDiffType = diffType.startsWith("worktree:") ? diffType.split(":").pop() || "uncommitted" : diffType;
-  switch (effectiveDiffType) {
-    case "uncommitted":
-      return "Review the current code changes (staged, unstaged, and untracked files) and provide prioritized findings.";
-    case "staged":
-      return "Review the currently staged code changes (`git diff --staged`) and provide prioritized findings.";
-    case "unstaged":
-      return "Review the unstaged code changes (tracked modifications and untracked files) and provide prioritized findings.";
-    case "last-commit":
-      return "Review the code changes introduced in the last commit (`git diff HEAD~1..HEAD`) and provide prioritized findings.";
-    case "branch": {
-      const base = options?.defaultBranch || "main";
-      return `Review the code changes against the base branch '${base}'. Run \`git diff ${base}..HEAD\` to inspect the changes. Provide prioritized, actionable findings.`;
-    }
-    case "merge-base": {
-      const base = options?.defaultBranch || "main";
-      return `Review the PR-style diff against base '${base}'. First find the common ancestor with \`git merge-base ${base} HEAD\`, then run \`git diff <merge-base>..HEAD\` using that commit to inspect only the changes introduced on this branch (matches GitHub's PR view). Provide prioritized, actionable findings.`;
-    }
-    case "all":
-      return "Review every file in the repository (all files shown as additions, diffed against an empty tree). Provide prioritized, actionable findings.";
-    default:
-      return [
-        "Review the following code changes and provide prioritized findings.",
-        "",
-        "```diff",
-        patch,
-        "```"
-      ].join(`
-`);
-  }
-}
 async function buildCodexCommand(options) {
   const { cwd, outputPath, prompt, model, reasoningEffort, fastMode } = options;
   const schemaPath = await ensureSchemaFile();
@@ -65040,6 +65674,124 @@ ${f3.body}`.trim(),
     }))
   });
   return annotations;
+}
+
+// ../server/agent-review-message.ts
+function buildAgentReviewUserMessage(patch, diffType, options, prMetadata) {
+  if (prMetadata) {
+    if (options?.prDiffScope === "full-stack") {
+      return [
+        `Full-stack review of ${prMetadata.url}`,
+        "",
+        "This is a stacked PR. The diff below shows ALL accumulated changes from the repository default branch through this PR's head (not just this PR's own layer).",
+        "Review the complete diff for issues that span the stack.",
+        "",
+        "```diff",
+        patch,
+        "```"
+      ].join(`
+`);
+    }
+    if (options?.hasLocalAccess) {
+      return [
+        prMetadata.url,
+        "",
+        "You are in a local worktree checked out at the PR head. The code is available locally.",
+        `To see the PR changes, diff against the remote base branch: git diff origin/${prMetadata.baseBranch}...HEAD`,
+        "Do NOT diff against the local `main` branch; it may be stale. Always use origin/."
+      ].join(`
+`);
+    }
+    return prMetadata.url;
+  }
+  const instruction = getLocalDiffInstruction(diffType, options?.defaultBranch);
+  if (instruction) {
+    return `Review ${instruction.target}. ${instruction.inspect} Provide prioritized, actionable findings.`;
+  }
+  return [
+    "Review the following code changes and provide prioritized findings.",
+    "",
+    "```diff",
+    patch,
+    "```"
+  ].join(`
+`);
+}
+function getLocalDiffInstruction(diffType, defaultBranch) {
+  const effectiveDiffType = normalizeLocalDiffType(diffType);
+  switch (effectiveDiffType) {
+    case "uncommitted":
+      return {
+        target: "the current code changes (staged, unstaged, and untracked files)",
+        inspect: "Inspect the working tree changes locally."
+      };
+    case "staged":
+      return {
+        target: "the currently staged code changes",
+        inspect: "Run `git diff --staged` to inspect the changes."
+      };
+    case "unstaged":
+      return {
+        target: "the unstaged code changes (tracked modifications and untracked files)",
+        inspect: "Inspect the unstaged working tree changes locally."
+      };
+    case "last-commit":
+      return {
+        target: "the code changes introduced in the last commit",
+        inspect: "Run `git diff HEAD~1..HEAD` to inspect the changes."
+      };
+    case "branch": {
+      const base = defaultBranch || "main";
+      return {
+        target: `the code changes against the base branch '${base}'`,
+        inspect: `Run \`git diff ${base}..HEAD\` to inspect the changes.`
+      };
+    }
+    case "merge-base": {
+      const base = defaultBranch || "main";
+      return {
+        target: `the PR-style diff against base '${base}'`,
+        inspect: `First find the common ancestor with \`git merge-base ${base} HEAD\`, then run \`git diff <merge-base>..HEAD\` using that commit to inspect only the changes introduced on this branch (matches GitHub's PR view).`
+      };
+    }
+    case "all":
+      return {
+        target: "every file in the repository",
+        inspect: "All files are shown as additions, diffed against an empty tree."
+      };
+    case "jj-current":
+      return {
+        target: "the current JJ change",
+        inspect: "Run `jj diff --git -r @` to inspect the changes."
+      };
+    case "jj-last":
+      return {
+        target: "the previous JJ change",
+        inspect: "Run `jj diff --git -r @-` to inspect the changes."
+      };
+    case "jj-line": {
+      const base = defaultBranch || JJ_TRUNK_REVSET;
+      const baseRevset = jjLineBaseRevset(base);
+      return {
+        target: `the JJ line of work against \`${base}\``,
+        inspect: `Run \`jj diff --git --from ${shellQuote(baseRevset)} --to @\` to inspect the changes.`
+      };
+    }
+    case "jj-all":
+      return {
+        target: "all files in the JJ workspace",
+        inspect: "Run `jj diff --git --from 'root()' --to @` to inspect the changes."
+      };
+    default:
+      return null;
+  }
+}
+function normalizeLocalDiffType(diffType) {
+  const worktree = parseWorktreeDiffType(diffType);
+  return worktree?.subType ?? diffType;
+}
+function shellQuote(value) {
+  return `'${value.replaceAll("'", "'\\''")}'`;
 }
 
 // ../server/tour/tour-review.ts
@@ -65274,7 +66026,7 @@ should reference at least one stop.
 
 ## Pipeline
 
-1. Read the full diff (git diff or inlined patch).
+1. Read the full diff (git diff, jj diff, or inlined patch).
 2. Read CLAUDE.md and README.md for project context.
 3. Read commit messages (git log --oneline) and PR title/body if available.
 4. Identify logical groupings of change (cross-file when appropriate). These
@@ -65344,36 +66096,18 @@ function buildTourUserMessage(patch, diffType, options, prMetadata) {
     return [prMetadata.url, "", "Walk the reviewer through this PR as a guided tour."].join(`
 `);
   }
-  const effectiveDiffType = diffType.startsWith("worktree:") ? diffType.split(":").pop() || "uncommitted" : diffType;
-  switch (effectiveDiffType) {
-    case "uncommitted":
-      return "Walk the reviewer through the current code changes (staged, unstaged, and untracked files) as a guided tour.";
-    case "staged":
-      return "Walk the reviewer through the currently staged code changes (`git diff --staged`) as a guided tour.";
-    case "unstaged":
-      return "Walk the reviewer through the unstaged code changes (tracked modifications and untracked files) as a guided tour.";
-    case "last-commit":
-      return "Walk the reviewer through the code changes introduced in the last commit (`git diff HEAD~1..HEAD`) as a guided tour.";
-    case "branch": {
-      const base = options?.defaultBranch || "main";
-      return `Walk the reviewer through the code changes against the base branch '${base}' as a guided tour. Run \`git diff ${base}..HEAD\` to inspect the changes.`;
-    }
-    case "merge-base": {
-      const base = options?.defaultBranch || "main";
-      return `Walk the reviewer through the PR-style diff against base '${base}' as a guided tour. First find the common ancestor with \`git merge-base ${base} HEAD\`, then run \`git diff <merge-base>..HEAD\` using that commit to inspect only the changes introduced on this branch (matches GitHub's PR view).`;
-    }
-    case "all":
-      return "Walk the reviewer through every file in the repository as a guided tour. All files are shown as additions (diffed against an empty tree).";
-    default:
-      return [
-        "Walk the reviewer through the following code changes as a guided tour.",
-        "",
-        "```diff",
-        patch,
-        "```"
-      ].join(`
-`);
+  const instruction = getLocalDiffInstruction(diffType, options?.defaultBranch);
+  if (instruction) {
+    return `Walk the reviewer through ${instruction.target} as a guided tour. ${instruction.inspect}`;
   }
+  return [
+    "Walk the reviewer through the following code changes as a guided tour.",
+    "",
+    "```diff",
+    patch,
+    "```"
+  ].join(`
+`);
 }
 function buildTourClaudeCommand(prompt, model = "sonnet", effort) {
   const allowedTools = [
@@ -65394,6 +66128,13 @@ function buildTourClaudeCommand(prompt, model = "sonnet", effort) {
     "Bash(git remote:*)",
     "Bash(git rev-parse:*)",
     "Bash(git show-ref:*)",
+    "Bash(jj status:*)",
+    "Bash(jj diff:*)",
+    "Bash(jj log:*)",
+    "Bash(jj show:*)",
+    "Bash(jj file show:*)",
+    "Bash(jj cat:*)",
+    "Bash(jj bookmark list:*)",
     "Bash(gh pr view:*)",
     "Bash(gh pr diff:*)",
     "Bash(gh pr list:*)",
@@ -65597,8 +66338,8 @@ function hostnameArgs(host, args) {
   }
   return args;
 }
-async function checkGhAuth(runtime2, host) {
-  const result = await runtime2.runCommand("gh", hostnameArgs(host, ["auth", "status"]));
+async function checkGhAuth(runtime3, host) {
+  const result = await runtime3.runCommand("gh", hostnameArgs(host, ["auth", "status"]));
   if (result.exitCode !== 0) {
     const stderr = result.stderr.trim();
     const hostHint = host !== "github.com" ? ` --hostname ${host}` : "";
@@ -65606,9 +66347,9 @@ async function checkGhAuth(runtime2, host) {
 ${stderr}`);
   }
 }
-async function getGhUser(runtime2, host) {
+async function getGhUser(runtime3, host) {
   try {
-    const result = await runtime2.runCommand("gh", hostnameArgs(host, ["api", "user", "--jq", ".login"]));
+    const result = await runtime3.runCommand("gh", hostnameArgs(host, ["api", "user", "--jq", ".login"]));
     if (result.exitCode === 0 && result.stdout.trim()) {
       return result.stdout.trim();
     }
@@ -65617,17 +66358,17 @@ async function getGhUser(runtime2, host) {
     return null;
   }
 }
-async function fetchGhPR(runtime2, ref) {
+async function fetchGhPR(runtime3, ref) {
   const repo = repoFlag(ref);
   const [diffResult, viewResult, repoResult] = await Promise.all([
-    runtime2.runCommand("gh", [
+    runtime3.runCommand("gh", [
       "pr",
       "diff",
       String(ref.number),
       "--repo",
       repo
     ]),
-    runtime2.runCommand("gh", [
+    runtime3.runCommand("gh", [
       "pr",
       "view",
       String(ref.number),
@@ -65636,7 +66377,7 @@ async function fetchGhPR(runtime2, ref) {
       "--json",
       "id,title,author,baseRefName,headRefName,baseRefOid,headRefOid,url"
     ]),
-    runtime2.runCommand("gh", [
+    runtime3.runCommand("gh", [
       "repo",
       "view",
       repo,
@@ -65655,7 +66396,7 @@ async function fetchGhPR(runtime2, ref) {
   const raw2 = JSON.parse(viewResult.stdout);
   let mergeBaseSha;
   try {
-    const compareResult = await runtime2.runCommand("gh", hostnameArgs(ref.host, [
+    const compareResult = await runtime3.runCommand("gh", hostnameArgs(ref.host, [
       "api",
       `repos/${ref.owner}/${ref.repo}/compare/${raw2.baseRefOid}...${raw2.headRefOid}`,
       "--jq",
@@ -65742,9 +66483,9 @@ function parseGhPRContext(raw2) {
     }))
   };
 }
-async function fetchGhPRContext(runtime2, ref) {
+async function fetchGhPRContext(runtime3, ref) {
   const repo = repoFlag(ref);
-  const result = await runtime2.runCommand("gh", [
+  const result = await runtime3.runCommand("gh", [
     "pr",
     "view",
     String(ref.number),
@@ -65759,7 +66500,7 @@ async function fetchGhPRContext(runtime2, ref) {
   const raw2 = JSON.parse(result.stdout);
   const context = parseGhPRContext(raw2);
   try {
-    context.reviewThreads = await fetchGhReviewThreads(runtime2, ref);
+    context.reviewThreads = await fetchGhReviewThreads(runtime3, ref);
   } catch {
     context.reviewThreads = [];
   }
@@ -65793,8 +66534,8 @@ query($owner: String!, $repo: String!, $number: Int!) {
     }
   }
 }`;
-async function fetchGhReviewThreads(runtime2, ref) {
-  const result = await runtime2.runCommand("gh", hostnameArgs(ref.host, [
+async function fetchGhReviewThreads(runtime3, ref) {
+  const result = await runtime3.runCommand("gh", hostnameArgs(ref.host, [
     "api",
     "graphql",
     "-f",
@@ -65830,8 +66571,8 @@ async function fetchGhReviewThreads(runtime2, ref) {
     })) : []
   }));
 }
-async function fetchGhPRFileContent(runtime2, ref, sha, filePath) {
-  const result = await runtime2.runCommand("gh", hostnameArgs(ref.host, [
+async function fetchGhPRFileContent(runtime3, ref, sha, filePath) {
+  const result = await runtime3.runCommand("gh", hostnameArgs(ref.host, [
     "api",
     `repos/${ref.owner}/${ref.repo}/contents/${encodeApiFilePath(filePath)}?ref=${sha}`,
     "--jq",
@@ -65849,7 +66590,7 @@ async function fetchGhPRFileContent(runtime2, ref, sha, filePath) {
     return null;
   }
 }
-async function fetchGhPRViewedFiles(runtime2, ref) {
+async function fetchGhPRViewedFiles(runtime3, ref) {
   const query = `
     query($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
       repository(owner: $owner, name: $repo) {
@@ -65886,7 +66627,7 @@ async function fetchGhPRViewedFiles(runtime2, ref) {
     if (cursor) {
       args.push("-F", `cursor=${cursor}`);
     }
-    const res = await runtime2.runCommand("gh", args);
+    const res = await runtime3.runCommand("gh", args);
     if (res.exitCode !== 0) {
       throw new Error(`Failed to fetch PR viewed files: ${res.stderr.trim() || `exit code ${res.exitCode}`}`);
     }
@@ -65904,7 +66645,7 @@ async function fetchGhPRViewedFiles(runtime2, ref) {
   } while (cursor !== null);
   return result;
 }
-async function markGhFilesViewed(runtime2, ref, prNodeId, filePaths, viewed) {
+async function markGhFilesViewed(runtime3, ref, prNodeId, filePaths, viewed) {
   if (filePaths.length === 0)
     return;
   const mutationName = viewed ? "markFileAsViewed" : "unmarkFileAsViewed";
@@ -65915,7 +66656,7 @@ async function markGhFilesViewed(runtime2, ref, prNodeId, filePaths, viewed) {
       }
     }
   `;
-  const results = await Promise.allSettled(filePaths.map((path2) => runtime2.runCommandWithInput ? runtime2.runCommand("gh", hostnameArgs(ref.host, [
+  const results = await Promise.allSettled(filePaths.map((path2) => runtime3.runCommandWithInput ? runtime3.runCommand("gh", hostnameArgs(ref.host, [
     "api",
     "graphql",
     "-f",
@@ -65930,7 +66671,7 @@ async function markGhFilesViewed(runtime2, ref, prNodeId, filePaths, viewed) {
     throw new Error(`Failed to ${mutationName} all files: ${failures[0].reason}`);
   }
 }
-async function submitGhPRReview(runtime2, ref, headSha, action, body3, fileComments) {
+async function submitGhPRReview(runtime3, ref, headSha, action, body3, fileComments) {
   const payload = JSON.stringify({
     commit_id: headSha,
     body: body3,
@@ -65939,8 +66680,8 @@ async function submitGhPRReview(runtime2, ref, headSha, action, body3, fileComme
   });
   const endpoint = `repos/${ref.owner}/${ref.repo}/pulls/${ref.number}/reviews`;
   let result;
-  if (runtime2.runCommandWithInput) {
-    result = await runtime2.runCommandWithInput("gh", hostnameArgs(ref.host, ["api", endpoint, "--method", "POST", "--input", "-"]), payload);
+  if (runtime3.runCommandWithInput) {
+    result = await runtime3.runCommandWithInput("gh", hostnameArgs(ref.host, ["api", endpoint, "--method", "POST", "--input", "-"]), payload);
   } else {
     throw new Error("Runtime does not support stdin input; cannot submit PR review");
   }
@@ -65961,9 +66702,9 @@ query($owner: String!, $repo: String!, $${varName}: String!) {
   }
 }`;
 }
-async function queryPRsByRef(runtime2, ref, kind, refName) {
+async function queryPRsByRef(runtime3, ref, kind, refName) {
   const varName = kind === "head" ? "headRefName" : "baseRefName";
-  const result = await runtime2.runCommand("gh", hostnameArgs(ref.host, [
+  const result = await runtime3.runCommand("gh", hostnameArgs(ref.host, [
     "api",
     "graphql",
     "-f",
@@ -65981,7 +66722,7 @@ async function queryPRsByRef(runtime2, ref, kind, refName) {
   const prs = data?.data?.repository?.pullRequests?.nodes;
   return Array.isArray(prs) ? prs : [];
 }
-async function fetchGhPRStack(runtime2, ref, metadata) {
+async function fetchGhPRStack(runtime3, ref, metadata) {
   if (metadata.platform !== "github")
     return null;
   const defaultBranch = metadata.defaultBranch;
@@ -66001,7 +66742,7 @@ async function fetchGhPRStack(runtime2, ref, metadata) {
   for (let i3 = 0;i3 < maxDepth; i3++) {
     if (nextHead === defaultBranch)
       break;
-    const prs = await queryPRsByRef(runtime2, ref, "head", nextHead);
+    const prs = await queryPRsByRef(runtime3, ref, "head", nextHead);
     if (prs.length === 0) {
       ancestors.push({ branch: nextHead, isCurrent: false, isDefaultBranch: false });
       break;
@@ -66021,7 +66762,7 @@ async function fetchGhPRStack(runtime2, ref, metadata) {
   const descendants = [];
   let nextBase = metadata.headBranch;
   for (let i3 = 0;i3 < maxDepth; i3++) {
-    const prs = await queryPRsByRef(runtime2, ref, "base", nextBase);
+    const prs = await queryPRsByRef(runtime3, ref, "base", nextBase);
     if (prs.length === 0)
       break;
     const pr = prs[0];
@@ -66044,8 +66785,8 @@ async function fetchGhPRStack(runtime2, ref, metadata) {
   ];
   return { nodes };
 }
-async function fetchGhPRList(runtime2, ref) {
-  const result = await runtime2.runCommand("gh", [
+async function fetchGhPRList(runtime3, ref) {
+  const result = await runtime3.runCommand("gh", [
     "pr",
     "list",
     "--repo",
@@ -66113,12 +66854,12 @@ ${d2.diff}`);
   }
   return parts.join("");
 }
-async function checkGlAuth(runtime2, host) {
+async function checkGlAuth(runtime3, host) {
   const args = ["auth", "status"];
   if (host !== "gitlab.com") {
     args.push("--hostname", host);
   }
-  const result = await runtime2.runCommand("glab", args);
+  const result = await runtime3.runCommand("glab", args);
   if (result.exitCode !== 0) {
     const stderr = result.stderr.trim();
     const hostHint = host !== "gitlab.com" ? ` --hostname ${host}` : "";
@@ -66126,9 +66867,9 @@ async function checkGlAuth(runtime2, host) {
 ${stderr}`);
   }
 }
-async function getGlUser(runtime2, host) {
+async function getGlUser(runtime3, host) {
   try {
-    const result = await runtime2.runCommand("glab", apiArgs(host, "/user"));
+    const result = await runtime3.runCommand("glab", apiArgs(host, "/user"));
     if (result.exitCode === 0 && result.stdout.trim()) {
       const user = JSON.parse(result.stdout);
       return user.username ?? null;
@@ -66138,11 +66879,11 @@ async function getGlUser(runtime2, host) {
     return null;
   }
 }
-async function fetchGlMR(runtime2, ref) {
+async function fetchGlMR(runtime3, ref) {
   const encoded = encodeProject(ref.projectPath);
   const [diffResult, viewResult] = await Promise.all([
-    runtime2.runCommand("glab", apiArgs(ref.host, `projects/${encoded}/merge_requests/${ref.iid}/diffs?per_page=100`, ["--paginate"])),
-    runtime2.runCommand("glab", apiArgs(ref.host, `projects/${encoded}/merge_requests/${ref.iid}`))
+    runtime3.runCommand("glab", apiArgs(ref.host, `projects/${encoded}/merge_requests/${ref.iid}/diffs?per_page=100`, ["--paginate"])),
+    runtime3.runCommand("glab", apiArgs(ref.host, `projects/${encoded}/merge_requests/${ref.iid}`))
   ]);
   if (diffResult.exitCode !== 0) {
     throw new Error(`Failed to fetch MR diff: ${diffResult.stderr.trim() || `exit code ${diffResult.exitCode}`}`);
@@ -66159,7 +66900,7 @@ async function fetchGlMR(runtime2, ref) {
   let defaultBranch;
   const projectEndpoint = typeof raw2.target_project_id === "number" ? `projects/${raw2.target_project_id}` : `projects/${encoded}`;
   try {
-    const projectResult = await runtime2.runCommand("glab", apiArgs(ref.host, projectEndpoint));
+    const projectResult = await runtime3.runCommand("glab", apiArgs(ref.host, projectEndpoint));
     if (projectResult.exitCode === 0 && projectResult.stdout.trim()) {
       const project = JSON.parse(projectResult.stdout);
       defaultBranch = project.default_branch;
@@ -66181,15 +66922,15 @@ async function fetchGlMR(runtime2, ref) {
   };
   return { metadata, rawPatch };
 }
-async function fetchGlMRContext(runtime2, ref) {
+async function fetchGlMRContext(runtime3, ref) {
   const encoded = encodeProject(ref.projectPath);
   const mrEndpoint = `projects/${encoded}/merge_requests/${ref.iid}`;
   const [mrResult, notesResult, approvalsResult, pipelinesResult, issuesResult] = await Promise.all([
-    runtime2.runCommand("glab", apiArgs(ref.host, mrEndpoint)),
-    runtime2.runCommand("glab", apiArgs(ref.host, `${mrEndpoint}/notes?sort=asc&per_page=100`)),
-    runtime2.runCommand("glab", apiArgs(ref.host, `${mrEndpoint}/approvals`)),
-    runtime2.runCommand("glab", apiArgs(ref.host, `${mrEndpoint}/pipelines?per_page=5`)),
-    runtime2.runCommand("glab", apiArgs(ref.host, `${mrEndpoint}/closes_issues`))
+    runtime3.runCommand("glab", apiArgs(ref.host, mrEndpoint)),
+    runtime3.runCommand("glab", apiArgs(ref.host, `${mrEndpoint}/notes?sort=asc&per_page=100`)),
+    runtime3.runCommand("glab", apiArgs(ref.host, `${mrEndpoint}/approvals`)),
+    runtime3.runCommand("glab", apiArgs(ref.host, `${mrEndpoint}/pipelines?per_page=5`)),
+    runtime3.runCommand("glab", apiArgs(ref.host, `${mrEndpoint}/closes_issues`))
   ]);
   const str = (v2) => typeof v2 === "string" ? v2 : "";
   const arr = (v2) => Array.isArray(v2) ? v2 : [];
@@ -66272,7 +67013,7 @@ async function fetchGlMRContext(runtime2, ref) {
       const pipelines = JSON.parse(pipelinesResult.stdout);
       if (pipelines.length > 0) {
         const latest = pipelines[0];
-        const jobsResult = await runtime2.runCommand("glab", apiArgs(ref.host, `projects/${encoded}/pipelines/${latest.id}/jobs?per_page=100`));
+        const jobsResult = await runtime3.runCommand("glab", apiArgs(ref.host, `projects/${encoded}/pipelines/${latest.id}/jobs?per_page=100`));
         if (jobsResult.exitCode === 0) {
           try {
             const jobs = JSON.parse(jobsResult.stdout);
@@ -66326,30 +67067,30 @@ async function fetchGlMRContext(runtime2, ref) {
     linkedIssues
   };
 }
-async function fetchGlFileContent(runtime2, ref, sha, filePath) {
+async function fetchGlFileContent(runtime3, ref, sha, filePath) {
   const encoded = encodeProject(ref.projectPath);
   const encodedPath = encodeApiFilePath(filePath);
-  const result = await runtime2.runCommand("glab", apiArgs(ref.host, `projects/${encoded}/repository/files/${encodedPath}/raw?ref=${sha}`));
+  const result = await runtime3.runCommand("glab", apiArgs(ref.host, `projects/${encoded}/repository/files/${encodedPath}/raw?ref=${sha}`));
   if (result.exitCode !== 0)
     return null;
   return result.stdout;
 }
-async function submitGlMRReview(runtime2, ref, headSha, action, body3, fileComments) {
-  if (!runtime2.runCommandWithInput) {
+async function submitGlMRReview(runtime3, ref, headSha, action, body3, fileComments) {
+  if (!runtime3.runCommandWithInput) {
     throw new Error("Runtime does not support stdin input; cannot submit MR review");
   }
   const encoded = encodeProject(ref.projectPath);
   const mrEndpoint = `projects/${encoded}/merge_requests/${ref.iid}`;
   if (body3 && body3.trim()) {
     const notePayload = JSON.stringify({ body: body3.trim() });
-    const noteResult = await runtime2.runCommandWithInput("glab", apiArgs(ref.host, `${mrEndpoint}/notes`, ["--method", "POST", "--input", "-", "-H", "Content-Type:application/json"]), notePayload);
+    const noteResult = await runtime3.runCommandWithInput("glab", apiArgs(ref.host, `${mrEndpoint}/notes`, ["--method", "POST", "--input", "-", "-H", "Content-Type:application/json"]), notePayload);
     if (noteResult.exitCode !== 0) {
       const msg = noteResult.stderr.trim() || noteResult.stdout.trim() || `exit code ${noteResult.exitCode}`;
       throw new Error(`Failed to post MR note: ${msg}`);
     }
   }
   if (fileComments.length > 0) {
-    const mrResult = await runtime2.runCommand("glab", apiArgs(ref.host, mrEndpoint));
+    const mrResult = await runtime3.runCommand("glab", apiArgs(ref.host, mrEndpoint));
     let baseSha = headSha;
     let startSha = headSha;
     if (mrResult.exitCode === 0 && mrResult.stdout.trim()) {
@@ -66392,7 +67133,7 @@ async function submitGlMRReview(runtime2, ref, headSha, action, body3, fileComme
         position.line_range = { start: startEntry, end: endEntry };
       }
       const payload = JSON.stringify({ body: comment2.body, position });
-      const res = await runtime2.runCommandWithInput("glab", apiArgs(ref.host, `${mrEndpoint}/discussions`, ["--method", "POST", "--input", "-", "-H", "Content-Type:application/json"]), payload);
+      const res = await runtime3.runCommandWithInput("glab", apiArgs(ref.host, `${mrEndpoint}/discussions`, ["--method", "POST", "--input", "-", "-H", "Content-Type:application/json"]), payload);
       if (res.exitCode !== 0) {
         const msg = res.stderr.trim() || res.stdout.trim() || `exit code ${res.exitCode}`;
         throw new Error(`${comment2.path}:${comment2.line}: ${msg}`);
@@ -66415,7 +67156,7 @@ ${errors.join(`
     }
   }
   if (action === "approve") {
-    const approveResult = await runtime2.runCommandWithInput("glab", apiArgs(ref.host, `${mrEndpoint}/approve`, ["--method", "POST", "--input", "-", "-H", "Content-Type:application/json"]), "{}");
+    const approveResult = await runtime3.runCommandWithInput("glab", apiArgs(ref.host, `${mrEndpoint}/approve`, ["--method", "POST", "--input", "-", "-H", "Content-Type:application/json"]), "{}");
     if (approveResult.exitCode !== 0) {
       const msg = approveResult.stderr.trim() || approveResult.stdout.trim() || `exit code ${approveResult.exitCode}`;
       throw new Error(`Failed to approve MR: ${msg}`);
@@ -66490,58 +67231,58 @@ function parsePRUrl(url) {
   }
   return null;
 }
-async function checkAuth(runtime2, ref) {
+async function checkAuth(runtime3, ref) {
   if (ref.platform === "github")
-    return checkGhAuth(runtime2, ref.host);
-  return checkGlAuth(runtime2, ref.host);
+    return checkGhAuth(runtime3, ref.host);
+  return checkGlAuth(runtime3, ref.host);
 }
-async function getUser(runtime2, ref) {
+async function getUser(runtime3, ref) {
   if (ref.platform === "github")
-    return getGhUser(runtime2, ref.host);
-  return getGlUser(runtime2, ref.host);
+    return getGhUser(runtime3, ref.host);
+  return getGlUser(runtime3, ref.host);
 }
-async function fetchPR(runtime2, ref) {
+async function fetchPR(runtime3, ref) {
   if (ref.platform === "github")
-    return fetchGhPR(runtime2, ref);
-  return fetchGlMR(runtime2, ref);
+    return fetchGhPR(runtime3, ref);
+  return fetchGlMR(runtime3, ref);
 }
-async function fetchPRContext(runtime2, ref) {
+async function fetchPRContext(runtime3, ref) {
   if (ref.platform === "github")
-    return fetchGhPRContext(runtime2, ref);
-  return fetchGlMRContext(runtime2, ref);
+    return fetchGhPRContext(runtime3, ref);
+  return fetchGlMRContext(runtime3, ref);
 }
-async function fetchPRFileContent(runtime2, ref, sha, filePath) {
+async function fetchPRFileContent(runtime3, ref, sha, filePath) {
   if (ref.platform === "github")
-    return fetchGhPRFileContent(runtime2, ref, sha, filePath);
-  return fetchGlFileContent(runtime2, ref, sha, filePath);
+    return fetchGhPRFileContent(runtime3, ref, sha, filePath);
+  return fetchGlFileContent(runtime3, ref, sha, filePath);
 }
-async function submitPRReview(runtime2, ref, headSha, action, body3, fileComments) {
+async function submitPRReview(runtime3, ref, headSha, action, body3, fileComments) {
   if (ref.platform === "github")
-    return submitGhPRReview(runtime2, ref, headSha, action, body3, fileComments);
-  return submitGlMRReview(runtime2, ref, headSha, action, body3, fileComments);
+    return submitGhPRReview(runtime3, ref, headSha, action, body3, fileComments);
+  return submitGlMRReview(runtime3, ref, headSha, action, body3, fileComments);
 }
-async function fetchPRViewedFiles(runtime2, ref) {
+async function fetchPRViewedFiles(runtime3, ref) {
   if (ref.platform === "github")
-    return fetchGhPRViewedFiles(runtime2, ref);
+    return fetchGhPRViewedFiles(runtime3, ref);
   return {};
 }
-async function markPRFilesViewed(runtime2, ref, prNodeId, filePaths, viewed) {
+async function markPRFilesViewed(runtime3, ref, prNodeId, filePaths, viewed) {
   if (ref.platform === "github")
-    return markGhFilesViewed(runtime2, ref, prNodeId, filePaths, viewed);
+    return markGhFilesViewed(runtime3, ref, prNodeId, filePaths, viewed);
 }
-async function fetchPRStack(runtime2, ref, metadata) {
+async function fetchPRStack(runtime3, ref, metadata) {
   if (ref.platform === "github")
-    return fetchGhPRStack(runtime2, ref, metadata);
+    return fetchGhPRStack(runtime3, ref, metadata);
   return null;
 }
-async function fetchPRList(runtime2, ref) {
+async function fetchPRList(runtime3, ref) {
   if (ref.platform === "github")
-    return fetchGhPRList(runtime2, ref);
+    return fetchGhPRList(runtime3, ref);
   return [];
 }
 
 // ../server/pr.ts
-var runtime2 = {
+var runtime3 = {
   async runCommand(cmd, args) {
     const proc = Bun.spawn([cmd, ...args], {
       stdout: "pipe",
@@ -66572,34 +67313,34 @@ var runtime2 = {
 };
 var parsePRUrl2 = parsePRUrl;
 function checkPRAuth(ref) {
-  return checkAuth(runtime2, ref);
+  return checkAuth(runtime3, ref);
 }
 function getPRUser(ref) {
-  return getUser(runtime2, ref);
+  return getUser(runtime3, ref);
 }
 function fetchPR2(ref) {
-  return fetchPR(runtime2, ref);
+  return fetchPR(runtime3, ref);
 }
 function fetchPRContext2(ref) {
-  return fetchPRContext(runtime2, ref);
+  return fetchPRContext(runtime3, ref);
 }
 function fetchPRFileContent2(ref, sha, filePath) {
-  return fetchPRFileContent(runtime2, ref, sha, filePath);
+  return fetchPRFileContent(runtime3, ref, sha, filePath);
 }
 function submitPRReview2(ref, headSha, action, body3, fileComments) {
-  return submitPRReview(runtime2, ref, headSha, action, body3, fileComments);
+  return submitPRReview(runtime3, ref, headSha, action, body3, fileComments);
 }
 function fetchPRViewedFiles2(ref) {
-  return fetchPRViewedFiles(runtime2, ref);
+  return fetchPRViewedFiles(runtime3, ref);
 }
 function markPRFilesViewed2(ref, prNodeId, filePaths, viewed) {
-  return markPRFilesViewed(runtime2, ref, prNodeId, filePaths, viewed);
+  return markPRFilesViewed(runtime3, ref, prNodeId, filePaths, viewed);
 }
 function fetchPRStack2(ref, metadata) {
-  return fetchPRStack(runtime2, ref, metadata);
+  return fetchPRStack(runtime3, ref, metadata);
 }
 function fetchPRList2(ref) {
-  return fetchPRList(runtime2, ref);
+  return fetchPRList(runtime3, ref);
 }
 
 // ../ai/index.ts
@@ -66857,6 +67598,7 @@ async function startReviewServer(options) {
   let prMetadata = options.prMetadata;
   const isPRMode = !!prMetadata;
   const hasLocalAccess = !!gitContext;
+  const sessionVcsType = gitContext?.vcsType;
   let draftKey = contentHash(options.rawPatch);
   const editorAnnotations = createEditorAnnotationHandler();
   const externalAnnotations = createExternalAnnotationHandler("review");
@@ -66876,10 +67618,14 @@ async function startReviewServer(options) {
   if (isPRMode && prMetadata)
     prSwitchCache.set(prMetadata.url, { metadata: prMetadata, rawPatch: options.rawPatch });
   const prStackTreeCache = new Map;
-  let currentBase = options.initialBase || gitContext?.defaultBranch || "main";
+  const detectedCompareTarget = () => gitContext?.defaultBranch || gitContext?.compareTarget?.fallback || "main";
+  let currentBase = options.initialBase || detectedCompareTarget();
   let baseEverSwitched = false;
+  const resolveReviewBase = (requestedBase) => {
+    return resolveBaseBranch(requestedBase, detectedCompareTarget());
+  };
   if (gitContext && !options.initialBase && !isPRMode) {
-    detectRemoteDefaultBranch(runtime, gitContext.cwd).then((remote) => {
+    detectRemoteDefaultCompareTarget(gitContext.cwd, sessionVcsType).then((remote) => {
       if (remote && !baseEverSwitched)
         currentBase = remote;
     });
@@ -66920,7 +67666,7 @@ async function startReviewServer(options) {
         });
         return built ? { ...built, prUrl: launchPrUrl, diffScope: launchDiffScope, diffContext } : built;
       }
-      const userMessage = buildCodexReviewUserMessage(currentPatch, currentDiffType, userMessageOptions, prMetadata);
+      const userMessage = buildAgentReviewUserMessage(currentPatch, currentDiffType, userMessageOptions, prMetadata);
       if (provider === "codex") {
         const model = typeof config?.model === "string" && config.model ? config.model : undefined;
         const reasoningEffort = typeof config?.reasoningEffort === "string" && config.reasoningEffort ? config.reasoningEffort : undefined;
@@ -67073,6 +67819,12 @@ async function startReviewServer(options) {
   const wslFlag = await isWSL();
   const gitUser = detectGitUser();
   let repoInfo = isPRMode && prMetadata ? { display: getDisplayRepo(prMetadata), branch: `${getMRLabel(prMetadata)} ${getMRNumberLabel(prMetadata)}` } : await getRepoInfo();
+  if (gitContext?.repository?.displayFallback) {
+    repoInfo = {
+      ...repoInfo,
+      display: repoInfo?.display || gitContext.repository.displayFallback
+    };
+  }
   let prRef = isPRMode && prMetadata ? prRefFromMetadata(prMetadata) : null;
   const platformUser = prRef ? await getPRUser(prRef) : null;
   let prStackInfo = prMetadata ? getPRStackInfo(prMetadata) : null;
@@ -67097,8 +67849,8 @@ async function startReviewServer(options) {
     } catch {}
   }
   let resolveDecision;
-  const decisionPromise = new Promise((resolve5) => {
-    resolveDecision = resolve5;
+  const decisionPromise = new Promise((resolve6) => {
+    resolveDecision = resolve6;
   });
   let server2 = null;
   for (let attempt = 1;attempt <= MAX_RETRIES2; attempt++) {
@@ -67167,9 +67919,8 @@ async function startReviewServer(options) {
               if (typeof body3.hideWhitespace === "boolean") {
                 currentHideWhitespace = body3.hideWhitespace;
               }
-              const detectedBase = gitContext?.defaultBranch || "main";
               const requestedBase = typeof body3.base === "string" ? body3.base : undefined;
-              const base = resolveBaseBranch(requestedBase, detectedBase);
+              const base = resolveReviewBase(requestedBase);
               const defaultCwd = gitContext?.cwd;
               const result = await runVcsDiff(newDiffType, base, defaultCwd, {
                 hideWhitespace: currentHideWhitespace
@@ -67184,7 +67935,7 @@ async function startReviewServer(options) {
               if (gitContext) {
                 try {
                   const effectiveCwd = resolveVcsCwd(newDiffType, gitContext.cwd);
-                  updatedContext = await getVcsContext(effectiveCwd);
+                  updatedContext = await getVcsContext(effectiveCwd, sessionVcsType);
                 } catch {}
               }
               return Response.json({
@@ -67382,8 +68133,8 @@ async function startReviewServer(options) {
               return Response.json(result);
             }
             if (hasLocalAccess) {
-              const detectedBase = gitContext?.defaultBranch || "main";
-              const base = resolveBaseBranch(url.searchParams.get("base") ?? undefined, detectedBase);
+              const requestedBase = url.searchParams.get("base") ?? undefined;
+              const base = resolveReviewBase(requestedBase);
               const defaultCwd = gitContext?.cwd;
               const result = await getVcsFileContentsForDiff(currentDiffType, base, filePath, oldPath, defaultCwd);
               return Response.json(result);
@@ -67399,7 +68150,8 @@ async function startReviewServer(options) {
             return Response.json({ error: "No file access available" }, { status: 400 });
           }
           if (url.pathname === "/api/git-add" && req.method === "POST") {
-            if (isPRMode || !canStageFiles(currentDiffType)) {
+            const stageCwd = resolveVcsCwd(currentDiffType, gitContext?.cwd);
+            if (isPRMode || !await canStageFiles(currentDiffType, stageCwd)) {
               return Response.json({ error: "Staging not available" }, { status: 400 });
             }
             try {
@@ -67407,11 +68159,10 @@ async function startReviewServer(options) {
               if (!body3.filePath) {
                 return Response.json({ error: "Missing filePath" }, { status: 400 });
               }
-              const cwd = resolveVcsCwd(currentDiffType, gitContext?.cwd);
               if (body3.undo) {
-                await unstageFile(currentDiffType, body3.filePath, cwd);
+                await unstageFile(currentDiffType, body3.filePath, stageCwd);
               } else {
-                await stageFile(currentDiffType, body3.filePath, cwd);
+                await stageFile(currentDiffType, body3.filePath, stageCwd);
               }
               return Response.json({ ok: true });
             } catch (err) {
@@ -67606,6 +68357,7 @@ import { dirname, resolve as resolvePath2 } from "path";
 var MAX_RETRIES3 = 5;
 var RETRY_DELAY_MS3 = 500;
 async function startAnnotateServer(options) {
+  warmFileListCache(process.cwd(), "code");
   const {
     markdown,
     filePath,
@@ -67630,8 +68382,8 @@ async function startAnnotateServer(options) {
   const externalAnnotations = createExternalAnnotationHandler("plan");
   const repoInfo = await getRepoInfo();
   let resolveDecision;
-  const decisionPromise = new Promise((resolve5) => {
-    resolveDecision = resolve5;
+  const decisionPromise = new Promise((resolve6) => {
+    resolveDecision = resolve6;
   });
   let server2 = null;
   for (let attempt = 1;attempt <= MAX_RETRIES3; attempt++) {
@@ -67688,6 +68440,9 @@ async function startAnnotateServer(options) {
               return handleDoc(new Request(docUrl.toString()));
             }
             return handleDoc(req);
+          }
+          if (url.pathname === "/api/doc/exists" && req.method === "POST") {
+            return handleDocExists(req);
           }
           if (url.pathname === "/api/obsidian/vaults") {
             return handleObsidianVaults();
@@ -67857,11 +68612,11 @@ function getConfiguredPrompt(options) {
   const runtimeFallback = options.runtime ? options.runtimeFallbacks?.[options.runtime] : undefined;
   return runtimePrompt ?? genericPrompt ?? runtimeFallback ?? options.fallback;
 }
-function getReviewApprovedPrompt(runtime3, config) {
+function getReviewApprovedPrompt(runtime4, config) {
   return getConfiguredPrompt({
     section: "review",
     key: "approved",
-    runtime: runtime3,
+    runtime: runtime4,
     config,
     fallback: DEFAULT_REVIEW_APPROVED_PROMPT
   });
@@ -67874,21 +68629,21 @@ Please address this feedback.`,
 
 Please address this feedback.`
 };
-function getReviewDeniedSuffix(runtime3, config) {
+function getReviewDeniedSuffix(runtime4, config) {
   return getConfiguredPrompt({
     section: "review",
     key: "denied",
-    runtime: runtime3,
+    runtime: runtime4,
     config,
     fallback: DEFAULT_REVIEW_DENIED_SUFFIX,
     runtimeFallbacks: REVIEW_DENIED_RUNTIME_DEFAULTS
   });
 }
-function getAnnotateFileFeedbackPrompt(runtime3, config, vars) {
+function getAnnotateFileFeedbackPrompt(runtime4, config, vars) {
   const template = getConfiguredPrompt({
     section: "annotate",
     key: "fileFeedback",
-    runtime: runtime3,
+    runtime: runtime4,
     config,
     fallback: DEFAULT_ANNOTATE_FILE_FEEDBACK_PROMPT
   });

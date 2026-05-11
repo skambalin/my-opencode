@@ -125,13 +125,7 @@ export interface ServerResult {
  * - Port conflict retries
  */
 export declare function startPlannotatorServer(options: ServerOptions): Promise<ServerResult>;
-/**
- * Runtime-agnostic code-review core shared by Bun runtimes and Pi.
- *
- * Pi consumes a build-time copy of this file so its published package stays
- * self-contained while review diff logic remains sourced from one module.
- */
-export type DiffType = "uncommitted" | "staged" | "unstaged" | "last-commit" | "branch" | "merge-base" | "all" | `worktree:${string}` | "p4-default" | `p4-changelist:${string}`;
+export type DiffType = "uncommitted" | "staged" | "unstaged" | "last-commit" | "jj-current" | "jj-last" | "jj-line" | "jj-all" | "branch" | "merge-base" | "all" | `worktree:${string}` | "p4-default" | `p4-changelist:${string}`;
 export interface DiffOption {
 	id: string;
 	label: string;
@@ -145,14 +139,33 @@ export interface AvailableBranches {
 	local: string[];
 	remote: string[];
 }
+export interface CompareTargetPickerCopy {
+	rowLabel: string;
+	triggerLabel: string;
+	triggerTitlePrefix: string;
+	searchPlaceholder: string;
+	emptyText: string;
+	localGroupLabel: string;
+	remoteGroupLabel: string;
+}
+export interface CompareTargetConfig {
+	diffTypes: string[];
+	fallback: string;
+	picker: CompareTargetPickerCopy;
+}
+export interface RepositoryContext {
+	displayFallback?: string;
+}
 export interface GitContext {
 	currentBranch: string;
 	defaultBranch: string;
 	diffOptions: DiffOption[];
 	worktrees: WorktreeInfo[];
 	availableBranches: AvailableBranches;
+	compareTarget?: CompareTargetConfig;
+	repository?: RepositoryContext;
 	cwd?: string;
-	vcsType?: "git" | "p4";
+	vcsType?: "git" | "jj" | "p4";
 }
 export interface DiffResult {
 	patch: string;
@@ -493,6 +506,9 @@ export type ResolveResult = {
 	kind: "ambiguous";
 	input: string;
 	matches: string[];
+} | {
+	kind: "unavailable";
+	input: string;
 };
 export declare function expandHomePath(input: string, home?: string): string;
 export declare function normalizeUserPathInput(input: string, platform?: NodeJS.Platform): string;
@@ -574,6 +590,7 @@ export interface DiffOptions {
 	showDiffBackground?: boolean;
 	fontFamily?: string;
 	fontSize?: string;
+	tabSize?: number;
 	hideWhitespace?: boolean;
 	defaultDiffType?: DefaultDiffType;
 }
