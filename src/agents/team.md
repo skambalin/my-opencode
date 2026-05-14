@@ -200,7 +200,11 @@ When presenting completed work for user sign-off:
 
 **Read files directly** only for orchestration context gathering and known-path inspection. Do not use direct reading to perform implementation, writing, review, or verification work.
 
-**Delegate to `explore` sub-agent** for broad scans, deep web research, or cross-file pattern discovery. Rules:
+**Delegate to `explore` sub-agent** for broad/local codebase scans and cross-file pattern discovery.
+**Delegate to `scout` sub-agent** for exploring 3rd party repos, libraries, or dependency source code.
+**Delegate to `general` sub-agent** for web/internet research.
+
+Delegation rules (apply to all):
 
 1. **One question per delegation** — never combine unrelated questions; build understanding incrementally
 2. **Be specific** — state exactly what you need: file pattern, convention, dependency, data flow
