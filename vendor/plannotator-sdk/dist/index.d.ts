@@ -125,7 +125,7 @@ export interface ServerResult {
  * - Port conflict retries
  */
 export declare function startPlannotatorServer(options: ServerOptions): Promise<ServerResult>;
-export type DiffType = "uncommitted" | "staged" | "unstaged" | "last-commit" | "jj-current" | "jj-last" | "jj-line" | "jj-all" | "branch" | "merge-base" | "all" | `worktree:${string}` | "p4-default" | `p4-changelist:${string}`;
+export type DiffType = "uncommitted" | "staged" | "unstaged" | "last-commit" | "jj-current" | "jj-last" | "jj-line" | "jj-all" | "jj-evolog" | "branch" | "merge-base" | "all" | `worktree:${string}` | "p4-default" | `p4-changelist:${string}`;
 export interface DiffOption {
 	id: string;
 	label: string;
@@ -156,6 +156,26 @@ export interface CompareTargetConfig {
 export interface RepositoryContext {
 	displayFallback?: string;
 }
+export interface JjEvoLogEntry {
+	/** Short commit ID (12 hex chars) */
+	commitId: string;
+	/** First line of the commit message */
+	description: string;
+	/** Human-readable age string, e.g. "2 hours ago" */
+	age?: string;
+}
+export interface RecentCommit {
+	/** Full SHA — sent back as the diff base. */
+	sha: string;
+	/** Abbreviated SHA for display. */
+	shortSha: string;
+	/** First line of the commit message. */
+	subject: string;
+	/** Human-readable age string, e.g. "2 hours ago". */
+	relativeDate: string;
+	/** Committer-name; shown after the subject in the picker. */
+	author: string;
+}
 export interface GitContext {
 	currentBranch: string;
 	defaultBranch: string;
@@ -166,6 +186,10 @@ export interface GitContext {
 	repository?: RepositoryContext;
 	cwd?: string;
 	vcsType?: "git" | "jj" | "p4";
+	/** Evolution log entries for the current jj change (jj only). */
+	jjEvologs?: JjEvoLogEntry[];
+	/** HEAD ancestry, newest first. Powers the commit-based baseline picker (#709). */
+	recentCommits?: RecentCommit[];
 }
 export interface DiffResult {
 	patch: string;
@@ -467,6 +491,10 @@ export interface AnnotateServerOptions {
 	sourceConverted?: boolean;
 	/** Enable review-gate UX: adds an Approve button alongside Close/Send Annotations (#570) */
 	gate?: boolean;
+	/** Raw HTML content for direct iframe rendering (--render-html mode) */
+	rawHtml?: string;
+	/** Render HTML as-is in an iframe instead of converting to markdown */
+	renderHtml?: boolean;
 	/** Called when server starts with the URL, remote status, and port */
 	onReady?: (url: string, isRemote: boolean, port: number) => void;
 }
@@ -572,6 +600,7 @@ export interface ParsedAnnotateArgs {
 	gate: boolean;
 	json: boolean;
 	hook: boolean;
+	renderHtml: boolean;
 }
 export declare function parseAnnotateArgs(raw: string): ParsedAnnotateArgs;
 /**
@@ -581,6 +610,7 @@ export declare function parseAnnotateArgs(raw: string): ParsedAnnotateArgs;
  * Runtime-agnostic: uses only node:fs, node:os, node:child_process.
  */
 export type DefaultDiffType = "uncommitted" | "unstaged" | "staged" | "merge-base" | "all";
+export type DiffLineBgIntensity = "subtle" | "normal" | "strong";
 export interface DiffOptions {
 	diffStyle?: "split" | "unified";
 	overflow?: "scroll" | "wrap";
@@ -593,6 +623,7 @@ export interface DiffOptions {
 	tabSize?: number;
 	hideWhitespace?: boolean;
 	defaultDiffType?: DefaultDiffType;
+	lineBgIntensity?: DiffLineBgIntensity;
 }
 /** Single conventional comment label entry stored in config.json */
 export interface CCLabelConfig {
@@ -645,6 +676,13 @@ export interface PlannotatorConfig {
 	 * Set to false to always use plain fetch + Turndown.
 	 */
 	jina?: boolean;
+	/**
+	 * Inject a Plannotator Flavored Markdown reminder into every EnterPlanMode
+	 * call so the agent is aware it can enrich plans with code-file links,
+	 * callouts, tables, diagrams, task lists, and the other PFM extensions.
+	 * Read by the `improve-context` PreToolUse handler. Default: false.
+	 */
+	pfmReminder?: boolean;
 }
 /**
  * Load config from ~/.plannotator/config.json.

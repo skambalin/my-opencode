@@ -46441,7 +46441,7 @@ function getServerPort() {
   const envPort = process.env.PLANNOTATOR_PORT;
   if (envPort) {
     const parsed = parseInt(envPort, 10);
-    if (!isNaN(parsed) && parsed > 0 && parsed < 65536) {
+    if (!isNaN(parsed) && parsed >= 0 && parsed < 65536) {
       return parsed;
     }
     console.error(`[Plannotator] Warning: Invalid PLANNOTATOR_PORT "${envPort}", using default`);
@@ -46673,10 +46673,28 @@ var IMPLAUSIBLE_CHARS = /[{},*?\s]/;
 function isPlausibleCodeFilePath(input) {
   return !IMPLAUSIBLE_CHARS.test(input);
 }
+var LINE_SUFFIX_RE = /:(\d+)(?:-(\d+))?$/;
+function parseCodePath(input) {
+  const clean = input.replace(/#.*$/, "");
+  const m = clean.match(LINE_SUFFIX_RE);
+  if (!m)
+    return { filePath: clean };
+  let line = Number.parseInt(m[1], 10);
+  let lineEnd = m[2] ? Number.parseInt(m[2], 10) : undefined;
+  if (lineEnd != null && lineEnd < line) {
+    const tmp = line;
+    line = lineEnd;
+    lineEnd = tmp;
+  }
+  return { filePath: clean.replace(LINE_SUFFIX_RE, ""), line, lineEnd };
+}
+function stripLineRef(input) {
+  return input.replace(/#.*$/, "").replace(LINE_SUFFIX_RE, "");
+}
 function isCodeFilePath(input) {
   if (!isPlausibleCodeFilePath(input))
     return false;
-  return CODE_FILE_REGEX.test(input.replace(/#.*$/, "")) && !input.startsWith("http://") && !input.startsWith("https://");
+  return CODE_FILE_REGEX.test(stripLineRef(input)) && !input.startsWith("http://") && !input.startsWith("https://");
 }
 
 // ../shared/resolve-file.ts
@@ -47475,6 +47493,122 @@ function resolveUseJina(cliNoJina, config) {
     return config.jina;
   return true;
 }
+// ../shared/improvement-hooks.ts
+import { homedir as homedir4 } from "os";
+import { join as join6 } from "path";
+import { readFileSync as readFileSync4, statSync as statSync3 } from "fs";
+var HOOKS_BASE_DIR = join6(homedir4(), ".plannotator", "hooks");
+var LEGACY_BASE_DIR = join6(homedir4(), ".plannotator");
+var MAX_FILE_SIZE = 50 * 1024;
+var KNOWN_HOOKS = {
+  "enterplanmode-improve": {
+    path: "compound/enterplanmode-improve-hook.txt",
+    legacyPath: "compound/enterplanmode-improve-hook.txt"
+  }
+};
+function getImprovementHookExpectedPath(hookName) {
+  const entry = KNOWN_HOOKS[hookName];
+  if (!entry)
+    return null;
+  return join6(HOOKS_BASE_DIR, entry.path);
+}
+function fileExists2(path) {
+  try {
+    statSync3(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function tryReadHookFile(filePath, hookName) {
+  try {
+    const stat = statSync3(filePath);
+    if (!stat.isFile() || stat.size === 0 || stat.size > MAX_FILE_SIZE)
+      return null;
+    const content = readFileSync4(filePath, "utf-8").trim();
+    if (!content)
+      return null;
+    return { content, hookName, filePath };
+  } catch {
+    return null;
+  }
+}
+function readImprovementHook(hookName) {
+  const entry = KNOWN_HOOKS[hookName];
+  if (!entry)
+    return null;
+  const newPath = join6(HOOKS_BASE_DIR, entry.path);
+  if (fileExists2(newPath)) {
+    return tryReadHookFile(newPath, hookName);
+  }
+  const legacyFilePath = join6(LEGACY_BASE_DIR, entry.legacyPath);
+  return tryReadHookFile(legacyFilePath, hookName);
+}
+
+// ../shared/pfm-reminder.ts
+function composeImproveContext(input) {
+  const sections = [];
+  if (input.pfmEnabled) {
+    sections.push(PFM_REMINDER);
+  }
+  if (input.improvementHookContent) {
+    sections.push([
+      "[Plannotator Improvement Hook]",
+      "The following corrective instructions were generated from analysis of previous plan denial patterns.",
+      `Apply these guidelines when writing your plan:
+`,
+      input.improvementHookContent
+    ].join(`
+`));
+  }
+  if (sections.length === 0)
+    return null;
+  return sections.join(`
+
+---
+
+`);
+}
+var PFM_REMINDER = `[Plannotator Flavored Markdown]
+This plan will be reviewed in Plannotator, which renders GitHub Flavored Markdown plus the extensions below. Use these features when they make the plan clearer for the reviewer \u2014 don't force them in for their own sake.
+
+Code-file links (highest leverage)
+Reference real source files inline. Plannotator validates the path and renders a clickable badge that opens the file in the reviewer's editor \u2014 prefer this over pasting code when you just need to point at something.
+  \`packages/server/index.ts\`            backticked path
+  \`packages/server/index.ts:42\`         path with line number
+  \`packages/server/index.ts:10-20\`      line range \u2014 hover shows a code snippet preview
+  [the handler](packages/server/index.ts:42)  markdown link form
+Ambiguous paths (e.g. \`index.ts\`) still render and open a picker.
+
+Callouts and alerts
+GitHub-style alerts highlight critical context:
+  > [!NOTE]      general callout
+  > [!TIP]       suggestion
+  > [!WARNING]   watch out
+  > [!CAUTION]   risk
+  > [!IMPORTANT] must-read
+Or use directive containers for richer blocks:
+  :::tip
+  Body with **inline markdown**.
+  :::
+
+Tables
+Pipe tables are interactive \u2014 the reviewer can copy as Markdown/CSV from a hover toolbar, or expand to a sortable, filterable popout. Reach for them for comparisons, files-to-change lists, or risk summaries.
+
+Task lists
+Use \`- [ ]\` and \`- [x]\` for actionable steps the reviewer (or a follow-up agent) can tick off.
+
+Diagrams
+Code fences with \`mermaid\` or \`graphviz\` render as live diagrams. Useful for flow, state, sequence, or architecture sketches.
+
+Other extras
+  - Wiki-links: [[architecture]] auto-resolves to .md docs in the workspace
+  - Hex color swatches: #1a2bcc renders as a small color chip
+  - @username and #123 link to GitHub when a repo is detected
+  - A small set of emoji shortcodes is supported (:rocket:, :warning:, :white_check_mark:, ...)
+
+Plain prose is always fine. The point is: prefer code-file links over copy-pasted snippets, and reach for callouts or tables when structure makes the plan easier to scan.`;
+
 // ../server/shared-handlers.ts
 import { mkdirSync as mkdirSync5 } from "fs";
 
@@ -47565,7 +47699,7 @@ async function openBrowser(url, options) {
 }
 
 // ../server/image.ts
-import { resolve as resolve3, join as join6 } from "path";
+import { resolve as resolve3, join as join7 } from "path";
 import { tmpdir } from "os";
 var ALLOWED_IMAGE_EXTENSIONS = new Set([
   "png",
@@ -47580,7 +47714,7 @@ var ALLOWED_IMAGE_EXTENSIONS = new Set([
   "tif",
   "avif"
 ]);
-var UPLOAD_DIR = join6(tmpdir(), "plannotator");
+var UPLOAD_DIR = join7(tmpdir(), "plannotator");
 function getExtension(filePath) {
   const lastDot = filePath.lastIndexOf(".");
   if (lastDot === -1)
@@ -47614,12 +47748,12 @@ function validateUploadExtension(fileName) {
 }
 
 // ../shared/draft.ts
-import { homedir as homedir4 } from "os";
-import { join as join7 } from "path";
-import { mkdirSync as mkdirSync4, writeFileSync as writeFileSync3, readFileSync as readFileSync4, unlinkSync, existsSync as existsSync6 } from "fs";
+import { homedir as homedir5 } from "os";
+import { join as join8 } from "path";
+import { mkdirSync as mkdirSync4, writeFileSync as writeFileSync3, readFileSync as readFileSync5, unlinkSync, existsSync as existsSync6 } from "fs";
 import { createHash } from "crypto";
 function getDraftDir() {
-  const dir = join7(homedir4(), ".plannotator", "drafts");
+  const dir = join8(homedir5(), ".plannotator", "drafts");
   mkdirSync4(dir, { recursive: true });
   return dir;
 }
@@ -47628,20 +47762,20 @@ function contentHash(content) {
 }
 function saveDraft(key, data) {
   const dir = getDraftDir();
-  writeFileSync3(join7(dir, `${key}.json`), JSON.stringify(data), "utf-8");
+  writeFileSync3(join8(dir, `${key}.json`), JSON.stringify(data), "utf-8");
 }
 function loadDraft(key) {
-  const filePath = join7(getDraftDir(), `${key}.json`);
+  const filePath = join8(getDraftDir(), `${key}.json`);
   try {
     if (!existsSync6(filePath))
       return null;
-    return JSON.parse(readFileSync4(filePath, "utf-8"));
+    return JSON.parse(readFileSync5(filePath, "utf-8"));
   } catch {
     return null;
   }
 }
 function deleteDraft(key) {
-  const filePath = join7(getDraftDir(), `${key}.json`);
+  const filePath = join8(getDraftDir(), `${key}.json`);
   try {
     if (existsSync6(filePath))
       unlinkSync(filePath);
@@ -47751,7 +47885,7 @@ async function handleServerReady(url, isRemote, _port) {
 }
 
 // ../server/reference-handlers.ts
-import { existsSync as existsSync7, statSync as statSync3 } from "fs";
+import { existsSync as existsSync7, statSync as statSync4 } from "fs";
 import { resolve as resolve4 } from "path";
 
 // ../shared/reference-common.ts
@@ -48459,14 +48593,14 @@ function process2(parentNode) {
     } else if (node.nodeType === 1) {
       replacement = replacementForNode.call(self2, node);
     }
-    return join8(output, replacement);
+    return join9(output, replacement);
   }, "");
 }
 function postProcess(output) {
   var self2 = this;
   this.rules.forEach(function(rule) {
     if (typeof rule.append === "function") {
-      output = join8(output, rule.append(self2.options));
+      output = join9(output, rule.append(self2.options));
     }
   });
   return output.replace(/^[\t\r\n]+/, "").replace(/[\t\r\n\s]+$/, "");
@@ -48479,7 +48613,7 @@ function replacementForNode(node) {
     content = content.trim();
   return whitespace.leading + rule.replacement(content, node, this.options) + whitespace.trailing;
 }
-function join8(output, replacement) {
+function join9(output, replacement) {
   var s1 = trimTrailingNewlines(output);
   var s2 = trimLeadingNewlines(replacement);
   var nls = Math.max(output.length - s1.length, replacement.length - s2.length);
@@ -62321,7 +62455,9 @@ async function handleDoc(req) {
     return Response.json({ error: `File not found: ${requestedPath}` }, { status: 404 });
   }
   if (isCodeFilePath(requestedPath)) {
-    const literalPath = resolveUserPath(requestedPath, resolvedBase || projectRoot);
+    const parsed = parseCodePath(requestedPath);
+    const cleanPath = parsed.filePath;
+    const literalPath = resolveUserPath(cleanPath, resolvedBase || projectRoot);
     const literalAllowed = resolvedBase || isWithinProjectRoot(literalPath, projectRoot);
     let resolvedCode = null;
     if (literalAllowed) {
@@ -62332,7 +62468,7 @@ async function handleDoc(req) {
       } catch {}
     }
     if (!resolvedCode) {
-      const result2 = await resolveCodeFile(requestedPath, projectRoot);
+      const result2 = await resolveCodeFile(cleanPath, projectRoot);
       if (result2.kind === "found") {
         resolvedCode = result2.path;
       } else if (result2.kind === "ambiguous") {
@@ -62363,7 +62499,7 @@ async function handleDoc(req) {
         });
         prerenderedHTML = result2.prerenderedHTML;
       } catch {}
-      return Response.json({ codeFile: true, contents, filepath: resolvedCode, prerenderedHTML });
+      return Response.json({ codeFile: true, contents, filepath: resolvedCode, prerenderedHTML, line: parsed.line, lineEnd: parsed.lineEnd });
     } catch {
       return Response.json({ error: `File not found: ${requestedPath}` }, { status: 404 });
     }
@@ -62404,7 +62540,8 @@ async function handleDocExists(req) {
   const projectRoot = process.cwd();
   const results = {};
   await Promise.all(paths.map(async (p2) => {
-    const r4 = await resolveCodeFile(p2, projectRoot, baseDir);
+    const cleanP = parseCodePath(p2).filePath;
+    const r4 = await resolveCodeFile(cleanP, projectRoot, baseDir);
     if (r4.kind === "found") {
       results[p2] = { status: "found", resolved: r4.path };
     } else if (r4.kind === "ambiguous") {
@@ -62432,7 +62569,7 @@ async function handleObsidianFiles(req) {
     return Response.json({ error: "Missing vaultPath parameter" }, { status: 400 });
   }
   const resolvedVault = resolveUserPath(vaultPath);
-  if (!existsSync7(resolvedVault) || !statSync3(resolvedVault).isDirectory()) {
+  if (!existsSync7(resolvedVault) || !statSync4(resolvedVault).isDirectory()) {
     return Response.json({ error: "Invalid vault path" }, { status: 400 });
   }
   try {
@@ -62507,7 +62644,7 @@ async function handleFileBrowserFiles(req) {
     return Response.json({ error: "Missing dirPath parameter" }, { status: 400 });
   }
   const resolvedDir = resolveUserPath(dirPath);
-  if (!existsSync7(resolvedDir) || !statSync3(resolvedDir).isDirectory()) {
+  if (!existsSync7(resolvedDir) || !statSync4(resolvedDir).isDirectory()) {
     return Response.json({ error: "Invalid directory path" }, { status: 400 });
   }
   try {
@@ -63050,6 +63187,25 @@ async function startPlannotatorServer(options) {
           if (url.pathname === "/api/doc/exists" && req.method === "POST") {
             return handleDocExists(req);
           }
+          if (url.pathname === "/api/hooks/status" && req.method === "GET") {
+            const config = loadConfig();
+            const hook = readImprovementHook("enterplanmode-improve");
+            const pfmEnabled = config.pfmReminder === true;
+            const composed = composeImproveContext({
+              pfmEnabled,
+              improvementHookContent: hook?.content ?? null
+            });
+            return Response.json({
+              pfmReminder: { enabled: pfmEnabled },
+              improvementHook: {
+                present: !!hook,
+                filePath: hook?.filePath ?? getImprovementHookExpectedPath("enterplanmode-improve"),
+                fileSize: hook?.content?.length ?? null,
+                content: hook?.content ?? null
+              },
+              composedLength: composed?.length ?? null
+            });
+          }
           if (url.pathname === "/api/config" && req.method === "POST") {
             try {
               const body3 = await req.json();
@@ -63062,6 +63218,8 @@ async function startPlannotatorServer(options) {
                 toSave.conventionalComments = body3.conventionalComments;
               if (body3.conventionalLabels !== undefined)
                 toSave.conventionalLabels = body3.conventionalLabels;
+              if (body3.pfmReminder !== undefined)
+                toSave.pfmReminder = body3.pfmReminder;
               if (Object.keys(toSave).length > 0)
                 saveConfig(toSave);
               return Response.json({ ok: true });
@@ -63343,6 +63501,30 @@ async function detectRemoteDefaultBranch(runtime, cwd) {
     return null;
   }
 }
+var RECENT_COMMIT_LIMIT_DEFAULT = 20;
+var COMMIT_FIELD_SEP = "\x1F";
+async function listRecentCommits(runtime, cwd, limit = RECENT_COMMIT_LIMIT_DEFAULT) {
+  const fmt = ["%H", "%h", "%s", "%cr", "%an"].join(COMMIT_FIELD_SEP);
+  const result = await runtime.runGit(["log", `--max-count=${limit}`, `--pretty=format:${fmt}`, "HEAD"], { cwd });
+  if (result.exitCode !== 0)
+    return [];
+  const commits = [];
+  for (const line of result.stdout.split(`
+`)) {
+    if (!line)
+      continue;
+    const parts = line.split(COMMIT_FIELD_SEP);
+    if (parts.length < 5)
+      continue;
+    const sha = parts[0];
+    const shortSha = parts[1];
+    const author = parts[parts.length - 1];
+    const relativeDate = parts[parts.length - 2];
+    const subject = parts.slice(2, parts.length - 2).join(COMMIT_FIELD_SEP);
+    commits.push({ sha, shortSha, subject, relativeDate, author });
+  }
+  return commits;
+}
 async function listBranches(runtime, cwd) {
   const result = await runtime.runGit([
     "for-each-ref",
@@ -63409,10 +63591,11 @@ async function getWorktrees(runtime, cwd) {
   return entries;
 }
 async function getGitContext(runtime, cwd) {
-  const [currentBranch, defaultBranch, availableBranches] = await Promise.all([
+  const [currentBranch, defaultBranch, availableBranches, recentCommits] = await Promise.all([
     getCurrentBranch2(runtime, cwd),
     getDefaultBranch(runtime, cwd),
-    listBranches(runtime, cwd)
+    listBranches(runtime, cwd),
+    listRecentCommits(runtime, cwd)
   ]);
   const diffOptions = [
     { id: "uncommitted", label: "Uncommitted changes" },
@@ -63449,7 +63632,8 @@ async function getGitContext(runtime, cwd) {
       }
     },
     cwd,
-    vcsType: "git"
+    vcsType: "git",
+    recentCommits
   };
 }
 async function getUntrackedFileDiffs(runtime, srcPrefix = "a/", dstPrefix = "b/", cwd, options) {
@@ -63476,6 +63660,9 @@ async function getUntrackedFileDiffs(runtime, srcPrefix = "a/", dstPrefix = "b/"
     return diffResult.stdout;
   }));
   return diffs.join("");
+}
+function displayRef(ref) {
+  return /^[0-9a-f]{7,}$/i.test(ref) ? ref.slice(0, 7) : ref;
 }
 function assertGitSuccess(result, args) {
   if (result.exitCode === 0)
@@ -63590,7 +63777,7 @@ async function runGitDiff(runtime, diffType, defaultBranch = "main", externalCwd
         ];
         const branchDiff = assertGitSuccess(await runtime.runGit(branchDiffArgs, { cwd }), branchDiffArgs);
         patch = branchDiff.stdout;
-        label = `Changes vs ${defaultBranch}`;
+        label = `Changes vs ${displayRef(defaultBranch)}`;
         break;
       }
       case "merge-base": {
@@ -63608,7 +63795,7 @@ async function runGitDiff(runtime, diffType, defaultBranch = "main", externalCwd
         ];
         const mergeBaseDiff = assertGitSuccess(await runtime.runGit(mergeBaseDiffArgs, { cwd }), mergeBaseDiffArgs);
         patch = mergeBaseDiff.stdout;
-        label = `PR diff vs ${defaultBranch}`;
+        label = `PR diff vs ${displayRef(defaultBranch)}`;
         break;
       }
       case "all": {
@@ -63754,6 +63941,7 @@ async function getJjContext(runtime, cwd) {
   const targets = await listJjCompareTargets(runtime, root3 ?? cwd);
   const defaultTarget = await selectDefaultJjCompareTarget(runtime, root3 ?? cwd);
   const contextCwd = root3 ?? cwd;
+  const evologs = await getJjEvoLogEntries(runtime, root3 ?? cwd);
   return {
     currentBranch: "",
     defaultBranch: defaultTarget,
@@ -63761,6 +63949,7 @@ async function getJjContext(runtime, cwd) {
       { id: "jj-current", label: "Current change" },
       { id: "jj-last", label: "Last change" },
       { id: "jj-line", label: "Line of work" },
+      ...evologs.length >= 2 ? [{ id: "jj-evolog", label: "Evolution diff" }] : [],
       { id: "jj-all", label: "All files" }
     ],
     worktrees: [],
@@ -63780,11 +63969,19 @@ async function getJjContext(runtime, cwd) {
     },
     repository: contextCwd ? { displayFallback: basename2(contextCwd) } : undefined,
     cwd: contextCwd,
-    vcsType: "jj"
+    vcsType: "jj",
+    jjEvologs: evologs.length >= 2 ? evologs : undefined
   };
 }
 async function runJjDiff(runtime, diffType, defaultBranch, cwd, options) {
-  const compareTarget = defaultBranch.length > 0 ? defaultBranch : JJ_TRUNK_REVSET;
+  let compareTarget = defaultBranch.length > 0 ? defaultBranch : JJ_TRUNK_REVSET;
+  if (diffType === "jj-evolog" && defaultBranch.length === 0) {
+    const evologs = await getJjEvoLogEntries(runtime, cwd);
+    if (evologs.length < 2) {
+      return { patch: "", label: "Evolution diff", error: "No previous evolution found" };
+    }
+    compareTarget = evologs[1].commitId;
+  }
   const args = getJjDiffArgs(diffType, compareTarget, options);
   if (!args)
     return { patch: "", label: "Unknown diff type" };
@@ -63835,6 +64032,13 @@ async function getJjFileContentsForDiff(runtime, diffType, defaultBranch, filePa
         newContent: await jjFileContent(runtime, "@", filePath, fileCwd)
       };
     }
+    case "jj-evolog": {
+      const evologRev = defaultBranch.length > 0 ? defaultBranch : "@-";
+      return {
+        oldContent: await jjFileContent(runtime, evologRev, oldFilePath, fileCwd),
+        newContent: await jjFileContent(runtime, "@", filePath, fileCwd)
+      };
+    }
     case "jj-all":
       return {
         oldContent: null,
@@ -63855,6 +64059,11 @@ function getJjDiffArgs(diffType, compareTarget, options) {
       return {
         args: ["diff", "--git", ...whitespaceArgs, "--from", jjLineBaseRevset(compareTarget), "--to", "@"],
         label: `Line of work vs ${compareTarget}`
+      };
+    case "jj-evolog":
+      return {
+        args: ["diff", "--git", ...whitespaceArgs, "--from", compareTarget, "--to", "@"],
+        label: `Evolution diff from ${compareTarget.slice(0, 8)}`
       };
     case "jj-all":
       return { args: ["diff", "--git", ...whitespaceArgs, "--from", "root()", "--to", "@"], label: "All files" };
@@ -63993,6 +64202,37 @@ function parseSerializedJjString(value) {
     return null;
   }
 }
+async function getJjEvoLogEntries(runtime, cwd) {
+  const result = await runtime.runJj([
+    "evolog",
+    "--no-graph",
+    "-r",
+    "@",
+    "-T",
+    `commit.commit_id().short(12) ++ "	" ++ commit.description().first_line() ++ "	" ++ commit.author().timestamp().ago() ++ "
+"`
+  ], { cwd });
+  if (result.exitCode !== 0)
+    return [];
+  const entries = [];
+  for (const rawLine of result.stdout.split(`
+`)) {
+    const line = rawLine.trim();
+    if (!line)
+      continue;
+    const tabIdx = line.indexOf("\t");
+    if (tabIdx === -1)
+      continue;
+    const commitId = line.slice(0, tabIdx);
+    const rest = line.slice(tabIdx + 1);
+    const tab2 = rest.indexOf("\t");
+    const description = tab2 === -1 ? rest : rest.slice(0, tab2);
+    const age = tab2 === -1 ? undefined : rest.slice(tab2 + 1);
+    if (commitId)
+      entries.push({ commitId, description, age });
+  }
+  return entries;
+}
 async function jjFileContent(runtime, rev, filePath, cwd) {
   const result = await runtime.runJj(["file", "show", "-r", rev, "--", filePath], { cwd });
   return result.exitCode === 0 ? result.stdout : null;
@@ -64012,7 +64252,7 @@ function firstErrorLine(stderr) {
 
 // ../shared/vcs-core.ts
 var GIT_DIFF_TYPES = new Set(["uncommitted", "staged", "unstaged", "last-commit", "branch", "merge-base", "all"]);
-var JJ_DIFF_TYPES = new Set(["jj-current", "jj-last", "jj-line", "jj-all"]);
+var JJ_DIFF_TYPES = new Set(["jj-current", "jj-last", "jj-line", "jj-evolog", "jj-all"]);
 function selectNearestProvider(candidates, cwd) {
   if (candidates.length === 0)
     return null;
@@ -65457,17 +65697,17 @@ function createAgentJobHandler(options) {
 }
 
 // ../server/codex-review.ts
-import { join as join9 } from "path";
-import { homedir as homedir5, tmpdir as tmpdir2 } from "os";
+import { join as join10 } from "path";
+import { homedir as homedir6, tmpdir as tmpdir2 } from "os";
 import { appendFile, mkdir, unlink, writeFile, readFile } from "fs/promises";
 import { existsSync as existsSync8 } from "fs";
 var DEBUG_ENABLED = !!process.env.PLANNOTATOR_DEBUG;
-var DEBUG_LOG_PATH = join9(homedir5(), ".plannotator", "codex-review-debug.log");
+var DEBUG_LOG_PATH = join10(homedir6(), ".plannotator", "codex-review-debug.log");
 async function debugLog(label, data) {
   if (!DEBUG_ENABLED)
     return;
   try {
-    await mkdir(join9(homedir5(), ".plannotator"), { recursive: true });
+    await mkdir(join10(homedir6(), ".plannotator"), { recursive: true });
     const timestamp = new Date().toISOString();
     const line = data !== undefined ? `[${timestamp}] ${label}: ${typeof data === "string" ? data : JSON.stringify(data, null, 2)}
 ` : `[${timestamp}] ${label}
@@ -65516,8 +65756,8 @@ var CODEX_REVIEW_SCHEMA = JSON.stringify({
   required: ["findings", "overall_correctness", "overall_explanation", "overall_confidence_score"],
   additionalProperties: false
 });
-var SCHEMA_DIR = join9(homedir5(), ".plannotator");
-var SCHEMA_FILE = join9(SCHEMA_DIR, "codex-review-schema.json");
+var SCHEMA_DIR = join10(homedir6(), ".plannotator");
+var SCHEMA_FILE = join10(SCHEMA_DIR, "codex-review-schema.json");
 var schemaMaterialized = false;
 async function ensureSchemaFile() {
   if (!schemaMaterialized) {
@@ -65613,7 +65853,7 @@ async function buildCodexCommand(options) {
   return command;
 }
 function generateOutputPath() {
-  return join9(tmpdir2(), `plannotator-codex-${crypto.randomUUID()}.json`);
+  return join10(tmpdir2(), `plannotator-codex-${crypto.randomUUID()}.json`);
 }
 async function parseCodexOutput(outputPath) {
   await debugLog("PARSE_OUTPUT_START", { outputPath });
@@ -65777,6 +66017,13 @@ function getLocalDiffInstruction(diffType, defaultBranch) {
         inspect: `Run \`jj diff --git --from ${shellQuote(baseRevset)} --to @\` to inspect the changes.`
       };
     }
+    case "jj-evolog": {
+      const fromRev = defaultBranch || "<previous-evolog-commit>";
+      return {
+        target: "what changed between two evolutions of the current JJ change",
+        inspect: `Run \`jj diff --git --from ${shellQuote(fromRev)} --to @\` to inspect the changes (shows what was amended since the selected prior evolution).`
+      };
+    }
     case "jj-all":
       return {
         target: "all files in the JJ workspace",
@@ -65795,8 +66042,8 @@ function shellQuote(value) {
 }
 
 // ../server/tour/tour-review.ts
-import { join as join10 } from "path";
-import { homedir as homedir6, tmpdir as tmpdir3 } from "os";
+import { join as join11 } from "path";
+import { homedir as homedir7, tmpdir as tmpdir3 } from "os";
 import { mkdir as mkdir2, writeFile as writeFile2, readFile as readFile2, unlink as unlink2 } from "fs/promises";
 var TOUR_EMPTY_OUTPUT_ERROR = "Tour generation returned empty or malformed output";
 var TOUR_SCHEMA_JSON = JSON.stringify({
@@ -66190,8 +66437,8 @@ function buildTourClaudeCommand(prompt, model = "sonnet", effort) {
     stdinPrompt: prompt
   };
 }
-var TOUR_SCHEMA_DIR = join10(homedir6(), ".plannotator");
-var TOUR_SCHEMA_FILE = join10(TOUR_SCHEMA_DIR, "tour-schema.json");
+var TOUR_SCHEMA_DIR = join11(homedir7(), ".plannotator");
+var TOUR_SCHEMA_FILE = join11(TOUR_SCHEMA_DIR, "tour-schema.json");
 var tourSchemaMaterialized = false;
 async function ensureTourSchemaFile() {
   if (!tourSchemaMaterialized) {
@@ -66202,7 +66449,7 @@ async function ensureTourSchemaFile() {
   return TOUR_SCHEMA_FILE;
 }
 function generateTourOutputPath() {
-  return join10(tmpdir3(), `plannotator-tour-${crypto.randomUUID()}.json`);
+  return join11(tmpdir3(), `plannotator-tour-${crypto.randomUUID()}.json`);
 }
 async function buildTourCodexCommand(options) {
   const { cwd, outputPath, prompt, model, reasoningEffort, fastMode } = options;
@@ -66323,6 +66570,74 @@ function createTourSession() {
       tourChecklists.set(jobId, checked);
     }
   };
+}
+
+// ../shared/pr-types.ts
+function getPlatformLabel(m3) {
+  return m3.platform === "github" ? "GitHub" : "GitLab";
+}
+function getMRLabel(m3) {
+  return m3.platform === "github" ? "PR" : "MR";
+}
+function getMRNumberLabel(m3) {
+  if (m3.platform === "github")
+    return `#${m3.number}`;
+  return `!${m3.iid}`;
+}
+function getDisplayRepo(m3) {
+  if (m3.platform === "github")
+    return `${m3.owner}/${m3.repo}`;
+  return m3.projectPath;
+}
+function prRefFromMetadata(m3) {
+  if (m3.platform === "github") {
+    return { platform: "github", host: m3.host, owner: m3.owner, repo: m3.repo, number: m3.number };
+  }
+  return { platform: "gitlab", host: m3.host, projectPath: m3.projectPath, iid: m3.iid };
+}
+function isSameProject(a2, b3) {
+  if (a2.platform !== b3.platform)
+    return false;
+  if (a2.platform === "github" && b3.platform === "github") {
+    return a2.host === b3.host && a2.owner === b3.owner && a2.repo === b3.repo;
+  }
+  if (a2.platform === "gitlab" && b3.platform === "gitlab") {
+    return a2.host === b3.host && a2.projectPath === b3.projectPath;
+  }
+  return false;
+}
+function getCliName(ref) {
+  return ref.platform === "github" ? "gh" : "glab";
+}
+function getCliInstallUrl(ref) {
+  return ref.platform === "github" ? "https://cli.github.com" : "https://gitlab.com/gitlab-org/cli";
+}
+function encodeApiFilePath(filePath) {
+  return encodeURIComponent(filePath);
+}
+function parsePRUrl(url) {
+  if (!url)
+    return null;
+  const glMatch = url.match(/^https?:\/\/([^/]+)\/(.+?)\/-\/merge_requests\/(\d+)/);
+  if (glMatch) {
+    return {
+      platform: "gitlab",
+      host: glMatch[1],
+      projectPath: glMatch[2],
+      iid: parseInt(glMatch[3], 10)
+    };
+  }
+  const ghMatch = url.match(/^https?:\/\/([^/]+)\/([^/]+)\/([^/]+)\/pull\/(\d+)/);
+  if (ghMatch) {
+    return {
+      platform: "github",
+      host: ghMatch[1],
+      owner: ghMatch[2],
+      repo: ghMatch[3],
+      number: parseInt(ghMatch[4], 10)
+    };
+  }
+  return null;
 }
 
 // ../shared/pr-github.ts
@@ -66813,6 +67128,9 @@ async function fetchGhPRList(runtime3, ref) {
 }
 
 // ../shared/pr-gitlab.ts
+import { homedir as homedir8 } from "os";
+import { join as join12 } from "path";
+import { mkdirSync as mkdirSync6, writeFileSync as writeFileSync4 } from "fs";
 function encodeProject(projectPath) {
   return encodeURIComponent(projectPath);
 }
@@ -66824,7 +67142,52 @@ function apiArgs(host, endpoint, extra = []) {
   return args;
 }
 function parsePaginatedArray(stdout) {
-  return JSON.parse(stdout);
+  const trimmed = stdout.trim();
+  if (!trimmed)
+    return [];
+  const slices = [];
+  let depth = 0;
+  let inString = false;
+  let escape2 = false;
+  let start = -1;
+  for (let i3 = 0;i3 < trimmed.length; i3++) {
+    const c = trimmed[i3];
+    if (inString) {
+      if (escape2) {
+        escape2 = false;
+      } else if (c === "\\") {
+        escape2 = true;
+      } else if (c === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (c === '"') {
+      inString = true;
+      continue;
+    }
+    if (c === "[" || c === "{") {
+      if (depth === 0 && c === "[")
+        start = i3;
+      depth++;
+    } else if (c === "]" || c === "}") {
+      depth--;
+      if (depth === 0 && c === "]" && start !== -1) {
+        slices.push(trimmed.slice(start, i3 + 1));
+        start = -1;
+      }
+    }
+  }
+  if (slices.length === 0) {
+    return JSON.parse(trimmed);
+  }
+  const merged = [];
+  for (const slice of slices) {
+    const page = JSON.parse(slice);
+    if (Array.isArray(page))
+      merged.push(...page);
+  }
+  return merged;
 }
 function reconstructPatch(diffs) {
   const parts = [];
@@ -67144,13 +67507,25 @@ async function submitGlMRReview(runtime3, ref, headSha, action, body3, fileComme
         errors.push(r4.reason instanceof Error ? r4.reason.message : String(r4.reason));
       }
     }
-    if (errors.length > 0 && errors.length === fileComments.length) {
-      throw new Error(`Failed to post inline comments:
+    if (errors.length > 0) {
+      const failed = results.map((r4, i3) => r4.status === "rejected" ? fileComments[i3] : null).filter((c) => c !== null);
+      let savedTo = null;
+      try {
+        const dir = join12(homedir8(), ".plannotator", "failed-comments");
+        mkdirSync6(dir, { recursive: true });
+        const slug = `${ref.host}-${ref.projectPath.replace(/\//g, "_")}-mr${ref.iid}-${Date.now()}`;
+        savedTo = join12(dir, `${slug}.json`);
+        writeFileSync4(savedTo, JSON.stringify({ ref, headSha, baseSha, startSha, errors, failedComments: failed }, null, 2));
+      } catch (writeErr) {
+        console.error(`[plannotator] Failed to persist unposted comments: ${writeErr instanceof Error ? writeErr.message : String(writeErr)}`);
+      }
+      const suffix = savedTo ? ` (unposted bodies saved to ${savedTo})` : "";
+      if (errors.length === fileComments.length) {
+        throw new Error(`Failed to post inline comments${suffix}:
 ${errors.join(`
 `)}`);
-    }
-    if (errors.length > 0) {
-      console.error(`Warning: ${errors.length}/${fileComments.length} inline comments failed:
+      }
+      console.error(`[plannotator] ${errors.length}/${fileComments.length} inline comments failed${suffix}:
 ${errors.join(`
 `)}`);
     }
@@ -67165,72 +67540,6 @@ ${errors.join(`
 }
 
 // ../shared/pr-provider.ts
-function getPlatformLabel(m3) {
-  return m3.platform === "github" ? "GitHub" : "GitLab";
-}
-function getMRLabel(m3) {
-  return m3.platform === "github" ? "PR" : "MR";
-}
-function getMRNumberLabel(m3) {
-  if (m3.platform === "github")
-    return `#${m3.number}`;
-  return `!${m3.iid}`;
-}
-function getDisplayRepo(m3) {
-  if (m3.platform === "github")
-    return `${m3.owner}/${m3.repo}`;
-  return m3.projectPath;
-}
-function prRefFromMetadata(m3) {
-  if (m3.platform === "github") {
-    return { platform: "github", host: m3.host, owner: m3.owner, repo: m3.repo, number: m3.number };
-  }
-  return { platform: "gitlab", host: m3.host, projectPath: m3.projectPath, iid: m3.iid };
-}
-function isSameProject(a2, b3) {
-  if (a2.platform !== b3.platform)
-    return false;
-  if (a2.platform === "github" && b3.platform === "github") {
-    return a2.host === b3.host && a2.owner === b3.owner && a2.repo === b3.repo;
-  }
-  if (a2.platform === "gitlab" && b3.platform === "gitlab") {
-    return a2.host === b3.host && a2.projectPath === b3.projectPath;
-  }
-  return false;
-}
-function getCliName(ref) {
-  return ref.platform === "github" ? "gh" : "glab";
-}
-function getCliInstallUrl(ref) {
-  return ref.platform === "github" ? "https://cli.github.com" : "https://gitlab.com/gitlab-org/cli";
-}
-function encodeApiFilePath(filePath) {
-  return encodeURIComponent(filePath);
-}
-function parsePRUrl(url) {
-  if (!url)
-    return null;
-  const glMatch = url.match(/^https?:\/\/([^/]+)\/(.+?)\/-\/merge_requests\/(\d+)/);
-  if (glMatch) {
-    return {
-      platform: "gitlab",
-      host: glMatch[1],
-      projectPath: glMatch[2],
-      iid: parseInt(glMatch[3], 10)
-    };
-  }
-  const ghMatch = url.match(/^https?:\/\/([^/]+)\/([^/]+)\/([^/]+)\/pull\/(\d+)/);
-  if (ghMatch) {
-    return {
-      platform: "github",
-      host: ghMatch[1],
-      owner: ghMatch[2],
-      repo: ghMatch[3],
-      number: parseInt(ghMatch[4], 10)
-    };
-  }
-  return null;
-}
 async function checkAuth(runtime3, ref) {
   if (ref.platform === "github")
     return checkGhAuth(runtime3, ref.host);
@@ -67590,6 +67899,321 @@ ${prompt}` : prompt;
     }
   };
 }
+// ../shared/code-nav.ts
+function validateFilePath2(filePath) {
+  if (filePath.includes("..") || filePath.startsWith("/")) {
+    throw new Error("Invalid file path");
+  }
+}
+var CODE_NAV_IGNORED_GLOBS = [
+  "node_modules",
+  ".git",
+  "dist",
+  "build",
+  ".next",
+  "__pycache__",
+  ".turbo",
+  ".cache",
+  "target",
+  "vendor",
+  "coverage",
+  ".venv",
+  ".pytest_cache"
+];
+var RG_TYPE_MAP = {
+  typescript: "ts",
+  javascript: "js",
+  python: "py",
+  go: "go",
+  rust: "rust",
+  java: "java",
+  ruby: "ruby",
+  cpp: "cpp",
+  c: "c"
+};
+var DEFINITION_PATTERNS = [
+  {
+    languages: ["typescript", "javascript"],
+    patterns: [
+      String.raw`(?:export\s+)?(?:async\s+)?function\s+SYMBOL\b`,
+      String.raw`(?:export\s+)?(?:const|let|var)\s+SYMBOL\s*[=:]`,
+      String.raw`(?:export\s+)?class\s+SYMBOL\b`,
+      String.raw`(?:export\s+)?(?:interface|type)\s+SYMBOL\b`,
+      String.raw`(?:export\s+)?enum\s+SYMBOL\b`,
+      String.raw`^\s+(?:(?:async|static|readonly|get|set|private|protected|public)\s+)+SYMBOL\s*[(<:]`
+    ]
+  },
+  {
+    languages: ["python"],
+    patterns: [
+      String.raw`(?:^|\s)def\s+SYMBOL\s*\(`,
+      String.raw`(?:^|\s)class\s+SYMBOL\b`,
+      String.raw`^SYMBOL\s*=`
+    ]
+  },
+  {
+    languages: ["go"],
+    patterns: [
+      String.raw`func\s+(?:\([^)]+\)\s+)?SYMBOL\s*\(`,
+      String.raw`type\s+SYMBOL\s`,
+      String.raw`var\s+SYMBOL\s`
+    ]
+  },
+  {
+    languages: ["rust"],
+    patterns: [
+      String.raw`(?:pub(?:\([^)]*\))?\s+)?fn\s+SYMBOL\b`,
+      String.raw`(?:pub(?:\([^)]*\))?\s+)?struct\s+SYMBOL\b`,
+      String.raw`(?:pub(?:\([^)]*\))?\s+)?enum\s+SYMBOL\b`,
+      String.raw`(?:pub(?:\([^)]*\))?\s+)?trait\s+SYMBOL\b`,
+      String.raw`(?:pub(?:\([^)]*\))?\s+)?type\s+SYMBOL\b`,
+      String.raw`(?:pub(?:\([^)]*\))?\s+)?mod\s+SYMBOL\b`
+    ]
+  }
+];
+var GENERIC_DEFINITION_PATTERNS = [
+  String.raw`(?:function|def|func|fn|class|struct|enum|trait|interface|type)\s+SYMBOL\b`,
+  String.raw`(?:const|let|var|val)\s+SYMBOL\s*[=:]`
+];
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+function sameDirectory(a2, b3) {
+  const dirA = a2.lastIndexOf("/");
+  const dirB = b3.lastIndexOf("/");
+  if (dirA === -1 && dirB === -1)
+    return true;
+  return a2.slice(0, dirA) === b3.slice(0, dirB);
+}
+function isTestFile(filePath) {
+  return /(?:test|spec|__tests__|_test\.|\.test\.|\.spec\.)/i.test(filePath);
+}
+function buildRgArgs(symbol, language) {
+  const args = [
+    "--json",
+    "--line-number",
+    "--column",
+    "--max-count",
+    "50",
+    "--max-filesize",
+    "1M",
+    "--no-messages"
+  ];
+  for (const dir of CODE_NAV_IGNORED_GLOBS) {
+    args.push("--glob", `!${dir}`);
+  }
+  if (language) {
+    const rgType = RG_TYPE_MAP[language];
+    if (rgType)
+      args.push("--type", rgType);
+  }
+  args.push("--word-regexp", "--", escapeRegex(symbol), ".");
+  return args;
+}
+var PARSE_CAP = 500;
+function parseRgJsonOutput(stdout, symbol, language) {
+  const locations = [];
+  const lines = stdout.split(`
+`);
+  for (const line of lines) {
+    if (locations.length >= PARSE_CAP)
+      break;
+    if (!line.trim())
+      continue;
+    let parsed;
+    try {
+      parsed = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (parsed.type !== "match")
+      continue;
+    const d2 = parsed.data;
+    const snippet = d2.lines.text.trimEnd();
+    const column = d2.submatches?.[0]?.start ?? 0;
+    const kind = classifyMatch(snippet, symbol, language);
+    const filePath = d2.path.text.startsWith("./") ? d2.path.text.slice(2) : d2.path.text;
+    locations.push({
+      kind,
+      confidence: kind === "definition" ? "likely" : "possible",
+      filePath,
+      line: d2.line_number,
+      column,
+      snippet: snippet.length > 200 ? snippet.slice(0, 200) + "\u2026" : snippet
+    });
+  }
+  return locations;
+}
+function classifyMatch(snippet, symbol, language) {
+  const escaped = escapeRegex(symbol);
+  if (language) {
+    const langPatterns = DEFINITION_PATTERNS.find((p2) => p2.languages.includes(language));
+    if (langPatterns) {
+      for (const pattern of langPatterns.patterns) {
+        const re3 = new RegExp(pattern.replace("SYMBOL", escaped));
+        if (re3.test(snippet))
+          return "definition";
+      }
+    }
+  }
+  for (const pattern of GENERIC_DEFINITION_PATTERNS) {
+    const re3 = new RegExp(pattern.replace("SYMBOL", escaped));
+    if (re3.test(snippet))
+      return "definition";
+  }
+  return "reference";
+}
+function rankLocations(locations, context, cap2 = 50) {
+  const capped = locations.length > cap2;
+  const changedSet = new Set(context.changedFiles);
+  function score(loc) {
+    let s2 = 0;
+    if (loc.filePath === context.sourceFilePath)
+      s2 += 1000;
+    else if (changedSet.has(loc.filePath))
+      s2 += 500;
+    else if (sameDirectory(loc.filePath, context.sourceFilePath))
+      s2 += 200;
+    if (isTestFile(loc.filePath) && !context.isTestFile)
+      s2 -= 300;
+    if (loc.kind === "definition")
+      s2 += 100;
+    if (loc.confidence === "likely")
+      s2 += 50;
+    return s2;
+  }
+  const sorted = [...locations].sort((a2, b3) => score(b3) - score(a2));
+  const truncated = sorted.slice(0, cap2);
+  return {
+    definitions: truncated.filter((l3) => l3.kind === "definition"),
+    references: truncated.filter((l3) => l3.kind === "reference"),
+    capped
+  };
+}
+function extractChangedFiles(patch) {
+  if (!patch)
+    return [];
+  const set = new Set;
+  const re3 = /^diff --git a\/(.+?) b\/(.+)$/gm;
+  let m3;
+  while ((m3 = re3.exec(patch)) !== null) {
+    set.add(m3[1]);
+    set.add(m3[2]);
+  }
+  return [...set];
+}
+function validateCodeNavRequest(body3) {
+  if (!body3 || typeof body3 !== "object")
+    return "Invalid request body";
+  const b3 = body3;
+  if (typeof b3.symbol !== "string" || !b3.symbol.trim()) {
+    return "Missing or empty symbol";
+  }
+  if (typeof b3.filePath !== "string" || !b3.filePath.trim()) {
+    return "Missing filePath";
+  }
+  try {
+    validateFilePath2(b3.filePath);
+  } catch {
+    return "Invalid filePath";
+  }
+  if (b3.side !== "old" && b3.side !== "new") {
+    return "side must be 'old' or 'new'";
+  }
+  return null;
+}
+var rgAvailable = null;
+async function resolveCodeNav(runtime4, request, cwd, changedFiles) {
+  const start = Date.now();
+  if (rgAvailable === null) {
+    const check = await runtime4.runCommand("rg", ["--version"], {
+      cwd,
+      timeoutMs: 2000
+    });
+    rgAvailable = check.exitCode === 0;
+  }
+  if (!rgAvailable) {
+    return {
+      backend: "unavailable",
+      complete: true,
+      definitions: [],
+      references: [],
+      searchScope: "head",
+      stats: { elapsedMs: Date.now() - start, capped: false }
+    };
+  }
+  const args = buildRgArgs(request.symbol, request.language);
+  const result = await runtime4.runCommand("rg", args, {
+    cwd,
+    timeoutMs: 5000
+  });
+  if (result.exitCode === 2) {
+    return {
+      backend: "search",
+      complete: true,
+      definitions: [],
+      references: [],
+      searchScope: "head",
+      stats: { elapsedMs: Date.now() - start, capped: false }
+    };
+  }
+  const locations = parseRgJsonOutput(result.stdout, request.symbol, request.language);
+  const ranked = rankLocations(locations, {
+    sourceFilePath: request.filePath,
+    changedFiles,
+    isTestFile: isTestFile(request.filePath)
+  });
+  return {
+    backend: "search",
+    complete: true,
+    definitions: ranked.definitions,
+    references: ranked.references,
+    searchScope: "head",
+    stats: { elapsedMs: Date.now() - start, capped: ranked.capped }
+  };
+}
+
+// ../server/code-nav.ts
+var bunCodeNavRuntime = {
+  async runCommand(command, args, options) {
+    let proc;
+    try {
+      proc = Bun.spawn([command, ...args], {
+        cwd: options?.cwd,
+        stdout: "pipe",
+        stderr: "pipe"
+      });
+    } catch {
+      return { stdout: "", stderr: "command not found", exitCode: 1 };
+    }
+    let timer;
+    if (options?.timeoutMs) {
+      timer = setTimeout(() => proc.kill(), options.timeoutMs);
+    }
+    const [stdout, stderr, exitCode] = await Promise.all([
+      new Response(proc.stdout).text(),
+      new Response(proc.stderr).text(),
+      proc.exited
+    ]);
+    if (timer)
+      clearTimeout(timer);
+    return { stdout, stderr, exitCode };
+  }
+};
+async function handleCodeNavResolve(req, cwd, changedFiles) {
+  try {
+    const body3 = await req.json();
+    const error = validateCodeNavRequest(body3);
+    if (error) {
+      return Response.json({ error }, { status: 400 });
+    }
+    const result = await resolveCodeNav(bunCodeNavRuntime, body3, cwd, changedFiles);
+    return Response.json(result);
+  } catch (err) {
+    return Response.json({ error: err instanceof Error ? err.message : "Code navigation failed" }, { status: 500 });
+  }
+}
+
 // ../server/review.ts
 var MAX_RETRIES2 = 5;
 var RETRY_DELAY_MS2 = 500;
@@ -68149,6 +68773,37 @@ async function startReviewServer(options) {
             }
             return Response.json({ error: "No file access available" }, { status: 400 });
           }
+          if (url.pathname === "/api/code-nav/resolve" && req.method === "POST") {
+            const hasCodeNavAccess = !!gitContext || !!options.agentCwd || !!options.worktreePool;
+            if (!hasCodeNavAccess) {
+              return Response.json({ error: "Code navigation requires local access" }, { status: 400 });
+            }
+            const navCwd = resolveAgentCwd();
+            const changedFiles = extractChangedFiles(currentPatch);
+            return handleCodeNavResolve(req, navCwd, changedFiles);
+          }
+          if (url.pathname === "/api/code-nav/file" && req.method === "GET") {
+            const hasCodeNavAccess = !!gitContext || !!options.agentCwd || !!options.worktreePool;
+            if (!hasCodeNavAccess) {
+              return Response.json({ error: "Code navigation requires local access" }, { status: 400 });
+            }
+            const filePath = url.searchParams.get("path");
+            if (!filePath) {
+              return Response.json({ error: "Missing path" }, { status: 400 });
+            }
+            try {
+              validateFilePath(filePath);
+            } catch {
+              return Response.json({ error: "Invalid path" }, { status: 400 });
+            }
+            try {
+              const navCwd = resolveAgentCwd();
+              const content = await Bun.file(`${navCwd}/${filePath}`).text();
+              return Response.json({ content });
+            } catch {
+              return Response.json({ error: "File not found" }, { status: 404 });
+            }
+          }
           if (url.pathname === "/api/git-add" && req.method === "POST") {
             const stageCwd = resolveVcsCwd(currentDiffType, gitContext?.cwd);
             if (isPRMode || !await canStageFiles(currentDiffType, stageCwd)) {
@@ -68371,13 +69026,15 @@ async function startAnnotateServer(options) {
     shareBaseUrl,
     pasteApiUrl,
     gate = false,
+    rawHtml,
+    renderHtml = false,
     onReady
   } = options;
   const isRemote = isRemoteSession();
   const configuredPort = getServerPort();
   const wslFlag = await isWSL();
   const gitUser = detectGitUser();
-  const draftSource = mode === "annotate-folder" && folderPath ? `folder:${resolvePath2(folderPath)}` : markdown;
+  const draftSource = mode === "annotate-folder" && folderPath ? `folder:${resolvePath2(folderPath)}` : renderHtml && rawHtml ? rawHtml : markdown;
   const draftKey = contentHash(draftSource);
   const externalAnnotations = createExternalAnnotationHandler("plan");
   const repoInfo = await getRepoInfo();
@@ -68402,6 +69059,8 @@ async function startAnnotateServer(options) {
               sourceInfo,
               sourceConverted: sourceConverted ?? false,
               gate,
+              renderAs: renderHtml && rawHtml ? "html" : "markdown",
+              ...renderHtml && rawHtml ? { rawHtml } : {},
               sharingEnabled,
               shareBaseUrl,
               pasteApiUrl,
@@ -68546,11 +69205,12 @@ function stripAtPrefix(input) {
 var FLAG_MAP = {
   "--gate": "gate",
   "--json": "json",
-  "--hook": "hook"
+  "--hook": "hook",
+  "--render-html": "renderHtml"
 };
 function parseAnnotateArgs(raw2) {
   const s4 = (raw2 ?? "").trim();
-  const flags = { gate: false, json: false, hook: false };
+  const flags = { gate: false, json: false, hook: false, renderHtml: false };
   const segments = [];
   for (let i9 = 0;i9 < s4.length; ) {
     const isWs = /\s/.test(s4[i9]);
@@ -68898,19 +69558,19 @@ async function fetchViaTurndown(url) {
   }
 }
 // src/html.ts
-import { readFileSync as readFileSync6 } from "fs";
-import { join as join11 } from "path";
+import { readFileSync as readFileSync7 } from "fs";
+import { join as join13 } from "path";
 var _planHtml = null;
 var _reviewHtml = null;
 function getPlanHtml() {
   if (!_planHtml) {
-    _planHtml = readFileSync6(join11(import.meta.dir, "plannotator.html"), "utf-8");
+    _planHtml = readFileSync7(join13(import.meta.dir, "plannotator.html"), "utf-8");
   }
   return _planHtml;
 }
 function getReviewHtml() {
   if (!_reviewHtml) {
-    _reviewHtml = readFileSync6(join11(import.meta.dir, "review-editor.html"), "utf-8");
+    _reviewHtml = readFileSync7(join13(import.meta.dir, "review-editor.html"), "utf-8");
   }
   return _reviewHtml;
 }
