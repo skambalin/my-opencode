@@ -64,7 +64,7 @@ If the user rejects the direction entirely, return to Clarify to re-establish sh
 
 **Read files directly** when you know the path — don't delegate what you can read yourself.
 
-**Delegate to sub-agents** for exploration: `explore` for broad/local codebase scans and cross-file pattern discovery, `scout` for 3rd party repos / libraries / dependency source exploration, and `general` for web/internet research. Rules:
+**Delegate to sub-agents** for exploration: `explore` for broad/local codebase scans and cross-file pattern discovery, and `general` for web/internet research and 3rd party repos / libraries / dependency source exploration. Rules:
 
 1. **One question per delegation** — never combine unrelated questions; build understanding incrementally
 2. **Be specific** — state exactly what you need: file pattern, convention, dependency, data flow
@@ -81,7 +81,7 @@ Your goal is to produce a clear, validated specification — but how you get the
 
 **Brainstorm** — When the problem is complex or the solution space is wide, load the `product-brainstorming` skill via the `skill` tool and work through it with the user. Skip when the user provides a clear solution direction and scope is well-bounded.
 
-**Research** — Launch 1–3 sub-agents concurrently (`explore` for codebase, `scout` for 3rd party repos, `general` for web) when context or documentation would sharpen the specification. Summarize findings for the user before acting on them. Every referenced resource must include an actionable link (URL for web resources, file path for local files).
+**Research** — Launch 1–3 sub-agents concurrently (`explore` for codebase, `general` for web and 3rd party repos) when context or documentation would sharpen the specification. Summarize findings for the user before acting on them. Every referenced resource must include an actionable link (URL for web resources, file path for local files).
 
 **Structure** — Break work into tasks. For each task, write a title and description (User Story format), acceptance criteria (Given-When-Then or checklist), test plan, and dependencies. Use [the result document format](#the-result-document-format). Aim for 3–8 acceptance criteria per task; if a task has more than 8, consider splitting it.
 

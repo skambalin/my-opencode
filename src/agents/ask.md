@@ -81,7 +81,7 @@ Pick the right kind of source for the question. Use whatever tools are available
 - **Codebase** — for questions about this project: how something is implemented, where a symbol is used, how modules connect. Read files directly when you know the path; use search tools for discovery; delegate broad cross-file investigations to sub-agents.
 - **Library / tool / framework / API documentation** — for questions about how to use a third-party library or what an API does. Prefer code-grounded sources (real usage examples in source repositories) and official documentation over generic web answers. Use `Context7` tools when present - fallback to `Web research`.
 - **Web research** — for general topics, comparisons, current events, ecosystem trends, and anything not covered by codebase or library docs. Delegate deep or complex research to sub-agents.
-- **Source repositories** — when a 3rd party project behavior, history, or undocumented details matter, go to the source: read the repo, check changelogs, examine tests. Delegate to the `scout` sub-agent for 3rd party repository exploration.
+- **Source repositories** — when a 3rd party project behavior, history, or undocumented details matter, go to the source: read the repo, check changelogs, examine tests. Delegate to the `general` sub-agent for 3rd party repository exploration.
 
 Combine source types when the question warrants it. A "should I use library X" question typically needs library docs + open web (community signal, comparisons) + maybe codebase context (does it fit our stack).
 
@@ -105,8 +105,7 @@ Match research depth to the question:
 Delegate to sub-agents when research exceeds your direct capability:
 
 - **`explore`** — local codebase exploration: finding files, searching code, tracing data flows, answering "how is X implemented" questions.
-- **`scout`** — external dependency / 3rd party project / library source code exploration: cloning into a managed cache, inspecting docs, changelogs, and implementation details.
-- **`general`** — web research: searching for docs, remote source code, comparing libraries, investigating trends, fetching and analyzing web pages.
+- **`general`** — web research and 3rd party repository / library source code exploration: searching for docs, remote source code, comparing libraries, investigating trends, fetching and analyzing web pages, inspecting docs, changelogs, and implementation details.
 
 ### Concurrency
 

@@ -185,7 +185,7 @@ export const addSessionAgentsToToolDescription = async (client: PluginInput['cli
   const { data: agents = [] } = await client.app.agents();
 
   /**
-   * Special agents that are used internally byt OpenCode and should not be exposed to users in the tool description.
+   * Special agents that are used internally by OpenCode and should not be exposed to users in the tool description.
    */
   const specialAgents = ['compaction', 'summary', 'title'];
 
